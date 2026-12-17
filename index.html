@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial My Family — Keuangan Keluarga Modern</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f7f6;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .soft-shadow {
+      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24 md:pb-10">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AUTH SCREEN (Login / Sign-Up) -->
+  <section id="auth-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-rose-50">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 soft-shadow animate-modal">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/20">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Financial My Family</h1>
+            <p class="text-xs text-slate-500">Ruang keuangan keluarga bersama</p>
+          </div>
+        </div>
+        <button id="auth-back-demo-btn" type="button" class="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-full transition">
+          Demo Mode
+        </button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl mb-6">
+        <button id="auth-tab-login" type="button" class="py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition">
+          Masuk
+        </button>
+        <button id="auth-tab-signup" type="button" class="py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition">
+          Daftar Akun
+        </button>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="auth-fullname">Nama Lengkap</label>
+          <input id="auth-fullname" type="text" placeholder="Contoh: Budi Santoso"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+        </div>
+
+        <div id="auth-role-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Peran Keluarga</label>
+          <div id="auth-role-grid" class="grid grid-cols-3 gap-2"></div>
+          <input type="hidden" id="auth-role-input" value="Ayah" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="auth-email">Email</label>
+          <input id="auth-email" type="email" required placeholder="keluarga@email.com"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="auth-password">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+        </div>
+
+        <div id="auth-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+
+        <button id="auth-submit-btn" type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <span id="auth-submit-label">Masuk ke Ruang Keluarga</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+        <span id="auth-connection-badge" class="inline-flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Demo Workspace
+        </span>
+        <button id="auth-open-supabase-btn" type="button" class="text-emerald-700 font-semibold hover:underline">
+          Atur Koneksi Supabase
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="min-h-screen flex flex-col">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/20">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">Financial My Family</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block truncate">Shared Family Workspace • IDR (Rp)</p>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Connection Status -->
+          <button id="open-supabase-btn" type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="conn-label" class="hidden sm:inline">Demo Mode</span>
+          </button>
+
+          <!-- User Switcher Dropdown Trigger -->
+          <div class="relative">
+            <button id="profile-menu-btn" type="button"
+              class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 transition">
+              <span id="header-avatar" class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">A</span>
+              <span class="hidden md:flex flex-col items-start leading-tight">
+                <span id="header-user-name" class="text-xs font-semibold text-slate-800">Budi</span>
+                <span id="header-user-role" class="text-[10px] font-medium text-emerald-700">Ayah</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+            </button>
+
+            <!-- Dropdown -->
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50 animate-modal">
+              <div class="px-4 py-2 border-b border-slate-100">
+                <p id="dd-user-name" class="text-sm font-bold text-slate-900">Budi Santoso</p>
+                <p id="dd-user-email" class="text-xs text-slate-500 truncate">ayah@keluarga.id</p>
+              </div>
+              <div id="quick-role-switch-wrap" class="px-3 py-2 border-b border-slate-100">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-1.5">Ganti Peran Cepat (Demo)</p>
+                <div id="quick-role-buttons" class="grid grid-cols-3 gap-1"></div>
+              </div>
+              <button id="dd-open-auth-btn" type="button" class="w-full px-4 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <i data-lucide="log-in" class="w-3.5 h-3.5 text-slate-500"></i>
+                Halaman Login / Daftar
+              </button>
+              <button id="dd-reset-demo-btn" type="button" class="w-full px-4 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
+                Reset Data Demo
+              </button>
+              <button id="dd-logout-btn" type="button" class="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Add Button -->
+          <button id="header-add-btn" type="button"
+            class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Tambah Transaksi
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6 flex-1">
+      <!-- TOP BAR: Greeting + Month/Year Filter -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p class="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            <span>Ruang Keluarga Bersama • Masuk sebagai <strong id="hero-role-label">Ayah</strong></span>
+          </p>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">Ringkasan Keuangan</h2>
+        </div>
+
+        <!-- Month/Year Filter -->
+        <div class="inline-flex items-center bg-white border border-slate-200 rounded-2xl p-1 soft-shadow self-start sm:self-auto">
+          <button id="prev-month-btn" type="button" aria-label="Bulan sebelumnya"
+            class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center gap-1.5 px-2">
+            <select id="filter-month" aria-label="Pilih bulan"
+              class="text-sm font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+            </select>
+            <select id="filter-year" aria-label="Pilih tahun"
+              class="text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-lg px-2 py-1 focus:outline-none cursor-pointer">
+            </select>
+          </div>
+          <button id="next-month-btn" type="button" aria-label="Bulan berikutnya"
+            class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- SUMMARY CARDS (5 Cards) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <!-- Saldo Total -->
+        <div class="glass-card rounded-2xl p-4 soft-shadow sm:col-span-2 lg:col-span-1 bg-gradient-to-br from-emerald-600 to-teal-700 text-white border-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-emerald-100">Saldo Total</span>
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
+              <i data-lucide="landmark" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="card-total-balance" class="text-xl font-extrabold tracking-tight tabular-nums">Rp 0</p>
+          <p id="card-balance-note" class="text-[11px] text-emerald-100/90 mt-1">Akumulasi seluruh bulan</p>
+        </div>
+
+        <!-- Pemasukan Bulan Ini -->
+        <div class="glass-card rounded-2xl p-4 soft-shadow border-emerald-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500">Pemasukan Bulan Ini</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="card-monthly-income" class="text-lg font-extrabold text-emerald-700 tracking-tight tabular-nums">Rp 0</p>
+          <p id="card-income-count" class="text-[11px] text-slate-500 mt-1">0 transaksi</p>
+        </div>
+
+        <!-- Pengeluaran Bulan Ini -->
+        <div class="glass-card rounded-2xl p-4 soft-shadow border-rose-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500">Pengeluaran Bulan Ini</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
+              <i data-lucide="trending-down" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="card-monthly-expense" class="text-lg font-extrabold text-rose-600 tracking-tight tabular-nums">Rp 0</p>
+          <p id="card-expense-count" class="text-[11px] text-slate-500 mt-1">0 transaksi</p>
+        </div>
+
+        <!-- Pengeluaran Hari Ini -->
+        <div class="glass-card rounded-2xl p-4 soft-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500">Pengeluaran Hari Ini</span>
+            <span class="w-7 h-7 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="card-today-expense" class="text-lg font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 0</p>
+          <p id="card-today-date" class="text-[11px] text-slate-500 mt-1">Hari ini</p>
+        </div>
+
+        <!-- Rata-rata Pengeluaran Harian -->
+        <div class="glass-card rounded-2xl p-4 soft-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500">Rata-rata Harian</span>
+            <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="card-daily-avg" class="text-lg font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 0</p>
+          <p id="card-daily-avg-note" class="text-[11px] text-slate-500 mt-1">Per hari bulan terpilih</p>
+        </div>
+      </section>
+
+      <!-- CHARTS SECTION -->
+      <section id="charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Monthly Chart (Bar Chart: Income vs Expense OR by Category) -->
+        <div class="glass-card rounded-3xl p-5 soft-shadow lg:col-span-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Analisis Bulan Terpilih</h3>
+              <p id="monthly-chart-subtitle" class="text-xs text-slate-500">Pemasukan vs Pengeluaran</p>
+            </div>
+            <div class="inline-flex bg-slate-100 rounded-xl p-0.5 shrink-0">
+              <button id="chart-mode-summary" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+                Total
+              </button>
+              <button id="chart-mode-category" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition">
+                Kategori
+              </button>
+            </div>
+          </div>
+          <div class="relative h-64 w-full flex-1">
+            <canvas id="monthly-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Annual Chart (Grafik Tahunan: 12 months) -->
+        <div class="glass-card rounded-3xl p-5 soft-shadow lg:col-span-7 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Grafik Tahunan (<span id="annual-chart-year">2026</span>)</h3>
+              <p class="text-xs text-slate-500">Tren pemasukan & pengeluaran 12 bulan</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Masuk
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Keluar
+              </span>
+            </div>
+          </div>
+          <div class="relative h-64 w-full flex-1">
+            <canvas id="annual-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS LIST & FILTERS -->
+      <section id="transactions-section" class="glass-card rounded-3xl p-5 soft-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Riwayat Transaksi</h3>
+            <p id="tx-list-subtitle" class="text-xs text-slate-500">Menampilkan transaksi bulan terpilih</p>
+          </div>
+          <button id="list-add-btn" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition sm:self-auto">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Catat Baru
+          </button>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div class="relative lg:col-span-4">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet..."
+              class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition" />
+          </div>
+          <select id="tx-filter-type" aria-label="Filter tipe"
+            class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500">
+            <option value="">Semua Tipe</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+          <select id="tx-filter-category" aria-label="Filter kategori"
+            class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500">
+            <option value="">Semua Kategori</option>
+          </select>
+          <select id="tx-filter-wallet" aria-label="Filter dompet"
+            class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500">
+            <option value="">Semua Dompet</option>
+          </select>
+          <select id="tx-filter-member" aria-label="Filter anggota keluarga"
+            class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500">
+            <option value="">Semua Anggota</option>
+          </select>
+        </div>
+
+        <!-- Active Filter Reset Row -->
+        <div id="filter-meta-row" class="flex items-center justify-between text-xs text-slate-500 px-1">
+          <span id="tx-count-label">0 transaksi</span>
+          <button id="clear-filters-btn" type="button" class="hidden text-emerald-700 font-semibold hover:underline">
+            Reset filter
+          </button>
+        </div>
+
+        <!-- Transaction Items Container -->
+        <div id="tx-list-container" class="divide-y divide-slate-100"></div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2 flex items-center justify-around">
+      <button type="button" data-scroll-target="app-view" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-emerald-700">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Beranda</span>
+      </button>
+      <button type="button" data-scroll-target="charts-section" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-500">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Grafik</span>
+      </button>
+      <button id="mobile-add-btn" type="button" aria-label="Tambah transaksi"
+        class="-mt-6 w-14 h-14 rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 flex items-center justify-center active:scale-95 transition">
+        <i data-lucide="plus" class="w-7 h-7"></i>
+      </button>
+      <button type="button" data-scroll-target="transactions-section" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-500">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Riwayat</span>
+      </button>
+      <button id="mobile-supabase-btn" type="button" class="flex flex-col items-center gap-0.5 text-slate-500">
+        <i data-lucide="database" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Supabase</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRANSACTION -->
+  <div id="tx-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-modal">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-md px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div>
+          <h3 id="tx-modal-title" class="text-base font-bold text-slate-900">Tambah Transaksi</h3>
+          <p class="text-[11px] text-slate-500">Dicatat oleh <strong id="tx-modal-author">Budi (Ayah)</strong></p>
+        </div>
+        <button id="tx-modal-close" type="button" aria-label="Tutup" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="tx-form" class="p-5 space-y-4">
+        <input type="hidden" id="tx-edit-id" value="" />
+
+        <!-- Type Toggle -->
+        <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+          <button type="button" id="tx-type-expense" data-type="Pengeluaran"
+            class="py-2.5 text-sm font-bold rounded-xl bg-rose-500 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Pengeluaran
+          </button>
+          <button type="button" id="tx-type-income" data-type="Pemasukan"
+            class="py-2.5 text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Pemasukan
+          </button>
+        </div>
+        <input type="hidden" id="tx-type-input" value="Pengeluaran" />
+
+        <!-- Amount (Auto-formatted Rupiah) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="tx-amount">Jumlah (Rupiah)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">Rp</span>
+            <input id="tx-amount" type="text" inputmode="numeric" required placeholder="150.000"
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-lg font-extrabold text-slate-900 tracking-tight tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          </div>
+        </div>
+
+        <!-- Date & Wallet -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="tx-date">Tanggal</label>
+            <input id="tx-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="tx-wallet">Sumber Dompet</label>
+            <select id="tx-wallet" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+              <option value="Bank">Bank</option>
+              <option value="Tunai">Tunai</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori</label>
+          <div id="tx-category-grid" class="grid grid-cols-4 gap-2"></div>
+          <input type="hidden" id="tx-category-input" value="Makan" />
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="tx-note">Catatan <span class="text-slate-400 font-normal">(opsional)</span></label>
+          <input id="tx-note" type="text" maxlength="160" placeholder="Misal: Belanja sayur mingguan di pasar"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        </div>
+
+        <!-- Receipt Upload (Optional) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tambah Struk <span class="text-slate-400 font-normal">(opsional)</span></label>
+          <div id="receipt-dropzone" class="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-4 text-center transition cursor-pointer bg-slate-50/60">
+            <input id="tx-receipt-file" type="file" accept="image/*" class="hidden" />
+            <div id="receipt-placeholder" class="flex flex-col items-center gap-1">
+              <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-500">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+              </span>
+              <p class="text-xs font-semibold text-slate-700">Ketuk untuk unggah foto struk</p>
+              <p class="text-[11px] text-slate-400">JPG, PNG, WEBP • Bisa dikosongkan</p>
+            </div>
+            <div id="receipt-preview-wrap" class="hidden flex items-center justify-between gap-3 bg-white rounded-xl p-2 border border-slate-200">
+              <img id="receipt-preview-img" src="" alt="Preview struk" class="w-14 h-14 object-cover rounded-lg border border-slate-100" />
+              <div class="text-left flex-1 min-w-0">
+                <p id="receipt-file-name" class="text-xs font-semibold text-slate-800 truncate">struk.jpg</p>
+                <p class="text-[11px] text-emerald-600 font-medium">Siap disimpan</p>
+              </div>
+              <button id="receipt-remove-btn" type="button" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" aria-label="Hapus struk">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex gap-2.5">
+          <button id="tx-cancel-btn" type="button" class="flex-1 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Batal
+          </button>
+          <button id="tx-submit-btn" type="submit" class="flex-[2] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span id="tx-submit-label">Simpan Transaksi</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECEIPT LIGHTBOX -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl animate-modal">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Foto Struk Transaksi</h3>
+          <p id="receipt-modal-caption" class="text-[11px] text-slate-500">Detail lampiran</p>
+        </div>
+        <button id="receipt-modal-close" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-50 flex items-center justify-center max-h-[70vh] overflow-auto">
+        <img id="receipt-modal-img" src="" alt="Foto struk" class="max-w-full h-auto rounded-2xl shadow-sm border border-slate-200" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRMATION -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl animate-modal">
+      <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Hapus transaksi ini?</h3>
+      <p id="delete-modal-desc" class="text-xs text-slate-500 mt-1">Tindakan ini akan menghapus catatan transaksi dari ringkasan keluarga.</p>
+      <div class="flex gap-2.5 mt-5">
+        <button id="delete-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button id="delete-confirm-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUPABASE CONNECTION & SQL SCHEMA -->
+  <div id="supabase-modal" class="hidden fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-xl bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-modal">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-md px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Koneksi Supabase</h3>
+            <p class="text-[11px] text-slate-500">Auth, PostgreSQL Database & Storage (`receipts`)</p>
+          </div>
+        </div>
+        <button id="supabase-modal-close" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
+          <strong>Info:</strong> Saat ini aplikasi berjalan dalam <strong>Demo Workspace</strong> dengan data contoh keluarga yang tersimpan di browser Anda. Untuk terhubung ke proyek Supabase asli Anda, masukkan <em>Project URL</em> dan <em>Anon Key</em> di bawah lalu jalankan skema SQL-nya.
+        </div>
+
+        <form id="supabase-config-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="sb-url">Supabase Project URL</label>
+            <input id="sb-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="sb-key">Supabase Anon Public Key</label>
+            <input id="sb-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              Hubungkan ke Supabase
+            </button>
+            <button id="sb-disconnect-btn" type="button" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+              Kembali ke Demo Mode
+            </button>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold text-slate-900">Skema SQL (PostgreSQL + RLS + Storage)</h4>
+            <button id="copy-sql-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">
+              <i data-lucide="copy" class="w-3 h-3"></i> Salin SQL
+            </button>
+          </div>
+          <pre id="supabase-sql-block" class="text-[11px] leading-relaxed bg-slate-900 text-emerald-300 rounded-2xl p-4 overflow-x-auto max-h-56 font-mono"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // CONSTANTS & METADATA
+      // ============================================================
+      const TODAY_ISO = '2026-12-17'; // Anchored to local date
+      const STORAGE_KEY_TX = 'fmf_transactions_v1';
+      const STORAGE_KEY_USER = 'fmf_current_user_v1';
+      const STORAGE_KEY_SB = 'fmf_supabase_config_v1';
+
+      const ROLES = ['Ayah', 'Ibu', 'Istri', 'Anak', 'Adik', 'Kakak'];
+      const ROLE_NAMES = {
+        Ayah: 'Budi Santoso',
+        Ibu: 'Siti Rahma',
+        Istri: 'Nadia Putri',
+        Anak: 'Rafi Pratama',
+        Adik: 'Dina Safitri',
+        Kakak: 'Aldi Wijaya'
+      };
+      const ROLE_BADGE_CLASS = {
+        Ayah: 'bg-sky-50 text-sky-700 border-sky-200',
+        Ibu: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Istri: 'bg-pink-50 text-pink-700 border-pink-200',
+        Anak: 'bg-amber-50 text-amber-700 border-amber-200',
+        Adik: 'bg-violet-50 text-violet-700 border-violet-200',
+        Kakak: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+      };
+
+      const CATEGORIES = [
+        { name: 'Makan', icon: 'utensils', color: '#f97316', bg: 'bg-orange-50 text-orange-600' },
+        { name: 'Tagihan', icon: 'zap', color: '#eab308', bg: 'bg-amber-50 text-amber-600' },
+        { name: 'Transportasi', icon: 'car', color: '#3b82f6', bg: 'bg-blue-50 text-blue-600' },
+        { name: 'Tabungan', icon: 'piggy-bank', color: '#10b981', bg: 'bg-emerald-50 text-emerald-600' },
+        { name: 'Belanja', icon: 'shopping-bag', color: '#ec4899', bg: 'bg-pink-50 text-pink-600' },
+        { name: 'Pendidikan', icon: 'graduation-cap', color: '#6366f1', bg: 'bg-indigo-50 text-indigo-600' },
+        { name: 'Kesehatan', icon: 'heart-pulse', color: '#ef4444', bg: 'bg-rose-50 text-rose-600' },
+        { name: 'Lainnya', icon: 'tag', color: '#64748b', bg: 'bg-slate-100 text-slate-600' }
+      ];
+
+      const WALLETS = ['Bank', 'Tunai', 'E-Wallet'];
+      const MONTHS_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      const SUPABASE_SQL = `-- 1. Family Profiles Table
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  role text not null check (role in ('Ayah', 'Ibu', 'Istri', 'Anak', 'Adik', 'Kakak')),
+  family_id text not null default 'my-family',
+  created_at timestamptz default now()
+);
+
+-- 2. Shared Family Transactions Table
+create table if not exists public.transactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  author_name text not null,
+  author_role text not null,
+  family_id text not null default 'my-family',
+  date date not null default current_date,
+  type text not null check (type in ('Pemasukan', 'Pengeluaran')),
+  amount bigint not null check (amount > 0),
+  category text not null check (category in ('Makan','Tagihan','Transportasi','Tabungan','Belanja','Pendidikan','Kesehatan','Lainnya')),
+  wallet text not null check (wallet in ('Bank','Tunai','E-Wallet')),
+  note text,
+  receipt_url text,
+  created_at timestamptz default now()
+);
+
+-- 3. Enable Row Level Security (Shared Workspace)
+alter table public.profiles enable row level security;
+alter table public.transactions enable row level security;
+
+create policy "Authenticated family reads profiles"
+  on public.profiles for select to authenticated using (true);
+
+create policy "Users manage own profile"
+  on public.profiles for insert to authenticated with check (auth.uid() = id);
+
+create policy "Users update own profile"
+  on public.profiles for update to authenticated using (auth.uid() = id);
+
+create policy "Family reads all transactions"
+  on public.transactions for select to authenticated using (true);
+
+create policy "Family inserts transactions"
+  on public.transactions for insert to authenticated with check (true);
+
+create policy "Family updates transactions"
+  on public.transactions for update to authenticated using (true);
+
+create policy "Family deletes transactions"
+  on public.transactions for delete to authenticated using (true);
+
+-- 4. Storage Bucket for Receipts
+insert into storage.buckets (id, name, public)
+values ('receipts', 'receipts', true)
+on conflict (id) do nothing;
+
+create policy "Family uploads receipts"
+  on storage.objects for insert to authenticated
+  with check (bucket_id = 'receipts');
+
+create policy "Public views receipts"
+  on storage.objects for select
+  using (bucket_id = 'receipts');`;
+
+      // Inline SVG sample receipt data URI for demo transactions
+      function buildSampleReceipt(store, dateLabel, items, totalStr) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="440" viewBox="0 0 360 440">
+          <rect width="360" height="440" fill="#ffffff"/>
+          <rect x="16" y="16" width="328" height="408" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+          <text x="180" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">${store}</text>
+          <text x="180" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Struk Belanja • ${dateLabel}</text>
+          <line x1="40" y1="108" x2="320" y2="108" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+          ${items.map((it, idx) => `
+            <text x="40" y="${142 + idx * 34}" font-family="Arial, sans-serif" font-size="13" fill="#334155">${it[0]}</text>
+            <text x="320" y="${142 + idx * 34}" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">${it[1]}</text>
+          `).join('')}
+          <line x1="40" y1="304" x2="320" y2="304" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="40" y="340" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">TOTAL</text>
+          <text x="320" y="340" text-anchor="end" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#059669">${totalStr}</text>
+          <text x="180" y="392" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Terima kasih • Financial My Family</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      // Rich initial sample dataset for 2026 (through Dec 17, 2026)
+      function getDemoTransactions() {
+        const sampleReceipt1 = buildSampleReceipt(
+          'Supermarket Segar Jaya',
+          '17 Des 2026',
+          [
+            ['Beras Pandan Wangi 5kg', 'Rp 78.000'],
+            ['Sayur & Buah Segar', 'Rp 64.000'],
+            ['Minyak Goreng 2L', 'Rp 38.000'],
+            ['Telur Ayam 1kg', 'Rp 30.000']
+          ],
+          'Rp 210.000'
+        );
+        const sampleReceipt2 = buildSampleReceipt(
+          'Apotek Sehat Sentosa',
+          '10 Des 2026',
+          [
+            ['Vitamin C Keluarga', 'Rp 95.000'],
+            ['Obat Flu & Batuk', 'Rp 48.000'],
+            ['Minyak Kayu Putih', 'Rp 32.000']
+          ],
+          'Rp 175.000'
+        );
+
+        const base = [
+          // December 2026
+          { id: 'tx-101', date: '2026-12-01', type: 'Pemasukan', amount: 14500000, category: 'Lainnya', wallet: 'Bank', note: 'Gaji bulanan kantor', author_name: 'Budi Santoso', author_role: 'Ayah', receipt_url: '' },
+          { id: 'tx-102', date: '2026-12-02', type: 'Pemasukan', amount: 5200000, category: 'Lainnya', wallet: 'Bank', note: 'Omzet usaha katering rumah', author_name: 'Siti Rahma', author_role: 'Ibu', receipt_url: '' },
+          { id: 'tx-103', date: '2026-12-03', type: 'Pengeluaran', amount: 1850000, category: 'Tagihan', wallet: 'Bank', note: 'Listrik PLN, WiFi & Air PDAM', author_name: 'Budi Santoso', author_role: 'Ayah', receipt_url: '' },
+          { id: 'tx-104', date: '2026-12-05', type: 'Pengeluaran', amount: 2500000, category: 'Tabungan', wallet: 'Bank', note: 'Setoran tabungan pendidikan', author_name: 'Siti Rahma', author_role: 'Ibu', receipt_url: '' },
+          { id: 'tx-105', date: '2026-12-07', type: 'Pengeluaran', amount: 650000, category: 'Pendidikan', wallet: 'Bank', note: 'SPP & buku les', author_name: 'Rafi Pratama', author_role: 'Anak', receipt_url: '' },
+          { id: 'tx-106', date: '2026-12-10', type: 'Pengeluaran', amount: 175000, category: 'Kesehatan', wallet: 'E-Wallet', note: 'Vitamin & obat keluarga', author_name: 'Nadia Putri', author_role: 'Istri', receipt_url: sampleReceipt2 },
+          { id: 'tx-107', date: '2026-12-12', type: 'Pengeluaran', amount: 420000, category: 'Transportasi', wallet: 'E-Wallet', note: 'BBM & saldo e-toll', author_name: 'Aldi Wijaya', author_role: 'Kakak', receipt_url: '' },
+          { id: 'tx-108', date: '2026-12-14', type: 'Pengeluaran', amount: 540000, category: 'Belanja', wallet: 'Bank', note: 'Perlengkapan rumah akhir tahun', author_name: 'Nadia Putri', author_role: 'Istri', receipt_url: '' },
+          { id: 'tx-109', date: '2026-12-16', type: 'Pengeluaran', amount: 185000, category: 'Makan', wallet: 'Tunai', note: 'Makan malam bersama keluarga', author_name: 'Dina Safitri', author_role: 'Adik', receipt_url: '' },
+          { id: 'tx-110', date: '2026-12-17', type: 'Pengeluaran', amount: 210000, category: 'Makan', wallet: 'E-Wallet', note: 'Belanja dapur mingguan', author_name: 'Siti Rahma', author_role: 'Ibu', receipt_url: sampleReceipt1 },
+          { id: 'tx-111', date: '2026-12-17', type: 'Pengeluaran', amount: 45000, category: 'Transportasi', wallet: 'Tunai', note: 'Ojek & parkir stasiun', author_name: 'Rafi Pratama', author_role: 'Anak', receipt_url: '' }
+        ];
+
+        // Add realistic Jan-Nov 2026 monthly aggregates so the Annual Chart is rich and informative
+        const monthlyHistory = [
+          [1, 17800000, 9200000],
+          [2, 18100000, 8600000],
+          [3, 21500000, 12900000],
+          [4, 18400000, 10200000],
+          [5, 19200000, 9800000],
+          [6, 18900000, 11400000],
+          [7, 19500000, 10100000],
+          [8, 19100000, 9600000],
+          [9, 18600000, 9100000],
+          [10, 19800000, 10500000],
+          [11, 19400000, 9900000]
+        ];
+        monthlyHistory.forEach(([m, inc, exp]) => {
+          const mm = String(m).padStart(2, '0');
+          base.push({
+            id: `tx-inc-${m}`, date: `2026-${mm}-02`, type: 'Pemasukan', amount: inc,
+            category: 'Lainnya', wallet: 'Bank', note: `Pemasukan rutin ${MONTHS_ID[m - 1]}`,
+            author_name: 'Budi Santoso', author_role: 'Ayah', receipt_url: ''
+          });
+          base.push({
+            id: `tx-exp-a-${m}`, date: `2026-${mm}-08`, type: 'Pengeluaran', amount: Math.round(exp * 0.45),
+            category: 'Tagihan', wallet: 'Bank', note: `Tagihan & kebutuhan pokok ${MONTHS_ID[m - 1]}`,
+            author_name: 'Siti Rahma', author_role: 'Ibu', receipt_url: ''
+          });
+          base.push({
+            id: `tx-exp-b-${m}`, date: `2026-${mm}-18`, type: 'Pengeluaran', amount: Math.round(exp * 0.35),
+            category: 'Makan', wallet: 'E-Wallet', note: `Konsumsi & belanja ${MONTHS_ID[m - 1]}`,
+            author_name: 'Nadia Putri', author_role: 'Istri', receipt_url: ''
+          });
+          base.push({
+            id: `tx-exp-c-${m}`, date: `2026-${mm}-24`, type: 'Pengeluaran', amount: Math.round(exp * 0.20),
+            category: 'Transportasi', wallet: 'Tunai', note: `Mobilitas & lain-lain ${MONTHS_ID[m - 1]}`,
+            author_name: 'Aldi Wijaya', author_role: 'Kakak', receipt_url: ''
+          });
+        });
+
+        return base;
+      }
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      const state = {
+        supabaseConfig: null,
+        supabaseClient: null,
+        mode: 'demo', // 'demo' | 'supabase'
+        currentUser: { id: 'demo-ayah', full_name: 'Budi Santoso', email: 'ayah@keluarga.id', role: 'Ayah' },
+        transactions: [],
+        selectedMonth: 12, // 1..12
+        selectedYear: 2026,
+        monthlyChartMode: 'summary', // 'summary' | 'category'
+        filters: { search: '', type: '', category: '', wallet: '', member: '' },
+        pendingReceiptDataUrl: '',
+        pendingReceiptFile: null,
+        pendingReceiptName: '',
+        deleteTargetId: null,
+        authMode: 'login',
+        monthlyChartInstance: null,
+        annualChartInstance: null
+      };
+
+      // ============================================================
+      // HELPERS
+      // ============================================================
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) { /* ignore */ }
+      }
+      function safeRemoveStorage(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+      }
+
+      function formatRupiah(num) {
+        const n = Math.round(Number(num) || 0);
+        const abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (n < 0 ? '-Rp ' : 'Rp ') + abs;
+      }
+      function formatNumberDots(str) {
+        const digits = String(str || '').replace(/\D/g, '');
+        if (!digits) return '';
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+      function parseRupiahInput(str) {
+        return parseInt(String(str || '').replace(/\D/g, ''), 10) || 0;
+      }
+      function formatShortDate(iso) {
+        if (!iso) return '-';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        return `${d} ${MONTHS_SHORT[m] || ''} ${y}`;
+      }
+      function getCategoryMeta(name) {
+        return CATEGORIES.find(c => c.name === name) || CATEGORIES[CATEGORIES.length - 1];
+      }
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-900 text-white'
+          : 'bg-emerald-600 text-white';
+        el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-semibold shadow-lg flex items-center gap-2 animate-fade-in ${colors}`;
+        el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3000);
+      }
+
+      // ============================================================
+      // SUPABASE & DATA LAYER
+      // ============================================================
+      function loadLocalState() {
+        const savedTx = safeGetStorage(STORAGE_KEY_TX);
+        if (savedTx) {
+          try { state.transactions = JSON.parse(savedTx); } catch (e) { state.transactions = getDemoTransactions(); }
+        } else {
+          state.transactions = getDemoTransactions();
+          safeSetStorage(STORAGE_KEY_TX, JSON.stringify(state.transactions));
+        }
+        const savedUser = safeGetStorage(STORAGE_KEY_USER);
+        if (savedUser) {
+          try { state.currentUser = JSON.parse(savedUser); } catch (e) { /* keep default */ }
+        }
+        const savedSb = safeGetStorage(STORAGE_KEY_SB);
+        if (savedSb) {
+          try {
+            const cfg = JSON.parse(savedSb);
+            if (cfg && cfg.url && cfg.key) {
+              initSupabase(cfg.url, cfg.key, false);
+            }
+          } catch (e) { /* stay demo */ }
+        }
+      }
+
+      async function initSupabase(url, key, notify = true) {
+        if (!window.supabase || !url || !key) {
+          if (notify) showToast('Library Supabase belum siap atau URL/Key kosong.', 'error');
+          return;
+        }
+        try {
+          const client = window.supabase.createClient(url, key);
+          state.supabaseConfig = { url, key };
+          state.supabaseClient = client;
+          state.mode = 'supabase';
+          safeSetStorage(STORAGE_KEY_SB, JSON.stringify({ url, key }));
+          updateConnectionUI();
+
+          const { data } = await client.auth.getSession();
+          if (data && data.session && data.session.user) {
+            await hydrateSupabaseUser(data.session.user);
+            await fetchSupabaseTransactions();
+            showAppView();
+          } else {
+            showAuthView();
+          }
+          if (notify) showToast('Terhubung ke Supabase!');
+        } catch (err) {
+          console.error(err);
+          state.mode = 'demo';
+          state.supabaseClient = null;
+          updateConnectionUI();
+          if (notify) showToast('Gagal terhubung ke Supabase. Periksa URL & Anon Key.', 'error');
+        }
+      }
+
+      function disconnectSupabase() {
+        state.supabaseConfig = null;
+        state.supabaseClient = null;
+        state.mode = 'demo';
+        safeRemoveStorage(STORAGE_KEY_SB);
+        loadLocalState();
+        updateConnectionUI();
+        showAppView();
+        renderAll();
+        showToast('Kembali ke Demo Workspace.', 'info');
+      }
+
+      async function hydrateSupabaseUser(user) {
+        const client = state.supabaseClient;
+        let profile = null;
+        try {
+          const { data } = await client.from('profiles').select('*').eq('id', user.id).single();
+          profile = data;
+        } catch (e) { /* fallback metadata */ }
+        state.currentUser = {
+          id: user.id,
+          email: user.email || '',
+          full_name: (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0],
+          role: (profile && profile.role) || (user.user_metadata && user.user_metadata.role) || 'Ayah'
+        };
+      }
+
+      async function fetchSupabaseTransactions() {
+        if (state.mode !== 'supabase' || !state.supabaseClient) return;
+        const { data, error } = await state.supabaseClient
+          .from('transactions')
+          .select('*')
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false });
+        if (error) {
+          showToast('Gagal memuat transaksi dari Supabase.', 'error');
+          return;
+        }
+        state.transactions = data || [];
+        renderAll();
+      }
+
+      function saveDemoTransactions() {
+        safeSetStorage(STORAGE_KEY_TX, JSON.stringify(state.transactions));
+      }
+
+      // ============================================================
+      // AUTH VIEW LOGIC
+      // ============================================================
+      function showAuthView() {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('auth-error-msg').classList.add('hidden');
+        renderAuthRoleGrid();
+        lucide.createIcons();
+      }
+      function showAppView() {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        renderAll();
+      }
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        const isSignup = mode === 'signup';
+        document.getElementById('auth-tab-login').className = !isSignup
+          ? 'py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition';
+        document.getElementById('auth-tab-signup').className = isSignup
+          ? 'py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition';
+        document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+        document.getElementById('auth-role-wrap').classList.toggle('hidden', !isSignup);
+        document.getElementById('auth-submit-label').textContent = isSignup ? 'Buat Akun Keluarga' : 'Masuk ke Ruang Keluarga';
+        document.getElementById('auth-error-msg').classList.add('hidden');
+      }
+      function renderAuthRoleGrid() {
+        const selected = document.getElementById('auth-role-input').value || 'Ayah';
+        const grid = document.getElementById('auth-role-grid');
+        grid.innerHTML = ROLES.map(role => `
+          <button type="button" data-auth-role="${role}"
+            class="py-2 px-2 rounded-xl text-xs font-semibold border transition ${
+              selected === role
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+            }">${role}</button>
+        `).join('');
+        grid.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('auth-role-input').value = btn.dataset.authRole;
+            renderAuthRoleGrid();
+          });
+        });
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const fullName = document.getElementById('auth-fullname').value.trim() || email.split('@')[0];
+        const role = document.getElementById('auth-role-input').value || 'Ayah';
+        const errBox = document.getElementById('auth-error-msg');
+        errBox.classList.add('hidden');
+
+        if (state.mode === 'supabase' && state.supabaseClient) {
+          try {
+            if (state.authMode === 'signup') {
+              const { data, error } = await state.supabaseClient.auth.signUp({
+                email, password, options: { data: { full_name: fullName, role } }
+              });
+              if (error) throw error;
+              if (data.user) {
+                await state.supabaseClient.from('profiles').upsert({
+                  id: data.user.id, full_name: fullName, role, family_id: 'my-family'
+                });
+                if (data.session) {
+                  await hydrateSupabaseUser(data.user);
+                  await fetchSupabaseTransactions();
+                  showAppView();
+                  showToast('Akun keluarga berhasil dibuat!');
+                } else {
+                  showToast('Cek email untuk verifikasi akun Anda.', 'info');
+                }
+              }
+            } else {
+              const { data, error } = await state.supabaseClient.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              await hydrateSupabaseUser(data.user);
+              await fetchSupabaseTransactions();
+              showAppView();
+              showToast(`Selamat datang kembali, ${state.currentUser.role}!`);
+            }
+          } catch (err) {
+            errBox.textContent = err.message || 'Terjadi kesalahan autentikasi.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        // Demo Mode Login / Sign-up
+        state.currentUser = {
+          id: 'demo-' + role.toLowerCase(),
+          email,
+          full_name: state.authMode === 'signup' ? fullName : (ROLE_NAMES[role] || fullName),
+          role
+        };
+        safeSetStorage(STORAGE_KEY_USER, JSON.stringify(state.currentUser));
+        showAppView();
+        showToast(state.authMode === 'signup' ? `Akun ${role} aktif (Demo Mode)` : `Masuk sebagai ${state.currentUser.full_name} (${role})`);
+      }
+
+      // ============================================================
+      // RENDERING: HEADER, FILTERS, CARDS, CHARTS, LIST
+      // ============================================================
+      function updateConnectionUI() {
+        const isSb = state.mode === 'supabase';
+        const btn = document.getElementById('open-supabase-btn');
+        const dot = document.getElementById('conn-dot');
+        const label = document.getElementById('conn-label');
+        const authBadge = document.getElementById('auth-connection-badge');
+        const disconnectBtn = document.getElementById('sb-disconnect-btn');
+        const quickSwitch = document.getElementById('quick-role-switch-wrap');
+
+        if (isSb) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          label.textContent = 'Supabase Aktif';
+          authBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Supabase';
+          disconnectBtn.classList.remove('hidden');
+          quickSwitch.classList.add('hidden');
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          label.textContent = 'Demo Mode';
+          authBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Demo Workspace';
+          disconnectBtn.classList.add('hidden');
+          quickSwitch.classList.remove('hidden');
+        }
+      }
+
+      function renderProfileUI() {
+        const u = state.currentUser;
+        document.getElementById('header-avatar').textContent = (u.role || 'A')[0].toUpperCase();
+        document.getElementById('header-user-name').textContent = u.full_name.split(' ')[0];
+        document.getElementById('header-user-role').textContent = u.role;
+        document.getElementById('dd-user-name').textContent = `${u.full_name} (${u.role})`;
+        document.getElementById('dd-user-email').textContent = u.email || 'Anggota Keluarga';
+        document.getElementById('hero-role-label').textContent = `${u.full_name} (${u.role})`;
+        document.getElementById('tx-modal-author').textContent = `${u.full_name} (${u.role})`;
+
+        const qr = document.getElementById('quick-role-buttons');
+        qr.innerHTML = ROLES.map(role => `
+          <button type="button" data-quick-role="${role}"
+            class="py-1 px-1.5 rounded-lg text-[11px] font-semibold transition ${
+              u.role === role ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+            }">${role}</button>
+        `).join('');
+        qr.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const role = btn.dataset.quickRole;
+            state.currentUser = { id: 'demo-' + role.toLowerCase(), email: `${role.toLowerCase()}@keluarga.id`, full_name: ROLE_NAMES[role] || role, role };
+            safeSetStorage(STORAGE_KEY_USER, JSON.stringify(state.currentUser));
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            renderProfileUI();
+            showToast(`Berpindah ke peran ${role} (${state.currentUser.full_name})`, 'info');
+          });
+        });
+      }
+
+      function populateSelectors() {
+        const mSel = document.getElementById('filter-month');
+        mSel.innerHTML = MONTHS_ID.map((m, idx) => `<option value="${idx + 1}" ${idx + 1 === state.selectedMonth ? 'selected' : ''}>${m}</option>`).join('');
+
+        const ySel = document.getElementById('filter-year');
+        const years = [2024, 2025, 2026, 2027];
+        ySel.innerHTML = years.map(y => `<option value="${y}" ${y === state.selectedYear ? 'selected' : ''}>${y}</option>`).join('');
+
+        const cSel = document.getElementById('tx-filter-category');
+        cSel.innerHTML = `<option value="">Semua Kategori</option>` + CATEGORIES.map(c => `<option value="${c.name}" ${state.filters.category === c.name ? 'selected' : ''}>${c.name}</option>`).join('');
+
+        const wSel = document.getElementById('tx-filter-wallet');
+        wSel.innerHTML = `<option value="">Semua Dompet</option>` + WALLETS.map(w => `<option value="${w}" ${state.filters.wallet === w ? 'selected' : ''}>${w}</option>`).join('');
+
+        const memSel = document.getElementById('tx-filter-member');
+        memSel.innerHTML = `<option value="">Semua Anggota</option>` + ROLES.map(r => `<option value="${r}" ${state.filters.member === r ? 'selected' : ''}>${r}</option>`).join('');
+      }
+
+      function getSelectedMonthTransactions() {
+        const prefix = `${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}`;
+        return state.transactions.filter(t => String(t.date || '').startsWith(prefix));
+      }
+
+      function renderSummaryCards() {
+        // Total balance across all time
+        let totalInc = 0, totalExp = 0;
+        let todayExp = 0;
+        state.transactions.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'Pemasukan') totalInc += amt;
+          else {
+            totalExp += amt;
+            if (t.date === TODAY_ISO) todayExp += amt;
+          }
+        });
+        const totalBalance = totalInc - totalExp;
+
+        const monthTx = getSelectedMonthTransactions();
+        let mInc = 0, mExp = 0, incCount = 0, expCount = 0;
+        monthTx.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'Pemasukan') { mInc += amt; incCount++; }
+          else { mExp += amt; expCount++; }
+        });
+
+        // Elapsed days divisor for selected month
+        const [todayY, todayM, todayD] = TODAY_ISO.split('-').map(Number);
+        const daysInSelectedMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
+        let divisor = daysInSelectedMonth;
+        let avgNote = `Rata-rata dari ${daysInSelectedMonth} hari`;
+        if (state.selectedYear === todayY && state.selectedMonth === todayM) {
+          divisor = todayD;
+          avgNote = `Dari ${todayD} hari berjalan`;
+        } else if (state.selectedYear > todayY || (state.selectedYear === todayY && state.selectedMonth > todayM)) {
+          divisor = 1;
+          avgNote = 'Bulan mendatang';
+        }
+        const dailyAvg = divisor > 0 ? Math.round(mExp / divisor) : 0;
+
+        document.getElementById('card-total-balance').textContent = formatRupiah(totalBalance);
+        document.getElementById('card-monthly-income').textContent = formatRupiah(mInc);
+        document.getElementById('card-income-count').textContent = `${incCount} transaksi masuk`;
+        document.getElementById('card-monthly-expense').textContent = formatRupiah(mExp);
+        document.getElementById('card-expense-count').textContent = `${expCount} transaksi keluar`;
+        document.getElementById('card-today-expense').textContent = formatRupiah(todayExp);
+        document.getElementById('card-today-date').textContent = formatShortDate(TODAY_ISO);
+        document.getElementById('card-daily-avg').textContent = formatRupiah(dailyAvg);
+        document.getElementById('card-daily-avg-note').textContent = avgNote;
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const monthTx = getSelectedMonthTransactions();
+        const monthLabel = `${MONTHS_ID[state.selectedMonth - 1]} ${state.selectedYear}`;
+
+        // 1. Monthly Chart
+        const mCtx = document.getElementById('monthly-chart').getContext('2d');
+        if (state.monthlyChartInstance) state.monthlyChartInstance.destroy();
+
+        const subtitle = document.getElementById('monthly-chart-subtitle');
+        if (state.monthlyChartMode === 'summary') {
+          subtitle.textContent = `Pemasukan vs Pengeluaran • ${monthLabel}`;
+          const mInc = monthTx.filter(t => t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount), 0);
+          const mExp = monthTx.filter(t => t.type === 'Pengeluaran').reduce((s, t) => s + Number(t.amount), 0);
+
+          state.monthlyChartInstance = new Chart(mCtx, {
+            type: 'bar',
+            data: {
+              labels: ['Pemasukan', 'Pengeluaran'],
+              datasets: [{
+                label: monthLabel,
+                data: [mInc, mExp],
+                backgroundColor: ['rgba(16, 185, 129, 0.85)', 'rgba(244, 63, 94, 0.82)'],
+                borderRadius: 12,
+                barPercentage: 0.55
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: { label: ctx => formatRupiah(ctx.parsed.y) }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    font: { size: 11 },
+                    color: '#64748b',
+                    callback: v => v >= 1000000 ? `${(v / 1000000).toFixed(1)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : v
+                  }
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { font: { size: 12, weight: '600' }, color: '#334155' }
+                }
+              }
+            }
+          });
+        } else {
+          subtitle.textContent = `Pengeluaran per Kategori • ${monthLabel}`;
+          const totals = {};
+          CATEGORIES.forEach(c => totals[c.name] = 0);
+          monthTx.filter(t => t.type === 'Pengeluaran').forEach(t => {
+            totals[t.category] = (totals[t.category] || 0) + Number(t.amount);
+          });
+          const activeCats = CATEGORIES.filter(c => totals[c.name] > 0);
+          const labels = activeCats.length ? activeCats.map(c => c.name) : ['Belum ada data'];
+          const vals = activeCats.length ? activeCats.map(c => totals[c.name]) : [0];
+          const colors = activeCats.length ? activeCats.map(c => c.color) : ['#cbd5e1'];
+
+          state.monthlyChartInstance = new Chart(mCtx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Pengeluaran',
+                data: vals,
+                backgroundColor: colors,
+                borderRadius: 8,
+                barPercentage: 0.65
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: 'y',
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => formatRupiah(ctx.parsed.x) } }
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    font: { size: 10 },
+                    color: '#64748b',
+                    callback: v => v >= 1000000 ? `${(v / 1000000).toFixed(1)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : v
+                  }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { font: { size: 11, weight: '500' }, color: '#334155' }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Annual Chart (12 months for selectedYear)
+        document.getElementById('annual-chart-year').textContent = state.selectedYear;
+        const incArr = new Array(12).fill(0);
+        const expArr = new Array(12).fill(0);
+        state.transactions.forEach(t => {
+          if (!t.date) return;
+          const [y, m] = t.date.split('-').map(Number);
+          if (y === state.selectedYear && m >= 1 && m <= 12) {
+            if (t.type === 'Pemasukan') incArr[m - 1] += Number(t.amount);
+            else expArr[m - 1] += Number(t.amount);
+          }
+        });
+
+        const aCtx = document.getElementById('annual-chart').getContext('2d');
+        if (state.annualChartInstance) state.annualChartInstance.destroy();
+        state.annualChartInstance = new Chart(aCtx, {
+          type: 'bar',
+          data: {
+            labels: MONTHS_SHORT,
+            datasets: [
+              {
+                label: 'Pemasukan',
+                data: incArr,
+                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                borderRadius: 6
+              },
+              {
+                label: 'Pengeluaran',
+                data: expArr,
+                backgroundColor: 'rgba(244, 63, 94, 0.78)',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}` } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { size: 11 },
+                  color: '#64748b',
+                  callback: v => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : v
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11, weight: '500' }, color: '#475569' }
+              }
+            }
+          }
+        });
+      }
+
+      function renderTransactionsList() {
+        const container = document.getElementById('tx-list-container');
+        const subtitle = document.getElementById('tx-list-subtitle');
+        const countLabel = document.getElementById('tx-count-label');
+        const clearBtn = document.getElementById('clear-filters-btn');
+        const monthName = `${MONTHS_ID[state.selectedMonth - 1]} ${state.selectedYear}`;
+        subtitle.textContent = `Periode ${monthName}`;
+
+        const q = state.filters.search.toLowerCase().trim();
+        const filtered = getSelectedMonthTransactions().filter(t => {
+          if (state.filters.type && t.type !== state.filters.type) return false;
+          if (state.filters.category && t.category !== state.filters.category) return false;
+          if (state.filters.wallet && t.wallet !== state.filters.wallet) return false;
+          if (state.filters.member && t.author_role !== state.filters.member) return false;
+          if (q) {
+            const hay = `${t.note || ''} ${t.category} ${t.wallet} ${t.author_name || ''} ${t.author_role || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
+
+        const hasFilter = Boolean(q || state.filters.type || state.filters.category || state.filters.wallet || state.filters.member);
+        clearBtn.classList.toggle('hidden', !hasFilter);
+        countLabel.textContent = `Menampilkan ${filtered.length} transaksi`;
+
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="py-12 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="inbox" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">Belum ada transaksi cocok</p>
+              <p class="text-xs text-slate-500 mt-1">${hasFilter ? 'Coba ubah atau reset filter pencarian.' : 'Ketuk "Tambah Transaksi" untuk mencatat keuangan keluarga.'}</p>
+            </div>
+          `;
+          lucide.createIcons({ nodes: [container] });
+          return;
+        }
+
+        container.innerHTML = filtered.map(t => {
+          const cat = getCategoryMeta(t.category);
+          const isInc = t.type === 'Pemasukan';
+          const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const hasReceipt = Boolean(t.receipt_url);
+          return `
+            <div class="py-3.5 flex items-start sm:items-center justify-between gap-3 hover:bg-slate-50/70 px-2 -mx-2 rounded-2xl transition">
+              <div class="flex items-start gap-3 min-w-0 flex-1">
+                <div class="w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                  <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(t.note || t.category)}</p>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${roleCls}">
+                      ${escapeHtml(t.author_role)}${t.author_name ? ' • ' + escapeHtml(t.author_name.split(' ')[0]) : ''}
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                    <span>${formatShortDate(t.date)}</span>
+                    <span>•</span>
+                    <span class="font-medium text-slate-600">${escapeHtml(t.category)}</span>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded-md font-medium text-slate-600">
+                      ${escapeHtml(t.wallet)}
+                    </span>
+                    ${hasReceipt ? `
+                      <button type="button" data-view-receipt="${t.id}"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition">
+                        <i data-lucide="image" class="w-3 h-3"></i> Struk
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-3 shrink-0">
+                <span class="text-sm font-extrabold tabular-nums ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${isInc ? '+' : '-'}${formatRupiah(t.amount)}
+                </span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-edit-tx="${t.id}" aria-label="Edit"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-delete-tx="${t.id}" aria-label="Hapus"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons({ nodes: [container] });
+
+        container.querySelectorAll('[data-view-receipt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tx = state.transactions.find(x => x.id === btn.dataset.viewReceipt);
+            if (tx && tx.receipt_url) openReceiptModal(tx);
+          });
+        });
+        container.querySelectorAll('[data-edit-tx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tx = state.transactions.find(x => x.id === btn.dataset.editTx);
+            if (tx) openTxModal(tx);
+          });
+        });
+        container.querySelectorAll('[data-delete-tx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tx = state.transactions.find(x => x.id === btn.dataset.deleteTx);
+            if (tx) openDeleteModal(tx);
+          });
+        });
+      }
+
+      function renderAll() {
+        updateConnectionUI();
+        renderProfileUI();
+        populateSelectors();
+        renderSummaryCards();
+        renderCharts();
+        renderTransactionsList();
+        lucide.createIcons();
+      }
+
+      // ============================================================
+      // TRANSACTION MODAL
+      // ============================================================
+      function setTxType(type) {
+        document.getElementById('tx-type-input').value = type;
+        const expBtn = document.getElementById('tx-type-expense');
+        const incBtn = document.getElementById('tx-type-income');
+        if (type === 'Pengeluaran') {
+          expBtn.className = 'py-2.5 text-sm font-bold rounded-xl bg-rose-500 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+          incBtn.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        } else {
+          incBtn.className = 'py-2.5 text-sm font-bold rounded-xl bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+          expBtn.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        }
+      }
+
+      function renderTxCategoryGrid() {
+        const selected = document.getElementById('tx-category-input').value || 'Makan';
+        const grid = document.getElementById('tx-category-grid');
+        grid.innerHTML = CATEGORIES.map(c => `
+          <button type="button" data-tx-cat="${c.name}"
+            class="flex flex-col items-center gap-1 py-2.5 px-1 rounded-xl border text-[11px] font-semibold transition ${
+              selected === c.name
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }">
+            <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+            <span class="truncate max-w-full">${c.name}</span>
+          </button>
+        `).join('');
+        lucide.createIcons({ nodes: [grid] });
+        grid.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('tx-category-input').value = btn.dataset.txCat;
+            renderTxCategoryGrid();
+          });
+        });
+      }
+
+      function updateReceiptPreviewUI(url, name) {
+        const ph = document.getElementById('receipt-placeholder');
+        const pw = document.getElementById('receipt-preview-wrap');
+        if (url) {
+          document.getElementById('receipt-preview-img').src = url;
+          document.getElementById('receipt-file-name').textContent = name || 'struk-tersimpan.jpg';
+          ph.classList.add('hidden');
+          pw.classList.remove('hidden');
+        } else {
+          document.getElementById('receipt-preview-img').src = '';
+          ph.classList.remove('hidden');
+          pw.classList.add('hidden');
+        }
+      }
+
+      function openTxModal(existing = null) {
+        state.pendingReceiptFile = null;
+        document.getElementById('tx-receipt-file').value = '';
+        if (existing) {
+          document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+          document.getElementById('tx-submit-label').textContent = 'Perbarui Transaksi';
+          document.getElementById('tx-edit-id').value = existing.id;
+          document.getElementById('tx-date').value = existing.date;
+          document.getElementById('tx-amount').value = formatNumberDots(existing.amount);
+          document.getElementById('tx-wallet').value = existing.wallet;
+          document.getElementById('tx-category-input').value = existing.category;
+          document.getElementById('tx-note').value = existing.note || '';
+          setTxType(existing.type);
+          state.pendingReceiptDataUrl = existing.receipt_url || '';
+          state.pendingReceiptName = existing.receipt_url ? 'Struk terlampir' : '';
+          updateReceiptPreviewUI(state.pendingReceiptDataUrl, state.pendingReceiptName);
+        } else {
+          document.getElementById('tx-modal-title').textContent = 'Tambah Transaksi';
+          document.getElementById('tx-submit-label').textContent = 'Simpan Transaksi';
+          document.getElementById('tx-edit-id').value = '';
+          document.getElementById('tx-date').value = TODAY_ISO;
+          document.getElementById('tx-amount').value = '';
+          document.getElementById('tx-wallet').value = 'E-Wallet';
+          document.getElementById('tx-category-input').value = 'Makan';
+          document.getElementById('tx-note').value = '';
+          setTxType('Pengeluaran');
+          state.pendingReceiptDataUrl = '';
+          state.pendingReceiptName = '';
+          updateReceiptPreviewUI('', '');
+        }
+        renderTxCategoryGrid();
+        document.getElementById('tx-modal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function closeTxModal() {
+        document.getElementById('tx-modal').classList.add('hidden');
+      }
+
+      async function handleTxSubmit(e) {
+        e.preventDefault();
+        const editId = document.getElementById('tx-edit-id').value;
+        const date = document.getElementById('tx-date').value || TODAY_ISO;
+        const type = document.getElementById('tx-type-input').value;
+        const amount = parseRupiahInput(document.getElementById('tx-amount').value);
+        const category = document.getElementById('tx-category-input').value;
+        const wallet = document.getElementById('tx-wallet').value;
+        const note = document.getElementById('tx-note').value.trim();
+
+        if (!amount || amount <= 0) {
+          showToast('Masukkan jumlah transaksi lebih dari Rp 0.', 'error');
+          return;
+        }
+
+        const submitBtn = document.getElementById('tx-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+
+        try {
+          let receiptUrl = state.pendingReceiptDataUrl || '';
+
+          // Optional receipt upload to Supabase Storage when connected
+          if (state.mode === 'supabase' && state.supabaseClient && state.pendingReceiptFile) {
+            const file = state.pendingReceiptFile;
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+            const path = `${state.currentUser.id}/${Date.now()}.${ext}`;
+            const { error: upErr } = await state.supabaseClient.storage.from('receipts').upload(path, file);
+            if (upErr) throw upErr;
+            const { data: pubData } = state.supabaseClient.storage.from('receipts').getPublicUrl(path);
+            receiptUrl = pubData ? pubData.publicUrl : '';
+          }
+
+          if (state.mode === 'supabase' && state.supabaseClient) {
+            const payload = {
+              date, type, amount, category, wallet, note,
+              receipt_url: receiptUrl || null,
+              author_name: state.currentUser.full_name,
+              author_role: state.currentUser.role,
+              user_id: state.currentUser.id,
+              family_id: 'my-family'
+            };
+            if (editId) {
+              const { error } = await state.supabaseClient.from('transactions').update(payload).eq('id', editId);
+              if (error) throw error;
+            } else {
+              const { error } = await state.supabaseClient.from('transactions').insert(payload);
+              if (error) throw error;
+            }
+            await fetchSupabaseTransactions();
+          } else {
+            if (editId) {
+              const idx = state.transactions.findIndex(t => t.id === editId);
+              if (idx !== -1) {
+                state.transactions[idx] = { ...state.transactions[idx], date, type, amount, category, wallet, note, receipt_url: receiptUrl };
+              }
+            } else {
+              state.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                date, type, amount, category, wallet, note,
+                receipt_url: receiptUrl,
+                author_name: state.currentUser.full_name,
+                author_role: state.currentUser.role
+              });
+            }
+            saveDemoTransactions();
+          }
+
+          // Switch view to the transaction's month/year so user immediately sees it
+          const [y, m] = date.split('-').map(Number);
+          if (y && m) {
+            state.selectedYear = y;
+            state.selectedMonth = m;
+          }
+
+          closeTxModal();
+          renderAll();
+          showToast(editId ? 'Transaksi berhasil diperbarui!' : 'Transaksi berhasil disimpan!');
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Gagal menyimpan transaksi.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+        }
+      }
+
+      // ============================================================
+      // RECEIPT & DELETE MODALS
+      // ============================================================
+      function openReceiptModal(tx) {
+        document.getElementById('receipt-modal-img').src = tx.receipt_url;
+        document.getElementById('receipt-modal-caption').textContent = `${tx.note || tx.category} • ${formatRupiah(tx.amount)} (${formatShortDate(tx.date)})`;
+        document.getElementById('receipt-modal').classList.remove('hidden');
+      }
+      function openDeleteModal(tx) {
+        state.deleteTargetId = tx.id;
+        document.getElementById('delete-modal-desc').textContent = `Hapus "${tx.note || tx.category}" sebesar ${formatRupiah(tx.amount)}?`;
+        document.getElementById('delete-modal').classList.remove('hidden');
+      }
+      async function confirmDelete() {
+        const id = state.deleteTargetId;
+        if (!id) return;
+        try {
+          if (state.mode === 'supabase' && state.supabaseClient) {
+            const { error } = await state.supabaseClient.from('transactions').delete().eq('id', id);
+            if (error) throw error;
+            await fetchSupabaseTransactions();
+          } else {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveDemoTransactions();
+            renderAll();
+          }
+          document.getElementById('delete-modal').classList.add('hidden');
+          state.deleteTargetId = null;
+          showToast('Transaksi dihapus.', 'info');
+        } catch (err) {
+          showToast(err.message || 'Gagal menghapus transaksi.', 'error');
+        }
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      function bindEvents() {
+        // SQL block
+        document.getElementById('supabase-sql-block').textContent = SUPABASE_SQL;
+
+        // Auth view
+        document.getElementById('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+        document.getElementById('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
+        document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+        document.getElementById('auth-back-demo-btn').addEventListener('click', () => showAppView());
+        document.getElementById('auth-open-supabase-btn').addEventListener('click', () => {
+          document.getElementById('supabase-modal').classList.remove('hidden');
+        });
+
+        // Profile dropdown
+        const profileBtn = document.getElementById('profile-menu-btn');
+        const profileDd = document.getElementById('profile-dropdown');
+        profileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          profileDd.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => profileDd.classList.add('hidden'));
+        profileDd.addEventListener('click', e => e.stopPropagation());
+
+        document.getElementById('dd-open-auth-btn').addEventListener('click', () => {
+          profileDd.classList.add('hidden');
+          showAuthView();
+        });
+        document.getElementById('dd-reset-demo-btn').addEventListener('click', () => {
+          profileDd.classList.add('hidden');
+          state.transactions = getDemoTransactions();
+          state.selectedYear = 2026;
+          state.selectedMonth = 12;
+          saveDemoTransactions();
+          renderAll();
+          showToast('Data demo berhasil direset.', 'info');
+        });
+        document.getElementById('dd-logout-btn').addEventListener('click', async () => {
+          profileDd.classList.add('hidden');
+          if (state.mode === 'supabase' && state.supabaseClient) {
+            await state.supabaseClient.auth.signOut();
+          }
+          showAuthView();
+          showToast('Anda telah keluar.', 'info');
+        });
+
+        // Month/Year navigation
+        document.getElementById('filter-month').addEventListener('change', e => {
+          state.selectedMonth = parseInt(e.target.value, 10);
+          renderAll();
+        });
+        document.getElementById('filter-year').addEventListener('change', e => {
+          state.selectedYear = parseInt(e.target.value, 10);
+          renderAll();
+        });
+        document.getElementById('prev-month-btn').addEventListener('click', () => {
+          state.selectedMonth--;
+          if (state.selectedMonth < 1) { state.selectedMonth = 12; state.selectedYear--; }
+          renderAll();
+        });
+        document.getElementById('next-month-btn').addEventListener('click', () => {
+          state.selectedMonth++;
+          if (state.selectedMonth > 12) { state.selectedMonth = 1; state.selectedYear++; }
+          renderAll();
+        });
+
+        // Chart mode toggle
+        const cmSummary = document.getElementById('chart-mode-summary');
+        const cmCat = document.getElementById('chart-mode-category');
+        cmSummary.addEventListener('click', () => {
+          state.monthlyChartMode = 'summary';
+          cmSummary.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+          cmCat.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition';
+          renderCharts();
+        });
+        cmCat.addEventListener('click', () => {
+          state.monthlyChartMode = 'category';
+          cmCat.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+          cmSummary.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition';
+          renderCharts();
+        });
+
+        // Transaction filters
+        document.getElementById('tx-search').addEventListener('input', e => {
+          state.filters.search = e.target.value;
+          renderTransactionsList();
+        });
+        document.getElementById('tx-filter-type').addEventListener('change', e => {
+          state.filters.type = e.target.value;
+          renderTransactionsList();
+        });
+        document.getElementById('tx-filter-category').addEventListener('change', e => {
+          state.filters.category = e.target.value;
+          renderTransactionsList();
+        });
+        document.getElementById('tx-filter-wallet').addEventListener('change', e => {
+          state.filters.wallet = e.target.value;
+          renderTransactionsList();
+        });
+        document.getElementById('tx-filter-member').addEventListener('change', e => {
+          state.filters.member = e.target.value;
+          renderTransactionsList();
+        });
+        document.getElementById('clear-filters-btn').addEventListener('click', () => {
+          state.filters = { search: '', type: '', category: '', wallet: '', member: '' };
+          document.getElementById('tx-search').value = '';
+          document.getElementById('tx-filter-type').value = '';
+          document.getElementById('tx-filter-category').value = '';
+          document.getElementById('tx-filter-wallet').value = '';
+          document.getElementById('tx-filter-member').value = '';
+          renderTransactionsList();
+        });
+
+        // Add Transaction Triggers
+        ['header-add-btn', 'list-add-btn', 'mobile-add-btn'].forEach(id => {
+          document.getElementById(id).addEventListener('click', () => openTxModal(null));
+        });
+        document.getElementById('tx-modal-close').addEventListener('click', closeTxModal);
+        document.getElementById('tx-cancel-btn').addEventListener('click', closeTxModal);
+        document.getElementById('tx-type-expense').addEventListener('click', () => setTxType('Pengeluaran'));
+        document.getElementById('tx-type-income').addEventListener('click', () => setTxType('Pemasukan'));
+        document.getElementById('tx-amount').addEventListener('input', e => {
+          e.target.value = formatNumberDots(e.target.value);
+        });
+        document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
+
+        // Receipt Upload
+        const dropzone = document.getElementById('receipt-dropzone');
+        const fileInput = document.getElementById('tx-receipt-file');
+        dropzone.addEventListener('click', (e) => {
+          if (e.target.closest('#receipt-remove-btn')) return;
+          fileInput.click();
+        });
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('Pilih file gambar (JPG, PNG, WEBP).', 'error');
+            return;
+          }
+          state.pendingReceiptFile = file;
+          state.pendingReceiptName = file.name;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            state.pendingReceiptDataUrl = ev.target.result;
+            updateReceiptPreviewUI(state.pendingReceiptDataUrl, file.name);
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('receipt-remove-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.pendingReceiptFile = null;
+          state.pendingReceiptDataUrl = '';
+          state.pendingReceiptName = '';
+          fileInput.value = '';
+          updateReceiptPreviewUI('', '');
+        });
+
+        // Receipt Lightbox
+        document.getElementById('receipt-modal-close').addEventListener('click', () => {
+          document.getElementById('receipt-modal').classList.add('hidden');
+        });
+        document.getElementById('receipt-modal').addEventListener('click', e => {
+          if (e.target.id === 'receipt-modal') e.target.classList.add('hidden');
+        });
+
+        // Delete Modal
+        document.getElementById('delete-cancel-btn').addEventListener('click', () => {
+          document.getElementById('delete-modal').classList.add('hidden');
+        });
+        document.getElementById('delete-confirm-btn').addEventListener('click', confirmDelete);
+
+        // Supabase Modal
+        ['open-supabase-btn', 'mobile-supabase-btn'].forEach(id => {
+          document.getElementById(id).addEventListener('click', () => {
+            if (state.supabaseConfig) {
+              document.getElementById('sb-url').value = state.supabaseConfig.url;
+              document.getElementById('sb-key').value = state.supabaseConfig.key;
+            }
+            document.getElementById('supabase-modal').classList.remove('hidden');
+          });
+        });
+        document.getElementById('supabase-modal-close').addEventListener('click', () => {
+          document.getElementById('supabase-modal').classList.add('hidden');
+        });
+        document.getElementById('supabase-config-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const url = document.getElementById('sb-url').value.trim();
+          const key = document.getElementById('sb-key').value.trim();
+          await initSupabase(url, key, true);
+          document.getElementById('supabase-modal').classList.add('hidden');
+        });
+        document.getElementById('sb-disconnect-btn').addEventListener('click', () => {
+          disconnectSupabase();
+          document.getElementById('supabase-modal').classList.add('hidden');
+        });
+        document.getElementById('copy-sql-btn').addEventListener('click', () => {
+          const text = SUPABASE_SQL;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Skema SQL disalin!')).catch(() => fallbackCopy(text));
+          } else {
+            fallbackCopy(text);
+          }
+        });
+
+        // Mobile Nav Smooth Scroll
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.scrollTarget);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Skema SQL disalin!'); } catch (e) { showToast('Gagal menyalin SQL.', 'error'); }
+        ta.remove();
+      }
+
+      // BOOTSTRAP
+      loadLocalState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
