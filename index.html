@@ -342,8 +342,39 @@
                 <button id="chart-mode-category" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">Kategori</button>
               </div>
             </div>
-            <div class="relative h-64 w-full flex-1">
+            <div class="relative h-56 w-full flex-1 flex items-center justify-center">
               <canvas id="monthly-chart"></canvas>
+              <div id="monthly-donut-center" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                <span id="donut-center-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Selisih</span>
+                <span id="donut-center-value" class="text-sm sm:text-base font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5 leading-tight">Rp 0</span>
+                <span id="donut-center-pct" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">0% tersisa</span>
+              </div>
+            </div>
+            <div id="monthly-donut-summary" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 px-3 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Masuk
+                    </span>
+                    <span id="donut-inc-pct" class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">0%</span>
+                  </div>
+                  <p id="donut-inc-val" class="text-xs font-extrabold tabular-nums text-slate-900 dark:text-white mt-0.5">Rp 0</p>
+                </div>
+                <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/35 px-3 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300">
+                      <span class="w-2 h-2 rounded-full bg-rose-400"></span> Keluar
+                    </span>
+                    <span id="donut-exp-pct" class="text-[11px] font-extrabold text-rose-600 dark:text-rose-400">0%</span>
+                  </div>
+                  <p id="donut-exp-val" class="text-xs font-extrabold tabular-nums text-slate-900 dark:text-white mt-0.5">Rp 0</p>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+                <div id="donut-bar-inc" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+                <div id="donut-bar-exp" class="h-full bg-rose-400 transition-all duration-300" style="width:0%"></div>
+              </div>
             </div>
           </div>
 
@@ -639,6 +670,37 @@
           <button id="tx-submit-btn" type="submit" class="flex-[2] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 disabled:opacity-60">
             <i data-lucide="check" class="w-4 h-4"></i><span id="tx-submit-label">Simpan Transaksi</span>
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK ADD CATEGORY (Icon Picker) -->
+  <div id="quick-cat-modal" class="hidden fixed inset-0 z-[72] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-modal space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Kategori Baru</h3>
+          <p id="quick-cat-type-label" class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Untuk tab Pengeluaran</p>
+        </div>
+        <button id="quick-cat-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="quick-cat-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="quick-cat-name">Nama Kategori</label>
+          <input id="quick-cat-name" type="text" required maxlength="32" placeholder="Contoh: Kopi / Langganan"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Ikon</label>
+          <div id="quick-cat-icon-grid" class="grid grid-cols-4 gap-2"></div>
+          <input type="hidden" id="quick-cat-icon-input" value="Sparkles" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="quick-cat-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+          <button id="quick-cat-submit-btn" type="submit" class="flex-[2] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Simpan Kategori</button>
         </div>
       </form>
     </div>
@@ -1031,8 +1093,50 @@ do $$ begin
   create policy "Family all installments" on public.installments for all to authenticated using (true) with check (true);
 exception when duplicate_object then null; end $$;
 
+-- 6. Tabel Kategori Manajemen (Pemasukan & Pengeluaran)
+create table if not exists public.categories (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  icon text not null default 'Tag',
+  type text not null check (type in ('expense', 'income')),
+  created_at timestamptz default now(),
+  unique (name, type)
+);
+
+alter table public.categories enable row level security;
+do $$ begin
+  create policy "Family all categories" on public.categories for all to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+
+-- Seed kategori default PENGELUARAN
+insert into public.categories (name, icon, type) values
+  ('Makan', 'Utensils', 'expense'),
+  ('Tagihan', 'Zap', 'expense'),
+  ('Transportasi', 'Car', 'expense'),
+  ('Tabungan', 'PiggyBank', 'expense'),
+  ('Belanja', 'ShoppingBag', 'expense'),
+  ('Pendidikan', 'GraduationCap', 'expense'),
+  ('Kesehatan', 'HeartPulse', 'expense'),
+  ('Pulsa & Langganan', 'Smartphone', 'expense'),
+  ('Hiburan & Hobi', 'Gamepad2', 'expense'),
+  ('Lainnya', 'Tag', 'expense')
+on conflict (name, type) do nothing;
+
+-- Seed kategori default PEMASUKAN
+insert into public.categories (name, icon, type) values
+  ('Gaji', 'Briefcase', 'income'),
+  ('Usaha', 'Store', 'income'),
+  ('Bonus & THR', 'Award', 'income'),
+  ('Investasi', 'TrendingUp', 'income'),
+  ('Keluarga', 'Users', 'income'),
+  ('Pemberian', 'HandCoins', 'income'),
+  ('Penjualan & Refund', 'RotateCcw', 'income'),
+  ('Lainnya', 'Tag', 'income')
+on conflict (name, type) do nothing;
+
 -- 7. Aktifkan Realtime (agar update langsung muncul di HP keluarga)
-alter publication supabase_realtime add table public.transactions;`;
+alter publication supabase_realtime add table public.transactions;
+alter publication supabase_realtime add table public.categories;`;
 
       // ============================================================
       // CONSTANTS & DEFAULTS
@@ -1054,25 +1158,73 @@ alter publication supabase_realtime add table public.transactions;`;
         Kakak: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800'
       };
 
-      const BASE_EXPENSE_CATS = [
-        { name: 'Makan', icon: 'utensils', color: '#f97316', bg: 'bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400' },
-        { name: 'Tagihan', icon: 'zap', color: '#eab308', bg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400' },
-        { name: 'Transportasi', icon: 'car', color: '#3b82f6', bg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' },
-        { name: 'Tabungan', icon: 'piggy-bank', color: '#10b981', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' },
-        { name: 'Belanja', icon: 'shopping-bag', color: '#ec4899', bg: 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400' },
-        { name: 'Pendidikan', icon: 'graduation-cap', color: '#6366f1', bg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400' },
-        { name: 'Kesehatan', icon: 'heart-pulse', color: '#ef4444', bg: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400' },
-        { name: 'Lainnya', icon: 'tag', color: '#64748b', bg: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }
+      const ICON_PICKER_OPTIONS = [
+        'Shirt', 'CreditCard', 'Wifi', 'Coffee',
+        'Gift', 'Home', 'Wrench', 'Baby',
+        'PawPrint', 'Plane', 'Music', 'Dumbbell',
+        'Sparkles', 'Coins', 'Briefcase', 'Bookmark'
       ];
 
-      const BASE_INCOME_CATS = [
-        { name: 'Gaji', icon: 'briefcase', color: '#059669', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' },
-        { name: 'Usaha', icon: 'store', color: '#0d9488', bg: 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400' },
-        { name: 'Bonus', icon: 'gift', color: '#8b5cf6', bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400' },
-        { name: 'Investasi', icon: 'trending-up', color: '#2563eb', bg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' },
-        { name: 'Hadiah', icon: 'heart', color: '#ec4899', bg: 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400' },
-        { name: 'Lainnya', icon: 'tag', color: '#64748b', bg: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }
+      function iconToKebab(iconName) {
+        if (!iconName) return 'tag';
+        return String(iconName)
+          .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+          .replace(/([a-zA-Z])([0-9])/g, '$1-$2')
+          .toLowerCase();
+      }
+
+      const CAT_COLOR_MAP = {
+        'Makan': { color: '#f97316', bg: 'bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400' },
+        'Tagihan': { color: '#eab308', bg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400' },
+        'Transportasi': { color: '#3b82f6', bg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' },
+        'Tabungan': { color: '#10b981', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' },
+        'Belanja': { color: '#ec4899', bg: 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400' },
+        'Pendidikan': { color: '#6366f1', bg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400' },
+        'Kesehatan': { color: '#ef4444', bg: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400' },
+        'Pulsa & Langganan': { color: '#06b6d4', bg: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/50 dark:text-cyan-400' },
+        'Hiburan & Hobi': { color: '#8b5cf6', bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400' },
+        'Gaji': { color: '#059669', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' },
+        'Usaha': { color: '#0d9488', bg: 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400' },
+        'Bonus & THR': { color: '#8b5cf6', bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400' },
+        'Investasi': { color: '#2563eb', bg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' },
+        'Keluarga': { color: '#14b8a6', bg: 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400' },
+        'Pemberian': { color: '#ec4899', bg: 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400' },
+        'Penjualan & Refund': { color: '#0ea5e9', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400' },
+        'Lainnya': { color: '#64748b', bg: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }
+      };
+
+      const DEFAULT_CATEGORIES_ROWS = [
+        { name: 'Makan', icon: 'Utensils', type: 'expense' },
+        { name: 'Tagihan', icon: 'Zap', type: 'expense' },
+        { name: 'Transportasi', icon: 'Car', type: 'expense' },
+        { name: 'Tabungan', icon: 'PiggyBank', type: 'expense' },
+        { name: 'Belanja', icon: 'ShoppingBag', type: 'expense' },
+        { name: 'Pendidikan', icon: 'GraduationCap', type: 'expense' },
+        { name: 'Kesehatan', icon: 'HeartPulse', type: 'expense' },
+        { name: 'Pulsa & Langganan', icon: 'Smartphone', type: 'expense' },
+        { name: 'Hiburan & Hobi', icon: 'Gamepad2', type: 'expense' },
+        { name: 'Lainnya', icon: 'Tag', type: 'expense' },
+        { name: 'Gaji', icon: 'Briefcase', type: 'income' },
+        { name: 'Usaha', icon: 'Store', type: 'income' },
+        { name: 'Bonus & THR', icon: 'Award', type: 'income' },
+        { name: 'Investasi', icon: 'TrendingUp', type: 'income' },
+        { name: 'Keluarga', icon: 'Users', type: 'income' },
+        { name: 'Pemberian', icon: 'HandCoins', type: 'income' },
+        { name: 'Penjualan & Refund', icon: 'RotateCcw', type: 'income' },
+        { name: 'Lainnya', icon: 'Tag', type: 'income' }
       ];
+
+      function decorateCategory(row) {
+        const c = CAT_COLOR_MAP[row.name] || (
+          row.type === 'income'
+            ? { color: '#059669', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' }
+            : { color: '#0ea5e9', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400' }
+        );
+        return { ...row, icon: iconToKebab(row.icon), rawIcon: row.icon || 'Tag', color: c.color, bg: c.bg };
+      }
+
+      const BASE_EXPENSE_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'expense').map(decorateCategory);
+      const BASE_INCOME_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'income').map(decorateCategory);
 
       const BASE_WALLETS = ['Bank', 'Tunai', 'E-Wallet'];
       const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -1097,8 +1249,10 @@ alter publication supabase_realtime add table public.transactions;`;
         goals: [],
         recurringBills: [],
         installments: [],
+        categories: [], // loaded from Supabase `categories` table
+        categoriesSynced: false,
         customWallets: [],
-        customCategories: [], // { name, type }
+        customCategories: [], // local fallback only if table not created yet
         extrasSynced: false,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
@@ -1143,17 +1297,28 @@ alter publication supabase_realtime add table public.transactions;`;
         return Array.from(new Set([...BASE_WALLETS, ...state.customWallets]));
       }
       function getCategoriesByType(type) {
-        const base = type === 'Pemasukan' ? BASE_INCOME_CATS : BASE_EXPENSE_CATS;
-        const custom = state.customCategories
-          .filter(c => c.type === type)
-          .map(c => ({ name: c.name, icon: 'tag', color: '#0ea5e9', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400' }));
+        const dbType = type === 'Pemasukan' || type === 'income' ? 'income' : 'expense';
+        const source = state.categories.length
+          ? state.categories.filter(c => c.type === dbType).map(decorateCategory)
+          : (dbType === 'income' ? BASE_INCOME_CATS : BASE_EXPENSE_CATS);
+        const localExtra = !state.categoriesSynced
+          ? state.customCategories.filter(c => (c.type === 'Pemasukan' || c.type === 'income' ? 'income' : 'expense') === dbType)
+              .map(c => decorateCategory({ id: c.id || null, name: c.name, icon: c.icon || 'Tag', type: dbType }))
+          : [];
         const map = new Map();
-        [...base, ...custom].forEach(c => { if (!map.has(c.name)) map.set(c.name, c); });
+        [...source, ...localExtra].forEach(c => { if (!map.has(c.name)) map.set(c.name, c); });
         return Array.from(map.values());
       }
-      function getCategoryMeta(name) {
-        return [...BASE_EXPENSE_CATS, ...BASE_INCOME_CATS].find(c => c.name === name)
-          || { name: name || 'Lainnya', icon: 'tag', color: '#64748b', bg: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+      function getCategoryMeta(name, preferredType = null) {
+        const all = state.categories.length ? state.categories.map(decorateCategory) : [...BASE_EXPENSE_CATS, ...BASE_INCOME_CATS];
+        if (preferredType) {
+          const dbType = preferredType === 'Pemasukan' || preferredType === 'income' ? 'income' : 'expense';
+          const exact = all.find(c => c.name === name && c.type === dbType);
+          if (exact) return exact;
+        }
+        return all.find(c => c.name === name)
+          || [...BASE_EXPENSE_CATS, ...BASE_INCOME_CATS].find(c => c.name === name)
+          || decorateCategory({ name: name || 'Lainnya', icon: 'Tag', type: 'expense' });
       }
       function escapeHtml(s) {
         return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1216,7 +1381,8 @@ alter publication supabase_realtime add table public.transactions;`;
         }
 
         // Optional upgraded tables (fallback seamlessly to localStorage until SQL upgrade is run)
-        const [bRes, gRes, rRes, iRes] = await Promise.allSettled([
+        const [cRes, bRes, gRes, rRes, iRes] = await Promise.allSettled([
+          sb.from('categories').select('*').order('created_at', { ascending: true }),
           sb.from('budgets').select('*'),
           sb.from('goals').select('*').order('created_at', { ascending: false }),
           sb.from('recurring_bills').select('*').order('due_day', { ascending: true }),
@@ -1224,6 +1390,16 @@ alter publication supabase_realtime add table public.transactions;`;
         ]);
 
         let allOk = true;
+        if (cRes.status === 'fulfilled' && !cRes.value.error) {
+          state.categoriesSynced = true;
+          const rows = cRes.value.data || [];
+          state.categories = rows.length ? rows : DEFAULT_CATEGORIES_ROWS;
+        } else {
+          allOk = false;
+          state.categoriesSynced = false;
+          state.categories = DEFAULT_CATEGORIES_ROWS;
+        }
+
         if (bRes.status === 'fulfilled' && !bRes.value.error) state.budgets = bRes.value.data || [];
         else { allOk = false; state.budgets = lsGet(LS_BUDGETS, []); }
 
@@ -1247,6 +1423,9 @@ alter publication supabase_realtime add table public.transactions;`;
         state.realtimeChannel = sb
           .channel('family-transactions-live')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => {
+            if (state.currentUser) fetchAllData(false);
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => {
             if (state.currentUser) fetchAllData(false);
           })
           .subscribe(status => {
@@ -1513,26 +1692,81 @@ alter publication supabase_realtime add table public.transactions;`;
         if (state.monthlyChartInstance) state.monthlyChartInstance.destroy();
         const subtitle = document.getElementById('monthly-chart-subtitle');
 
+        const centerEl = document.getElementById('monthly-donut-center');
+        const summaryEl = document.getElementById('monthly-donut-summary');
         if (state.monthlyChartMode === 'summary') {
+          if (centerEl) centerEl.classList.remove('hidden');
+          if (summaryEl) summaryEl.classList.remove('hidden');
           subtitle.textContent = `Pemasukan vs Pengeluaran • ${monthLabel}`;
           const mInc = monthTx.filter(t => t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount), 0);
           const mExp = monthTx.filter(t => t.type === 'Pengeluaran').reduce((s, t) => s + Number(t.amount), 0);
+          const totalFlow = mInc + mExp;
+          const incPct = totalFlow > 0 ? Math.round((mInc / totalFlow) * 100) : 0;
+          const expPct = totalFlow > 0 ? Math.max(0, 100 - incPct) : 0;
+          const net = mInc - mExp;
+          const isSurplus = net >= 0;
+
+          const lblEl = document.getElementById('donut-center-label');
+          const valEl = document.getElementById('donut-center-value');
+          const pctEl = document.getElementById('donut-center-pct');
+          if (totalFlow === 0) {
+            lblEl.textContent = 'Belum ada data';
+            valEl.textContent = 'Rp 0';
+            valEl.className = 'text-sm sm:text-base font-extrabold tabular-nums text-slate-400 mt-0.5 leading-tight';
+            pctEl.textContent = '0% transaksi';
+          } else {
+            lblEl.textContent = isSurplus ? 'Surplus' : 'Defisit';
+            lblEl.className = `text-[10px] font-bold uppercase tracking-wider ${isSurplus ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+            valEl.textContent = (isSurplus ? '+' : '-') + formatRupiah(Math.abs(net));
+            valEl.className = `text-sm sm:text-base font-extrabold tabular-nums mt-0.5 leading-tight ${isSurplus ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+            pctEl.textContent = mInc > 0
+              ? (isSurplus ? `${Math.round((net / mInc) * 100)}% tersimpan` : `Melebihi ${Math.round((Math.abs(net) / mInc) * 100)}%`)
+              : 'Belum ada pemasukan';
+          }
+
+          document.getElementById('donut-inc-pct').textContent = `${incPct}%`;
+          document.getElementById('donut-exp-pct').textContent = `${expPct}%`;
+          document.getElementById('donut-inc-val').textContent = formatRupiah(mInc);
+          document.getElementById('donut-exp-val').textContent = formatRupiah(mExp);
+          document.getElementById('donut-bar-inc').style.width = `${incPct}%`;
+          document.getElementById('donut-bar-exp').style.width = `${expPct}%`;
+
           state.monthlyChartInstance = new Chart(mCtx, {
-            type: 'bar',
+            type: 'doughnut',
             data: {
-              labels: ['Pemasukan', 'Pengeluaran'],
-              datasets: [{ data: [mInc, mExp], backgroundColor: ['rgba(16, 185, 129, 0.85)', 'rgba(244, 63, 94, 0.82)'], borderRadius: 12, barPercentage: 0.55 }]
+              labels: totalFlow > 0 ? ['Pemasukan', 'Pengeluaran'] : ['Belum ada transaksi'],
+              datasets: [{
+                data: totalFlow > 0 ? [mInc, mExp] : [1],
+                backgroundColor: totalFlow > 0
+                  ? ['#10b981', '#fb7185']
+                  : [isDark ? '#1e293b' : '#e2e8f0'],
+                borderWidth: totalFlow > 0 ? 3 : 0,
+                borderColor: isDark ? '#0f172a' : '#ffffff',
+                hoverOffset: totalFlow > 0 ? 6 : 0
+              }]
             },
             options: {
-              responsive: true, maintainAspectRatio: false,
-              plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => formatRupiah(ctx.parsed.y) } } },
-              scales: {
-                y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 }, callback: v => v >= 1e6 ? `${(v / 1e6).toFixed(1)}jt` : v >= 1e3 ? `${Math.round(v / 1e3)}rb` : v } },
-                x: { grid: { display: false }, ticks: { color: isDark ? '#e2e8f0' : '#334155', font: { size: 12, weight: '600' } } }
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '72%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  enabled: totalFlow > 0,
+                  callbacks: {
+                    label: ctx => {
+                      const v = ctx.parsed || 0;
+                      const p = totalFlow > 0 ? Math.round((v / totalFlow) * 100) : 0;
+                      return ` ${ctx.label}: ${formatRupiah(v)} (${p}%)`;
+                    }
+                  }
+                }
               }
             }
           });
         } else {
+          if (centerEl) centerEl.classList.add('hidden');
+          if (summaryEl) summaryEl.classList.add('hidden');
           subtitle.textContent = `Pengeluaran per Kategori • ${monthLabel}`;
           const totals = {};
           monthTx.filter(t => t.type === 'Pengeluaran').forEach(t => { totals[t.category] = (totals[t.category] || 0) + Number(t.amount); });
@@ -1614,7 +1848,7 @@ alter publication supabase_realtime add table public.transactions;`;
         container.innerHTML = filtered.map(t => {
           const isTrf = t.type === 'Transfer';
           const isInc = t.type === 'Pemasukan';
-          const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category);
+          const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category, t.type);
           const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200';
           return `
             <div class="py-3.5 flex items-start sm:items-center justify-between gap-3">
@@ -1922,9 +2156,15 @@ alter publication supabase_realtime add table public.transactions;`;
           incBtn.className = 'py-2.5 text-sm font-bold rounded-xl bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
           expBtn.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-600 dark:text-slate-300 transition flex items-center justify-center gap-1.5';
         }
+        const noteEl = document.getElementById('tx-note');
+        if (noteEl) {
+          noteEl.placeholder = type === 'Pemasukan'
+            ? 'Misal: Transfer jatah bulanan dari Ayah atau gaji'
+            : 'Misal: Belanja sayur mingguan';
+        }
         const cats = getCategoriesByType(type);
         if (!cats.some(c => c.name === document.getElementById('tx-category-input').value)) {
-          document.getElementById('tx-category-input').value = cats[0].name;
+          document.getElementById('tx-category-input').value = cats[0] ? cats[0].name : 'Lainnya';
         }
         renderTxCategoryGrid();
       }
@@ -1934,20 +2174,84 @@ alter publication supabase_realtime add table public.transactions;`;
         const cats = getCategoriesByType(type);
         const sel = document.getElementById('tx-category-input').value;
         const grid = document.getElementById('tx-category-grid');
+        const addBtnHtml = `
+          <button type="button" id="tx-add-cat-btn"
+            class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border-2 border-dashed border-emerald-400/70 hover:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="truncate max-w-full">+ Tambah</span>
+          </button>
+        `;
         grid.innerHTML = cats.map(c => `
           <button type="button" data-tx-cat="${escapeHtml(c.name)}"
             class="flex flex-col items-center gap-1 py-2.5 px-1 rounded-xl border text-[11px] font-semibold transition ${
-              sel === c.name ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              sel === c.name ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
             }">
             <i data-lucide="${c.icon}" class="w-4 h-4"></i>
             <span class="truncate max-w-full">${escapeHtml(c.name)}</span>
           </button>
-        `).join('');
+        `).join('') + addBtnHtml;
         lucide.createIcons({ nodes: [grid] });
-        grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        grid.querySelectorAll('[data-tx-cat]').forEach(b => b.addEventListener('click', () => {
           document.getElementById('tx-category-input').value = b.dataset.txCat;
           renderTxCategoryGrid();
         }));
+        const addBtn = document.getElementById('tx-add-cat-btn');
+        if (addBtn) addBtn.addEventListener('click', openQuickCatModal);
+      }
+
+      function renderQuickCatIconPicker() {
+        const selected = document.getElementById('quick-cat-icon-input').value || 'Sparkles';
+        const grid = document.getElementById('quick-cat-icon-grid');
+        grid.innerHTML = ICON_PICKER_OPTIONS.map(iconName => `
+          <button type="button" data-pick-icon="${iconName}" title="${iconName}"
+            class="flex items-center justify-center p-2.5 rounded-xl border transition ${
+              selected === iconName
+                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-300'
+            }">
+            <i data-lucide="${iconToKebab(iconName)}" class="w-5 h-5"></i>
+          </button>
+        `).join('');
+        lucide.createIcons({ nodes: [grid] });
+        grid.querySelectorAll('[data-pick-icon]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('quick-cat-icon-input').value = btn.dataset.pickIcon;
+            renderQuickCatIconPicker();
+          });
+        });
+      }
+
+      function openQuickCatModal() {
+        const activeType = document.getElementById('tx-type-input').value || 'Pengeluaran';
+        document.getElementById('quick-cat-type-label').textContent = `Untuk tab ${activeType}`;
+        document.getElementById('quick-cat-name').value = '';
+        document.getElementById('quick-cat-icon-input').value = 'Sparkles';
+        renderQuickCatIconPicker();
+        document.getElementById('quick-cat-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('quick-cat-name').focus(), 60);
+      }
+
+      async function saveNewCategory(name, iconName, dbType) {
+        const clean = name.trim();
+        if (!clean) return null;
+        if (state.categoriesSynced) {
+          const { data, error } = await sb
+            .from('categories')
+            .insert({ name: clean, icon: iconName || 'Tag', type: dbType })
+            .select()
+            .single();
+          if (error) throw error;
+          if (data) {
+            state.categories.push(data);
+            return data;
+          }
+        } else {
+          const row = { id: 'cat-' + Date.now(), name: clean, icon: iconName || 'Tag', type: dbType };
+          state.customCategories.push({ name: clean, icon: iconName || 'Tag', type: dbType === 'income' ? 'Pemasukan' : 'Pengeluaran' });
+          lsSet(LS_CATS, state.customCategories);
+          return row;
+        }
+        return null;
       }
 
       function updateReceiptPreviewUI(url, name) {
@@ -2132,17 +2436,31 @@ alter publication supabase_realtime add table public.transactions;`;
             ${!BASE_WALLETS.includes(w) ? `<button type="button" data-rm-wallet="${escapeHtml(w)}" class="text-rose-500">&times;</button>` : ''}
           </span>
         `).join('');
-        document.getElementById('custom-cats-list').innerHTML = state.customCategories.length
-          ? state.customCategories.map((c, idx) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-semibold">${escapeHtml(c.name)} (${c.type === 'Pemasukan' ? 'Masuk' : 'Keluar'}) <button type="button" data-rm-cat="${idx}" class="text-rose-500">&times;</button></span>`).join('')
-          : `<span class="text-xs text-slate-400">Belum ada kategori tambahan.</span>`;
+        const expList = getCategoriesByType('Pengeluaran');
+        const incList = getCategoriesByType('Pemasukan');
+        const chipHtml = (c, label) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${c.bg} text-[11px] font-semibold">
+            <i data-lucide="${c.icon}" class="w-3 h-3"></i>
+            ${escapeHtml(c.name)}
+            ${c.id && state.categoriesSynced && c.name !== 'Lainnya' ? `<button type="button" data-rm-db-cat="${c.id}" class="opacity-70 hover:opacity-100 text-rose-600 ml-0.5">&times;</button>` : ''}
+          </span>`;
+        document.getElementById('custom-cats-list').innerHTML = `
+          <div class="w-full space-y-2">
+            <div><p class="text-[10px] font-bold uppercase text-slate-400 mb-1">Pengeluaran</p><div class="flex flex-wrap gap-1.5">${expList.map(c => chipHtml(c, 'Keluar')).join('')}</div></div>
+            <div><p class="text-[10px] font-bold uppercase text-slate-400 mb-1">Pemasukan</p><div class="flex flex-wrap gap-1.5">${incList.map(c => chipHtml(c, 'Masuk')).join('')}</div></div>
+          </div>`;
+        lucide.createIcons({ nodes: [document.getElementById('custom-cats-list')] });
 
         document.querySelectorAll('[data-rm-wallet]').forEach(b => b.addEventListener('click', () => {
           state.customWallets = state.customWallets.filter(w => w !== b.dataset.rmWallet);
           lsSet(LS_WALLETS, state.customWallets); renderCustomModalLists(); renderAll();
         }));
-        document.querySelectorAll('[data-rm-cat]').forEach(b => b.addEventListener('click', () => {
-          state.customCategories.splice(parseInt(b.dataset.rmCat, 10), 1);
-          lsSet(LS_CATS, state.customCategories); renderCustomModalLists(); renderAll();
+        document.querySelectorAll('[data-rm-db-cat]').forEach(b => b.addEventListener('click', async () => {
+          const id = b.dataset.rmDbCat;
+          const { error } = await sb.from('categories').delete().eq('id', id);
+          if (error) { showToast('Gagal menghapus kategori: ' + error.message, 'error'); return; }
+          state.categories = state.categories.filter(x => String(x.id) !== String(id));
+          renderCustomModalLists(); renderAll(); showToast('Kategori dihapus.', 'info');
         }));
       }
 
@@ -2206,14 +2524,48 @@ alter publication supabase_realtime add table public.transactions;`;
           document.getElementById('new-wallet-input').value = '';
           renderCustomModalLists(); renderAll(); showToast(`Dompet "${v}" ditambahkan!`);
         });
-        document.getElementById('add-cat-form').addEventListener('submit', e => {
+        document.getElementById('add-cat-form').addEventListener('submit', async e => {
           e.preventDefault();
           const name = document.getElementById('new-cat-input').value.trim();
           const type = document.getElementById('new-cat-type').value;
+          const dbType = type === 'Pemasukan' ? 'income' : 'expense';
           if (!name) return;
-          state.customCategories.push({ name, type }); lsSet(LS_CATS, state.customCategories);
-          document.getElementById('new-cat-input').value = '';
-          renderCustomModalLists(); renderAll(); showToast(`Kategori "${name}" ditambahkan!`);
+          try {
+            await saveNewCategory(name, 'Tag', dbType);
+            document.getElementById('new-cat-input').value = '';
+            renderCustomModalLists(); renderAll(); showToast(`Kategori "${name}" ditambahkan!`);
+          } catch (err) {
+            showToast(err.message || 'Gagal menambah kategori.', 'error');
+          }
+        });
+
+        // Quick Add Category Modal events (with 16 Lucide Icon Picker)
+        document.getElementById('quick-cat-close-btn').addEventListener('click', () => document.getElementById('quick-cat-modal').classList.add('hidden'));
+        document.getElementById('quick-cat-cancel-btn').addEventListener('click', () => document.getElementById('quick-cat-modal').classList.add('hidden'));
+        document.getElementById('quick-cat-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const name = document.getElementById('quick-cat-name').value.trim();
+          const icon = document.getElementById('quick-cat-icon-input').value || 'Sparkles';
+          const activeType = document.getElementById('tx-type-input').value || 'Pengeluaran';
+          const dbType = activeType === 'Pemasukan' ? 'income' : 'expense';
+          if (!name) return;
+          const btn = document.getElementById('quick-cat-submit-btn');
+          btn.disabled = true;
+          try {
+            await saveNewCategory(name, icon, dbType);
+            document.getElementById('tx-category-input').value = name;
+            document.getElementById('quick-cat-modal').classList.add('hidden');
+            renderTxCategoryGrid();
+            populateSelectors();
+            showToast(`Kategori "${name}" ditambahkan & dipilih!`);
+            if (!state.categoriesSynced) {
+              showToast('Jalankan SQL Upgrade agar kategori tersinkron ke semua HP.', 'info');
+            }
+          } catch (err) {
+            showToast(err.message || 'Gagal menyimpan kategori (mungkin nama sudah ada).', 'error');
+          } finally {
+            btn.disabled = false;
+          }
         });
 
         ['dd-open-sql-btn', 'banner-open-sql-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
