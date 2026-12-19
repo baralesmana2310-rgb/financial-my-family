@@ -361,6 +361,10 @@
               <button id="toggle-hidden-wallets-btn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
                 <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> <span id="hidden-wallets-label">Tampilkan tersembunyi</span>
               </button>
+              <button id="open-quick-wallet-btn" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Dompet
+              </button>
               <button id="open-manage-wallets-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
                 <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Kelola
               </button>
@@ -690,15 +694,19 @@
           <p id="tx-amount-calc-preview" class="hidden text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-1 px-1 tabular-nums"></p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="tx-date">Tanggal</label>
-            <input id="tx-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium" />
+            <input id="tx-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="tx-wallet">Sumber Dompet</label>
-            <select id="tx-wallet" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium"></select>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="tx-time">Jam Transaksi</label>
+            <input id="tx-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium tabular-nums" />
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="tx-wallet">Sumber Dompet</label>
+          <select id="tx-wallet" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium"></select>
         </div>
 
         <div>
@@ -801,14 +809,43 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1" for="trf-amount">Nominal (Rp)</label>
+          <label class="block text-xs font-semibold mb-1" for="trf-amount">Nominal Transfer (Rp)</label>
           <input id="trf-amount" type="text" inputmode="text" autocomplete="off" required placeholder="500.000 atau 200.000+50.000"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold tabular-nums" />
           <p id="trf-amount-calc-preview" class="hidden text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1 px-1 tabular-nums"></p>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1" for="trf-date">Tanggal</label>
-          <input id="trf-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <div id="trf-admin-fee-wrap">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold" for="trf-admin-fee">Biaya Admin (Rp)</label>
+            <span class="text-[10px] text-slate-400">Opsional • default 0</span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+            <input id="trf-admin-fee" type="text" inputmode="text" autocomplete="off" value="0" placeholder="0"
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+          </div>
+          <p id="trf-admin-fee-preview" class="hidden text-[11px] font-bold text-rose-600 dark:text-rose-400 mt-1 px-1 tabular-nums"></p>
+        </div>
+        <p id="trf-edit-admin-note" class="hidden text-[11px] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-amber-800 dark:text-amber-200"></p>
+        <div id="trf-summary-strip" class="rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 px-3.5 py-2.5 space-y-1 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span id="trf-sum-out-label" class="text-slate-600 dark:text-slate-300 truncate">Keluar dari dompet asal</span>
+            <strong id="trf-sum-out-val" class="text-rose-600 dark:text-rose-400 tabular-nums shrink-0">Rp 0</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="trf-sum-in-label" class="text-slate-600 dark:text-slate-300 truncate">Masuk ke dompet tujuan</span>
+            <strong id="trf-sum-in-val" class="text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">Rp 0</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="trf-date">Tanggal</label>
+            <input id="trf-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="trf-time">Jam</label>
+            <input id="trf-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1" for="trf-note">Catatan (opsional)</label>
@@ -1039,22 +1076,30 @@
             <span id="wallet-form-label" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Tambah Dompet Baru</span>
             <button id="wallet-form-cancel-btn" type="button" class="hidden text-[11px] font-semibold text-slate-500 hover:underline">Batal edit</button>
           </div>
+          <div class="flex flex-wrap gap-1.5" id="manage-wallet-presets"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="new-wallet-input" type="text" required maxlength="32" placeholder="Nama (misal: BCA, GoPay)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            <input id="new-wallet-input" type="text" required maxlength="32" placeholder="Nama (misal: ShopeePay, BCA)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
             <input id="new-wallet-initial" type="text" inputmode="text" placeholder="Saldo awal (opsional, mis: 500.000)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs tabular-nums" />
           </div>
-          <div class="flex items-center gap-2">
-            <select id="new-wallet-icon" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
-              <option value="landmark">Bank / Rekening</option>
-              <option value="banknote">Uang Tunai</option>
-              <option value="smartphone">E-Wallet / Digital</option>
-              <option value="wallet">Dompet Umum</option>
-              <option value="credit-card">Kartu / Debit</option>
-              <option value="piggy-bank">Tabungan / Celengan</option>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="new-wallet-type" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium">
+              <option value="E-Wallet">Jenis: E-Wallet</option>
+              <option value="Bank">Jenis: Bank</option>
+              <option value="Tunai">Jenis: Tunai</option>
             </select>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 px-2 whitespace-nowrap cursor-pointer">
+            <select id="new-wallet-icon" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+              <option value="smartphone">Ikon: Smartphone</option>
+              <option value="landmark">Ikon: Bank</option>
+              <option value="banknote">Ikon: Uang Tunai</option>
+              <option value="wallet">Ikon: Dompet</option>
+              <option value="credit-card">Ikon: Kartu</option>
+              <option value="piggy-bank">Ikon: Celengan</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 px-1 whitespace-nowrap cursor-pointer">
               <input id="new-wallet-hidden" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-              Sembunyikan
+              Sembunyikan dari beranda
             </label>
             <button id="wallet-submit-btn" type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Simpan</button>
           </div>
@@ -1227,6 +1272,61 @@
     </div>
   </div>
 
+  <!-- MODAL: QUICK ADD WALLET / E-WALLET -->
+  <div id="quick-wallet-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-modal max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Dompet / E-Wallet</h3>
+          <p class="text-[11px] text-slate-500">Pilih preset cepat atau ketik nama bebas</p>
+        </div>
+        <button id="quick-wallet-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="quick-wallet-form" class="space-y-3.5">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Preset Cepat</p>
+          <div id="qw-presets-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="qw-name">Nama Dompet</label>
+          <input id="qw-name" type="text" required maxlength="32" placeholder="Misal: ShopeePay, SeaBank, Dompet Istri"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Dompet</p>
+          <input type="hidden" id="qw-type-input" value="E-Wallet" />
+          <div class="grid grid-cols-3 gap-2" id="qw-type-grid">
+            <button type="button" data-qw-type="E-Wallet" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="smartphone" class="w-4 h-4"></i> E-Wallet
+            </button>
+            <button type="button" data-qw-type="Bank" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="landmark" class="w-4 h-4"></i> Bank
+            </button>
+            <button type="button" data-qw-type="Tunai" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="banknote" class="w-4 h-4"></i> Tunai
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="qw-initial">Saldo Awal <span class="font-normal text-slate-400">(opsional)</span></label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+            <input id="qw-initial" type="text" inputmode="numeric" placeholder="0"
+              class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="qw-hidden" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          Sembunyikan dari beranda (tetap bisa dipilih di transaksi)
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button id="qw-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+          <button id="qw-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Simpan Dompet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE CONFIRMATION (with Linked Rollback Option) -->
   <div id="delete-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl animate-modal">
@@ -1305,22 +1405,28 @@ alter table public.transactions drop constraint if exists transactions_wallet_ch
 alter table public.transactions add column if not exists to_wallet text;
 alter table public.transactions add column if not exists source_type text;
 alter table public.transactions add column if not exists source_id text;
+alter table public.transactions add column if not exists tx_time text;
 
--- 2. Tabel Dompet Keluarga (Tersinkron + Saldo Awal + Sembunyikan)
+-- 2. Tabel Dompet Keluarga (Tersinkron + Jenis + Saldo Awal + Sembunyikan)
 create table if not exists public.wallets (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   icon text not null default 'wallet',
+  wallet_type text not null default 'E-Wallet',
   initial_balance bigint not null default 0,
   is_hidden boolean not null default false,
   created_at timestamptz default now()
 );
+alter table public.wallets add column if not exists wallet_type text default 'E-Wallet';
 
-insert into public.wallets (name, icon, initial_balance, is_hidden) values
-  ('Bank', 'landmark', 0, false),
-  ('Tunai', 'banknote', 0, false),
-  ('E-Wallet', 'smartphone', 0, false)
+insert into public.wallets (name, icon, wallet_type, initial_balance, is_hidden) values
+  ('Bank', 'landmark', 'Bank', 0, false),
+  ('Tunai', 'banknote', 'Tunai', 0, false),
+  ('E-Wallet', 'smartphone', 'E-Wallet', 0, false)
 on conflict (name) do nothing;
+update public.wallets set wallet_type = 'Bank' where name = 'Bank' and (wallet_type is null or wallet_type = '');
+update public.wallets set wallet_type = 'Tunai' where name = 'Tunai' and (wallet_type is null or wallet_type = '');
+update public.wallets set wallet_type = 'E-Wallet' where name = 'E-Wallet' and (wallet_type is null or wallet_type = '');
 
 -- 3. Tabel Anggaran Bulanan (Budgets)
 create table if not exists public.budgets (
@@ -1384,6 +1490,7 @@ insert into public.categories (name, icon, type) values
   ('Kesehatan', 'HeartPulse', 'expense'),
   ('Pulsa & Langganan', 'Smartphone', 'expense'),
   ('Hiburan & Hobi', 'Gamepad2', 'expense'),
+  ('Biaya Admin & Bank', 'Landmark', 'expense'),
   ('Lainnya', 'Tag', 'expense'),
   ('Gaji', 'Briefcase', 'income'),
   ('Usaha', 'Store', 'income'),
@@ -1466,6 +1573,30 @@ end $$;`;
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       }
+      function getCurrentTimeHHMM() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+      function normalizeTimeHHMM(val) {
+        const s = String(val || '').trim();
+        const m = s.match(/^([01]?\d|2[0-3]):([0-5]\d)/);
+        if (!m) return '';
+        return `${String(m[1]).padStart(2, '0')}:${m[2]}`;
+      }
+      function formatLocalTimeFromISO(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '';
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      function formatLocalDateTimeFromISO(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '';
+        const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const ts = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        return `${ds} ${ts}`;
+      }
       const TODAY_ISO = getTodayISO();
       const [CUR_Y, CUR_M] = TODAY_ISO.split('-').map(Number);
 
@@ -1505,6 +1636,7 @@ end $$;`;
         'Kesehatan': { color: '#ef4444', bg: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400' },
         'Pulsa & Langganan': { color: '#06b6d4', bg: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/50 dark:text-cyan-400' },
         'Hiburan & Hobi': { color: '#8b5cf6', bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400' },
+        'Biaya Admin & Bank': { color: '#475569', bg: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
         'Gaji': { color: '#059669', bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' },
         'Usaha': { color: '#0d9488', bg: 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400' },
         'Bonus & THR': { color: '#8b5cf6', bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400' },
@@ -1525,6 +1657,7 @@ end $$;`;
         { name: 'Kesehatan', icon: 'HeartPulse', type: 'expense' },
         { name: 'Pulsa & Langganan', icon: 'Smartphone', type: 'expense' },
         { name: 'Hiburan & Hobi', icon: 'Gamepad2', type: 'expense' },
+        { name: 'Biaya Admin & Bank', icon: 'Landmark', type: 'expense' },
         { name: 'Lainnya', icon: 'Tag', type: 'expense' },
         { name: 'Gaji', icon: 'Briefcase', type: 'income' },
         { name: 'Usaha', icon: 'Store', type: 'income' },
@@ -1548,10 +1681,42 @@ end $$;`;
       const BASE_EXPENSE_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'expense').map(decorateCategory);
       const BASE_INCOME_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'income').map(decorateCategory);
       const BASE_WALLETS = ['Bank', 'Tunai', 'E-Wallet'];
+      const WALLET_PRESETS = [
+        { name: 'ShopeePay', type: 'E-Wallet', icon: 'smartphone' },
+        { name: 'GoPay', type: 'E-Wallet', icon: 'smartphone' },
+        { name: 'DANA', type: 'E-Wallet', icon: 'smartphone' },
+        { name: 'OVO', type: 'E-Wallet', icon: 'smartphone' },
+        { name: 'LinkAja', type: 'E-Wallet', icon: 'smartphone' },
+        { name: 'SeaBank', type: 'Bank', icon: 'landmark' },
+        { name: 'BCA', type: 'Bank', icon: 'landmark' },
+        { name: 'Mandiri', type: 'Bank', icon: 'landmark' },
+        { name: 'BRI', type: 'Bank', icon: 'landmark' },
+        { name: 'BNI', type: 'Bank', icon: 'landmark' }
+      ];
+      const WALLET_TYPE_STYLES = {
+        'E-Wallet': {
+          card: 'bg-violet-50/55 dark:bg-violet-950/25 border-violet-200/70 dark:border-violet-800/50',
+          badge: 'bg-violet-100/90 text-violet-700 dark:bg-violet-900/60 dark:text-violet-300',
+          iconWrap: 'bg-violet-100 text-violet-600 dark:bg-violet-900/60 dark:text-violet-300',
+          defaultIcon: 'smartphone'
+        },
+        'Bank': {
+          card: 'bg-emerald-50/55 dark:bg-emerald-950/25 border-emerald-200/70 dark:border-emerald-800/50',
+          badge: 'bg-emerald-100/90 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300',
+          iconWrap: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300',
+          defaultIcon: 'landmark'
+        },
+        'Tunai': {
+          card: 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/75 dark:border-amber-800/50',
+          badge: 'bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+          iconWrap: 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300',
+          defaultIcon: 'banknote'
+        }
+      };
       const DEFAULT_WALLET_ROWS = [
-        { id: 'w-bank', name: 'Bank', icon: 'landmark', initial_balance: 0, is_hidden: false },
-        { id: 'w-tunai', name: 'Tunai', icon: 'banknote', initial_balance: 0, is_hidden: false },
-        { id: 'w-ewallet', name: 'E-Wallet', icon: 'smartphone', initial_balance: 0, is_hidden: false }
+        { id: 'w-bank', name: 'Bank', icon: 'landmark', wallet_type: 'Bank', initial_balance: 0, is_hidden: false },
+        { id: 'w-tunai', name: 'Tunai', icon: 'banknote', wallet_type: 'Tunai', initial_balance: 0, is_hidden: false },
+        { id: 'w-ewallet', name: 'E-Wallet', icon: 'smartphone', wallet_type: 'E-Wallet', initial_balance: 0, is_hidden: false }
       ];
       const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -1588,6 +1753,8 @@ end $$;`;
         customCategories: [],
         extrasSynced: false,
         sourceColsSupported: true,
+        txTimeColSupported: true,
+        walletTypeColSupported: true,
         privacyMode: false,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
@@ -1806,22 +1973,59 @@ end $$;`;
 
       function guessWalletIcon(name) {
         const lower = String(name || '').toLowerCase();
-        if (lower.includes('bank') || lower.includes('bca') || lower.includes('mandiri') || lower.includes('bri') || lower.includes('bni') || lower.includes('bsi')) return 'landmark';
+        if (lower.includes('bank') || lower.includes('bca') || lower.includes('mandiri') || lower.includes('bri') || lower.includes('bni') || lower.includes('bsi') || lower.includes('seabank') || lower.includes('jago') || lower.includes('cimb')) return 'landmark';
         if (lower.includes('tunai') || lower.includes('cash') || lower.includes('dompet')) return 'banknote';
         if (lower.includes('pay') || lower.includes('ovo') || lower.includes('dana') || lower.includes('wallet') || lower.includes('link')) return 'smartphone';
         return 'wallet';
+      }
+
+      function inferWalletType(name, icon, explicitType) {
+        if (explicitType && ['E-Wallet', 'Bank', 'Tunai'].includes(explicitType)) return explicitType;
+        if (icon === 'landmark' || icon === 'credit-card' || icon === 'piggy-bank') return 'Bank';
+        if (icon === 'banknote') return 'Tunai';
+        if (icon === 'smartphone') return 'E-Wallet';
+        const lower = String(name || '').toLowerCase();
+        if (lower.includes('bank') || lower.includes('bca') || lower.includes('mandiri') || lower.includes('bri') || lower.includes('bni') || lower.includes('bsi') || lower.includes('seabank') || lower.includes('jago') || lower.includes('cimb')) return 'Bank';
+        if (lower.includes('tunai') || lower.includes('cash')) return 'Tunai';
+        return 'E-Wallet';
+      }
+
+      function getWalletStyle(w) {
+        const t = inferWalletType(w.name, w.icon, w.wallet_type);
+        const base = WALLET_TYPE_STYLES[t] || WALLET_TYPE_STYLES['E-Wallet'];
+        const lower = String(w.name || '').toLowerCase();
+        if (lower.includes('shopee')) {
+          return { ...base, badge: 'bg-orange-100/90 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300', iconWrap: 'bg-orange-100 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300', card: 'bg-orange-50/55 dark:bg-orange-950/20 border-orange-200/70 dark:border-orange-800/50' };
+        }
+        if (lower.includes('gopay') || lower.includes('go-pay')) {
+          return { ...base, badge: 'bg-sky-100/90 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300', iconWrap: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300', card: 'bg-sky-50/55 dark:bg-sky-950/20 border-sky-200/70 dark:border-sky-800/50' };
+        }
+        if (lower.includes('dana')) {
+          return { ...base, badge: 'bg-blue-100/90 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300', iconWrap: 'bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300', card: 'bg-blue-50/55 dark:bg-blue-950/20 border-blue-200/70 dark:border-blue-800/50' };
+        }
+        if (lower.includes('ovo')) {
+          return { ...base, badge: 'bg-purple-100/90 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300', iconWrap: 'bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300', card: 'bg-purple-50/55 dark:bg-purple-950/20 border-purple-200/70 dark:border-purple-800/50' };
+        }
+        if (lower.includes('seabank')) {
+          return { ...base, badge: 'bg-teal-100/90 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300', iconWrap: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300', card: 'bg-teal-50/55 dark:bg-teal-950/20 border-teal-200/70 dark:border-teal-800/50' };
+        }
+        return base;
       }
 
       function getWalletObjects() {
         const map = new Map();
         (state.wallets.length ? state.wallets : DEFAULT_WALLET_ROWS).forEach(w => {
           if (w && w.name) {
+            const icon = VALID_WALLET_ICONS.includes(w.icon) ? w.icon : guessWalletIcon(w.name);
+            const wallet_type = inferWalletType(w.name, icon, w.wallet_type);
             map.set(w.name, {
               id: w.id || null,
               name: w.name,
-              icon: VALID_WALLET_ICONS.includes(w.icon) ? w.icon : guessWalletIcon(w.name),
+              icon,
+              wallet_type,
               initial_balance: Number(w.initial_balance) || 0,
-              is_hidden: Boolean(w.is_hidden)
+              is_hidden: Boolean(w.is_hidden),
+              isLocked: BASE_WALLETS.includes(w.name)
             });
           }
         });
@@ -1829,7 +2033,8 @@ end $$;`;
         state.transactions.forEach(t => {
           [t.wallet, t.to_wallet].forEach(wn => {
             if (wn && !map.has(wn)) {
-              map.set(wn, { id: null, name: wn, icon: guessWalletIcon(wn), initial_balance: 0, is_hidden: false });
+              const icon = guessWalletIcon(wn);
+              map.set(wn, { id: null, name: wn, icon, wallet_type: inferWalletType(wn, icon, null), initial_balance: 0, is_hidden: false, isLocked: BASE_WALLETS.includes(wn) });
             }
           });
         });
@@ -2043,17 +2248,68 @@ end $$;`;
         });
       }
 
-      async function insertTransactionSafe(payload) {
-        let res = await sb.from('transactions').insert(payload).select().single();
-        if (res.error && (payload.source_type || payload.source_id)) {
-          const msg = String(res.error.message || '');
-          if (msg.includes('source_type') || msg.includes('source_id') || msg.includes('column')) {
-            state.sourceColsSupported = false;
-            const fallbackPayload = { ...payload };
-            delete fallbackPayload.source_type;
-            delete fallbackPayload.source_id;
-            res = await sb.from('transactions').insert(fallbackPayload).select().single();
+      async function ensureCategoryExists(name, icon, dbType) {
+        if (!state.categoriesSynced) return;
+        const exists = state.categories.some(c => c.name === name && c.type === dbType);
+        if (exists) return;
+        try {
+          const { data, error } = await sb.from('categories').insert({ name, icon, type: dbType }).select().single();
+          if (!error && data) state.categories.push(data);
+        } catch (e) { /* ignore duplicate or RLS hiccup; UI fallback still renders category */ }
+      }
+
+      function stripMissingTxCols(payload, errMsg) {
+        const msg = String(errMsg || '');
+        const fallback = { ...payload };
+        let changed = false;
+        if ((msg.includes('source_type') || msg.includes('source_id')) && (payload.source_type !== undefined || payload.source_id !== undefined)) {
+          state.sourceColsSupported = false;
+          delete fallback.source_type;
+          delete fallback.source_id;
+          changed = true;
+        }
+        if (msg.includes('tx_time') && payload.tx_time !== undefined) {
+          state.txTimeColSupported = false;
+          delete fallback.tx_time;
+          changed = true;
+        }
+        if (!changed && msg.includes('column')) {
+          if (payload.tx_time !== undefined) { delete fallback.tx_time; changed = true; }
+          if (payload.source_type !== undefined || payload.source_id !== undefined) {
+            delete fallback.source_type;
+            delete fallback.source_id;
+            changed = true;
           }
+        }
+        return changed ? fallback : null;
+      }
+
+      async function insertTransactionSafe(payload) {
+        const clean = { ...payload };
+        if (!state.txTimeColSupported) delete clean.tx_time;
+        if (!state.sourceColsSupported) { delete clean.source_type; delete clean.source_id; }
+        let res = await sb.from('transactions').insert(clean).select().single();
+        for (let i = 0; i < 2 && res.error; i++) {
+          const fallback = stripMissingTxCols(clean, res.error.message);
+          if (!fallback) break;
+          Object.keys(clean).forEach(k => delete clean[k]);
+          Object.assign(clean, fallback);
+          res = await sb.from('transactions').insert(clean).select().single();
+        }
+        return res;
+      }
+
+      async function updateTransactionSafe(id, payload) {
+        const clean = { ...payload };
+        if (!state.txTimeColSupported) delete clean.tx_time;
+        if (!state.sourceColsSupported) { delete clean.source_type; delete clean.source_id; }
+        let res = await sb.from('transactions').update(clean).eq('id', id);
+        for (let i = 0; i < 2 && res.error; i++) {
+          const fallback = stripMissingTxCols(clean, res.error.message);
+          if (!fallback) break;
+          Object.keys(clean).forEach(k => delete clean[k]);
+          Object.assign(clean, fallback);
+          res = await sb.from('transactions').update(clean).eq('id', id);
         }
         return res;
       }
@@ -2346,17 +2602,23 @@ end $$;`;
         } else {
           wGrid.innerHTML = visibleWallets.map(w => {
             const bal = walletBalances[w.name] || 0;
+            const ws = getWalletStyle(w);
             return `
-              <div class="rounded-2xl border ${w.is_hidden ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75' : 'border-slate-200/80 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-800/50 p-3.5">
-                <div class="flex items-center justify-between gap-1 mb-1.5">
-                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
-                    ${escapeHtml(w.name)}
-                    ${w.is_hidden ? `<i data-lucide="eye-off" class="w-3 h-3 text-slate-400 shrink-0"></i>` : ''}
-                  </span>
-                  <i data-lucide="${w.icon}" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+              <div class="rounded-2xl border ${w.is_hidden ? 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 opacity-75' : ws.card} p-3.5 transition">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="min-w-0">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
+                      ${escapeHtml(w.name)}
+                      ${w.is_hidden ? `<i data-lucide="eye-off" class="w-3 h-3 text-slate-400 shrink-0"></i>` : ''}
+                    </span>
+                    <span class="inline-block mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md ${ws.badge}">${escapeHtml(w.wallet_type)}</span>
+                  </div>
+                  <div class="w-7 h-7 rounded-lg ${ws.iconWrap} flex items-center justify-center shrink-0">
+                    <i data-lucide="${w.icon}" class="w-3.5 h-3.5"></i>
+                  </div>
                 </div>
                 <p class="text-sm sm:text-base font-extrabold tabular-nums ${!state.privacyMode && bal < 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${fmtMoney(bal)}</p>
-                ${w.initial_balance ? `<p class="text-[10px] text-slate-400 mt-0.5 tabular-nums">Awal: ${fmtMoney(w.initial_balance)}</p>` : ''}
+                ${w.initial_balance ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">Awal: ${fmtMoney(w.initial_balance)}</p>` : ''}
               </div>
             `;
           }).join('');
@@ -2815,7 +3077,19 @@ end $$;`;
           const isInc = t.type === 'Pemasukan';
           const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category, t.type);
           const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
-          const linkedLabel = t.source_type === 'installment' ? 'Cicilan' : t.source_type === 'bill' ? 'Tagihan' : t.source_type === 'goal' ? 'Target' : '';
+          const linkedLabel = t.source_type === 'installment' ? 'Cicilan'
+            : t.source_type === 'bill' ? 'Tagihan'
+            : t.source_type === 'goal' ? 'Target'
+            : t.source_type === 'transfer_admin' ? 'Admin'
+            : '';
+          const txTimeStr = normalizeTimeHHMM(t.tx_time);
+          const createdTimeStr = formatLocalTimeFromISO(t.created_at);
+          const timeChipParts = [];
+          if (txTimeStr) timeChipParts.push(`<span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">${escapeHtml(txTimeStr)}</span>`);
+          if (createdTimeStr) timeChipParts.push(`<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">dicatat ${escapeHtml(createdTimeStr)}</span>`);
+          const timeMetaHtml = timeChipParts.length
+            ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80">${timeChipParts.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</span>`
+            : '';
           return `
             <div class="py-3.5 flex items-start sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -2826,10 +3100,11 @@ end $$;`;
                   <div class="flex flex-wrap items-center gap-1.5">
                     <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.note || (isTrf ? `${t.wallet} → ${t.to_wallet || ''}` : t.category))}</p>
                     <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${roleCls}">${escapeHtml(t.author_role)}${t.author_name ? ' • ' + escapeHtml(t.author_name.split(' ')[0]) : ''}</span>
-                    ${linkedLabel ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">${linkedLabel}</span>` : ''}
+                    ${linkedLabel ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${t.source_type === 'transfer_admin' ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60'}">${linkedLabel}</span>` : ''}
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                     <span>${formatShortDate(t.date)}</span>
+                    ${timeMetaHtml}
                     <span>•</span>
                     <span>${escapeHtml(isTrf ? 'Transfer' : t.category)}</span>
                     <span>•</span>
@@ -2859,7 +3134,7 @@ end $$;`;
         }));
         container.querySelectorAll('[data-dup-tx]').forEach(b => b.addEventListener('click', () => {
           const tx = state.transactions.find(x => String(x.id) === b.dataset.dupTx);
-          if (tx) openTxModal({ ...tx, id: '', date: getTodayISO(), receipt_url: '' }, true);
+          if (tx) openTxModal({ ...tx, id: '', date: getTodayISO(), tx_time: getCurrentTimeHHMM(), receipt_url: '' }, true);
         }));
         container.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => {
           const tx = state.transactions.find(x => String(x.id) === b.dataset.editTx);
@@ -3110,10 +3385,21 @@ end $$;`;
       function exportCSV() {
         const rows = getReportTransactions();
         if (!rows.length) { showToast('Tidak ada data pada rentang tanggal ini.', 'info'); return; }
-        const header = ['Tanggal', 'Tipe', 'Nominal', 'Kategori', 'Dompet', 'Anggota', 'Nama', 'Catatan'];
+        const header = ['Tanggal', 'Jam Transaksi', 'Waktu Dicatat', 'Tipe', 'Nominal', 'Kategori', 'Dompet', 'Anggota', 'Nama', 'Catatan'];
         const csvLines = [header.join(',')];
         rows.forEach(t => {
-          const line = [t.date, t.type, t.amount, t.category, t.wallet, t.author_role || '', t.author_name || '', (t.note || '').replace(/"/g, '""')]
+          const line = [
+            t.date,
+            normalizeTimeHHMM(t.tx_time),
+            formatLocalDateTimeFromISO(t.created_at),
+            t.type,
+            t.amount,
+            t.category,
+            t.type === 'Transfer' && t.to_wallet ? `${t.wallet} -> ${t.to_wallet}` : t.wallet,
+            t.author_role || '',
+            t.author_name || '',
+            (t.note || '').replace(/"/g, '""')
+          ]
             .map(v => `"${String(v)}"`).join(',');
           csvLines.push(line);
         });
@@ -3337,6 +3623,7 @@ end $$;`;
           document.getElementById('tx-submit-label').textContent = isDuplicate ? 'Simpan Transaksi' : 'Perbarui Transaksi';
           document.getElementById('tx-edit-id').value = isDuplicate ? '' : existing.id;
           document.getElementById('tx-date').value = existing.date || getTodayISO();
+          document.getElementById('tx-time').value = isDuplicate ? getCurrentTimeHHMM() : (normalizeTimeHHMM(existing.tx_time) || '');
           document.getElementById('tx-amount').value = formatNumberDots(existing.amount);
           document.getElementById('tx-wallet').value = existing.wallet || getAllWallets()[0];
           document.getElementById('tx-category-input').value = existing.category;
@@ -3349,6 +3636,7 @@ end $$;`;
           document.getElementById('tx-submit-label').textContent = 'Simpan Transaksi';
           document.getElementById('tx-edit-id').value = '';
           document.getElementById('tx-date').value = getTodayISO();
+          document.getElementById('tx-time').value = getCurrentTimeHHMM();
           document.getElementById('tx-amount').value = '';
           document.getElementById('tx-note').value = '';
           document.getElementById('tx-category-input').value = 'Makan';
@@ -3364,6 +3652,7 @@ end $$;`;
         e.preventDefault();
         const editId = document.getElementById('tx-edit-id').value;
         const date = document.getElementById('tx-date').value || getTodayISO();
+        const tx_time = normalizeTimeHHMM(document.getElementById('tx-time').value) || null;
         const type = document.getElementById('tx-type-input').value;
         const amount = resolveAmountField(document.getElementById('tx-amount'));
         const category = document.getElementById('tx-category-input').value;
@@ -3385,9 +3674,9 @@ end $$;`;
             const { data: pubData } = sb.storage.from('receipts').getPublicUrl(path);
             receiptUrl = pubData ? pubData.publicUrl : '';
           }
-          const payload = { date, type, amount, category, wallet, note: note || null, receipt_url: receiptUrl || null, author_name: state.currentUser.full_name, author_role: state.currentUser.role, user_id: state.currentUser.id, family_id: 'my-family' };
+          const payload = { date, tx_time, type, amount, category, wallet, note: note || null, receipt_url: receiptUrl || null, author_name: state.currentUser.full_name, author_role: state.currentUser.role, user_id: state.currentUser.id, family_id: 'my-family' };
           const res = editId
-            ? await sb.from('transactions').update(payload).eq('id', editId)
+            ? await updateTransactionSafe(editId, payload)
             : await insertTransactionSafe(payload);
           if (res.error) throw res.error;
           const [y, m] = date.split('-').map(Number);
@@ -3405,9 +3694,31 @@ end $$;`;
         } finally { btn.disabled = false; }
       }
 
+      function updateTransferSummary() {
+        const from = document.getElementById('trf-from')?.value || 'Dompet asal';
+        const to = document.getElementById('trf-to')?.value || 'Dompet tujuan';
+        const amount = resolveAmountField(document.getElementById('trf-amount'));
+        const editId = document.getElementById('trf-edit-id')?.value || '';
+        const feeWrap = document.getElementById('trf-admin-fee-wrap');
+        const adminFee = (!editId && feeWrap && !feeWrap.classList.contains('hidden'))
+          ? Math.max(0, resolveAmountField(document.getElementById('trf-admin-fee')))
+          : 0;
+        const outLbl = document.getElementById('trf-sum-out-label');
+        const outVal = document.getElementById('trf-sum-out-val');
+        const inLbl = document.getElementById('trf-sum-in-label');
+        const inVal = document.getElementById('trf-sum-in-val');
+        if (outLbl) outLbl.textContent = adminFee > 0 ? `Keluar dari ${from} (termasuk admin)` : `Keluar dari ${from}`;
+        if (outVal) outVal.textContent = formatRupiah(amount + adminFee);
+        if (inLbl) inLbl.textContent = `Masuk ke ${to}`;
+        if (inVal) inVal.textContent = formatRupiah(amount);
+      }
+
       function openTransferModal(existing = null) {
         populateSelectors();
         document.getElementById('trf-amount-calc-preview').classList.add('hidden');
+        document.getElementById('trf-admin-fee-preview').classList.add('hidden');
+        const feeWrap = document.getElementById('trf-admin-fee-wrap');
+        const editNote = document.getElementById('trf-edit-admin-note');
         const ws = getAllWallets();
         if (existing) {
           document.getElementById('transfer-modal-title').textContent = 'Edit Transfer Antar Dompet';
@@ -3416,17 +3727,32 @@ end $$;`;
           document.getElementById('trf-from').value = existing.wallet || ws[0];
           document.getElementById('trf-to').value = existing.to_wallet || ws[1] || ws[0];
           document.getElementById('trf-amount').value = formatNumberDots(existing.amount);
+          document.getElementById('trf-admin-fee').value = '0';
           document.getElementById('trf-date').value = existing.date || getTodayISO();
+          document.getElementById('trf-time').value = normalizeTimeHHMM(existing.tx_time) || '';
           document.getElementById('trf-note').value = existing.note || '';
+          feeWrap.classList.add('hidden');
+          const linkedFee = state.transactions.find(x => x.source_type === 'transfer_admin' && String(x.source_id) === String(existing.id));
+          if (linkedFee) {
+            editNote.textContent = `Biaya admin terkait (${formatRupiah(linkedFee.amount)}) tercatat terpisah sebagai Pengeluaran "Biaya Admin & Bank". Edit nominalnya langsung dari baris biaya admin jika perlu.`;
+            editNote.classList.remove('hidden');
+          } else {
+            editNote.classList.add('hidden');
+          }
         } else {
           document.getElementById('transfer-modal-title').textContent = 'Transfer / Top-Up Dompet';
           document.getElementById('transfer-submit-btn').textContent = 'Simpan Transfer';
           document.getElementById('trf-edit-id').value = '';
           document.getElementById('trf-date').value = getTodayISO();
+          document.getElementById('trf-time').value = getCurrentTimeHHMM();
           document.getElementById('trf-amount').value = '';
+          document.getElementById('trf-admin-fee').value = '0';
           document.getElementById('trf-note').value = '';
+          feeWrap.classList.remove('hidden');
+          editNote.classList.add('hidden');
           if (ws.length >= 2) { document.getElementById('trf-from').value = ws[0]; document.getElementById('trf-to').value = ws[1]; }
         }
+        updateTransferSummary();
         document.getElementById('transfer-modal').classList.remove('hidden');
       }
 
@@ -3436,26 +3762,65 @@ end $$;`;
         const from = document.getElementById('trf-from').value;
         const to = document.getElementById('trf-to').value;
         const amount = resolveAmountField(document.getElementById('trf-amount'));
+        const adminFee = editId ? 0 : Math.max(0, resolveAmountField(document.getElementById('trf-admin-fee')));
         const date = document.getElementById('trf-date').value || getTodayISO();
+        const tx_time = normalizeTimeHHMM(document.getElementById('trf-time').value) || null;
         const note = document.getElementById('trf-note').value.trim();
         if (from === to) { showToast('Dompet asal dan tujuan harus berbeda.', 'error'); return; }
         if (!amount) { showToast('Masukkan nominal transfer yang valid.', 'error'); return; }
-        const payload = {
-          date, type: 'Transfer', amount, category: 'Transfer', wallet: from, to_wallet: to,
-          note: note || `Transfer ${from} ke ${to}`,
-          author_name: state.currentUser.full_name, author_role: state.currentUser.role, user_id: state.currentUser.id, family_id: 'my-family'
-        };
-        const res = editId
-          ? await sb.from('transactions').update(payload).eq('id', editId)
-          : await sb.from('transactions').insert(payload);
-        if (res.error) {
-          showToast('Fitur Transfer butuh SQL Upgrade di Supabase.', 'error');
-          document.getElementById('sql-modal').classList.remove('hidden');
-          return;
+
+        const btn = document.getElementById('transfer-submit-btn');
+        btn.disabled = true;
+        try {
+          const payload = {
+            date, tx_time, type: 'Transfer', amount, category: 'Transfer', wallet: from, to_wallet: to,
+            note: note || `Transfer ${from} ke ${to}`,
+            author_name: state.currentUser.full_name, author_role: state.currentUser.role, user_id: state.currentUser.id, family_id: 'my-family'
+          };
+          const res = editId
+            ? await updateTransactionSafe(editId, payload)
+            : await insertTransactionSafe(payload);
+          if (res.error) {
+            showToast('Fitur Transfer butuh SQL Upgrade di Supabase.', 'error');
+            document.getElementById('sql-modal').classList.remove('hidden');
+            return;
+          }
+
+          let adminSaved = false;
+          if (!editId && adminFee > 0) {
+            await ensureCategoryExists('Biaya Admin & Bank', 'Landmark', 'expense');
+            const feeRes = await insertTransactionSafe({
+              date,
+              tx_time,
+              type: 'Pengeluaran',
+              amount: adminFee,
+              category: 'Biaya Admin & Bank',
+              wallet: from,
+              note: `Biaya admin transfer ${from} ke ${to}`,
+              source_type: 'transfer_admin',
+              source_id: res.data && res.data.id ? String(res.data.id) : null,
+              author_name: state.currentUser.full_name,
+              author_role: state.currentUser.role,
+              user_id: state.currentUser.id,
+              family_id: 'my-family'
+            });
+            if (feeRes.error) {
+              showToast('Transfer tersimpan, tetapi biaya admin gagal dicatat: ' + feeRes.error.message, 'error');
+            } else {
+              adminSaved = true;
+            }
+          }
+
+          const [y, m] = date.split('-').map(Number);
+          if (y && m) { state.selectedYear = y; state.selectedMonth = m; }
+          document.getElementById('transfer-modal').classList.add('hidden');
+          await fetchAllData();
+          if (editId) showToast('Transfer diperbarui!');
+          else if (adminSaved) showToast(`Transfer ${formatRupiah(amount)} + admin ${formatRupiah(adminFee)} tercatat!`);
+          else showToast(`Transfer ${formatRupiah(amount)} tercatat!`);
+        } finally {
+          btn.disabled = false;
         }
-        document.getElementById('transfer-modal').classList.add('hidden');
-        await fetchAllData();
-        showToast(editId ? 'Transfer diperbarui!' : `Transfer ${formatRupiah(amount)} tercatat!`);
       }
 
       // Payment Confirmation Modal (Cicilan & Tagihan)
@@ -3644,17 +4009,22 @@ end $$;`;
         const rbChk = document.getElementById('delete-rollback-chk');
         const rbLbl = document.getElementById('delete-rollback-label');
 
-        if (kind === 'tx' && obj && obj.source_type && obj.source_id) {
+        if (kind === 'tx' && obj) {
           let text = '';
-          if (obj.source_type === 'installment') {
-            const it = state.installments.find(x => String(x.id) === String(obj.source_id));
-            if (it && (Number(it.paid_count) || 0) > 0) text = `Kembalikan progres cicilan "${it.title}" (kurangi 1 angsuran dibayar).`;
-          } else if (obj.source_type === 'bill') {
-            const b = state.recurringBills.find(x => String(x.id) === String(obj.source_id));
-            if (b && b.last_paid_period === String(obj.date || '').slice(0, 7)) text = `Kembalikan status tagihan "${b.title}" menjadi Belum Lunas untuk bulan tersebut.`;
-          } else if (obj.source_type === 'goal') {
-            const g = state.goals.find(x => String(x.id) === String(obj.source_id));
-            if (g) text = `Kurangi saldo terkumpul target "${g.title}" sebesar ${formatRupiah(obj.amount)}.`;
+          if (obj.type === 'Transfer') {
+            const linkedFee = state.transactions.find(x => x.source_type === 'transfer_admin' && String(x.source_id) === String(obj.id));
+            if (linkedFee) text = `Hapus juga transaksi biaya admin transfer terkait (${formatRupiah(linkedFee.amount)}).`;
+          } else if (obj.source_type && obj.source_id) {
+            if (obj.source_type === 'installment') {
+              const it = state.installments.find(x => String(x.id) === String(obj.source_id));
+              if (it && (Number(it.paid_count) || 0) > 0) text = `Kembalikan progres cicilan "${it.title}" (kurangi 1 angsuran dibayar).`;
+            } else if (obj.source_type === 'bill') {
+              const b = state.recurringBills.find(x => String(x.id) === String(obj.source_id));
+              if (b && b.last_paid_period === String(obj.date || '').slice(0, 7)) text = `Kembalikan status tagihan "${b.title}" menjadi Belum Lunas untuk bulan tersebut.`;
+            } else if (obj.source_type === 'goal') {
+              const g = state.goals.find(x => String(x.id) === String(obj.source_id));
+              if (g) text = `Kurangi saldo terkumpul target "${g.title}" sebesar ${formatRupiah(obj.amount)}.`;
+            }
           }
           if (text) {
             rbLbl.textContent = text;
@@ -3678,26 +4048,33 @@ end $$;`;
           if (t.kind === 'tx') {
             const { error } = await sb.from('transactions').delete().eq('id', t.id);
             if (error) throw error;
-            if (shouldRollback && t.obj && t.obj.source_type && t.obj.source_id) {
-              if (t.obj.source_type === 'installment') {
-                const it = state.installments.find(x => String(x.id) === String(t.obj.source_id));
-                if (it) {
-                  const nextPaid = Math.max(0, (Number(it.paid_count) || 0) - 1);
-                  if (state.extrasSynced) await sb.from('installments').update({ paid_count: nextPaid }).eq('id', it.id);
-                  else { it.paid_count = nextPaid; lsSet(LS_INST, state.installments); }
+            if (shouldRollback && t.obj) {
+              if (t.obj.type === 'Transfer') {
+                const linkedFees = state.transactions.filter(x => x.source_type === 'transfer_admin' && String(x.source_id) === String(t.obj.id));
+                for (const feeTx of linkedFees) {
+                  try { await sb.from('transactions').delete().eq('id', feeTx.id); } catch (e) { /* safe ignore */ }
                 }
-              } else if (t.obj.source_type === 'bill') {
-                const b = state.recurringBills.find(x => String(x.id) === String(t.obj.source_id));
-                if (b && b.last_paid_period === String(t.obj.date || '').slice(0, 7)) {
-                  if (state.extrasSynced) await sb.from('recurring_bills').update({ last_paid_period: null }).eq('id', b.id);
-                  else { b.last_paid_period = null; lsSet(LS_BILLS, state.recurringBills); }
-                }
-              } else if (t.obj.source_type === 'goal') {
-                const g = state.goals.find(x => String(x.id) === String(t.obj.source_id));
-                if (g) {
-                  const nextSaved = Math.max(0, (Number(g.saved_amount) || 0) - (Number(t.obj.amount) || 0));
-                  if (state.extrasSynced) await sb.from('goals').update({ saved_amount: nextSaved }).eq('id', g.id);
-                  else { g.saved_amount = nextSaved; lsSet(LS_GOALS, state.goals); }
+              } else if (t.obj.source_type && t.obj.source_id) {
+                if (t.obj.source_type === 'installment') {
+                  const it = state.installments.find(x => String(x.id) === String(t.obj.source_id));
+                  if (it) {
+                    const nextPaid = Math.max(0, (Number(it.paid_count) || 0) - 1);
+                    if (state.extrasSynced) await sb.from('installments').update({ paid_count: nextPaid }).eq('id', it.id);
+                    else { it.paid_count = nextPaid; lsSet(LS_INST, state.installments); }
+                  }
+                } else if (t.obj.source_type === 'bill') {
+                  const b = state.recurringBills.find(x => String(x.id) === String(t.obj.source_id));
+                  if (b && b.last_paid_period === String(t.obj.date || '').slice(0, 7)) {
+                    if (state.extrasSynced) await sb.from('recurring_bills').update({ last_paid_period: null }).eq('id', b.id);
+                    else { b.last_paid_period = null; lsSet(LS_BILLS, state.recurringBills); }
+                  }
+                } else if (t.obj.source_type === 'goal') {
+                  const g = state.goals.find(x => String(x.id) === String(t.obj.source_id));
+                  if (g) {
+                    const nextSaved = Math.max(0, (Number(g.saved_amount) || 0) - (Number(t.obj.amount) || 0));
+                    if (state.extrasSynced) await sb.from('goals').update({ saved_amount: nextSaved }).eq('id', g.id);
+                    else { g.saved_amount = nextSaved; lsSet(LS_GOALS, state.goals); }
+                  }
                 }
               }
             }
@@ -3721,22 +4098,141 @@ end $$;`;
           document.getElementById('delete-modal').classList.add('hidden');
           state.deleteTarget = null;
           await fetchAllData();
-          showToast(shouldRollback ? 'Transaksi dihapus & progres terkait dikembalikan.' : 'Berhasil dihapus.', 'info');
+          showToast(shouldRollback ? 'Transaksi dihapus & data terkait ikut diperbarui.' : 'Berhasil dihapus.', 'info');
         } catch (err) { showToast(err.message || 'Gagal menghapus.', 'error'); }
       }
 
       // ============================================================
       // CUSTOM WALLETS, CATEGORIES & TEMPLATES MANAGEMENT
       // ============================================================
+      function iconForWalletType(type) {
+        if (type === 'Bank') return 'landmark';
+        if (type === 'Tunai') return 'banknote';
+        return 'smartphone';
+      }
+
+      function renderWalletPresetChips(containerId, onPick) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const existingLower = new Set(getAllWallets().map(n => n.toLowerCase()));
+        el.innerHTML = WALLET_PRESETS.map(p => {
+          const already = existingLower.has(p.name.toLowerCase());
+          return `<button type="button" data-preset-wallet="${escapeHtml(p.name)}"
+            class="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition ${
+              already
+                ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-default'
+                : 'border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+            }" ${already ? 'disabled title="Sudah ditambahkan"' : ''}>
+            ${escapeHtml(p.name)}${already ? ' ✓' : ''}
+          </button>`;
+        }).join('');
+        el.querySelectorAll('[data-preset-wallet]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const preset = WALLET_PRESETS.find(p => p.name === btn.dataset.presetWallet);
+            if (preset && typeof onPick === 'function') onPick(preset);
+          });
+        });
+      }
+
+      function setQuickWalletType(type) {
+        const safeType = ['E-Wallet', 'Bank', 'Tunai'].includes(type) ? type : 'E-Wallet';
+        document.getElementById('qw-type-input').value = safeType;
+        const styleMap = {
+          'E-Wallet': 'border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
+          'Bank': 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+          'Tunai': 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+        };
+        document.querySelectorAll('#qw-type-grid [data-qw-type]').forEach(btn => {
+          const active = btn.dataset.qwType === safeType;
+          btn.className = active
+            ? `py-2 px-2 rounded-xl border-2 text-xs font-bold flex flex-col items-center gap-1 transition ${styleMap[btn.dataset.qwType]}`
+            : 'py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex flex-col items-center gap-1 hover:bg-slate-50 transition';
+        });
+      }
+
+      function openQuickWalletModal() {
+        document.getElementById('qw-name').value = '';
+        document.getElementById('qw-initial').value = '';
+        document.getElementById('qw-hidden').checked = false;
+        setQuickWalletType('E-Wallet');
+        renderWalletPresetChips('qw-presets-grid', preset => {
+          document.getElementById('qw-name').value = preset.name;
+          setQuickWalletType(preset.type);
+          document.getElementById('qw-name').focus();
+        });
+        document.getElementById('quick-wallet-modal').classList.remove('hidden');
+        safeCreateIcons({ nodes: [document.getElementById('quick-wallet-modal')] });
+        setTimeout(() => document.getElementById('qw-name')?.focus(), 80);
+      }
+
+      async function saveWalletRecord({ editId = '', name, wallet_type, icon, initial_balance = 0, is_hidden = false }) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName) throw new Error('Nama dompet wajib diisi.');
+        const safeType = ['E-Wallet', 'Bank', 'Tunai'].includes(wallet_type) ? wallet_type : inferWalletType(cleanName, icon, null);
+        const safeIcon = VALID_WALLET_ICONS.includes(icon) ? icon : iconForWalletType(safeType);
+        const payload = { name: cleanName, icon: safeIcon, wallet_type: safeType, initial_balance: Number(initial_balance) || 0, is_hidden: Boolean(is_hidden) };
+
+        if (editId) {
+          const existing = getWalletObjects().find(w => (w.id && String(w.id) === String(editId)) || w.name === editId);
+          if (existing && existing.isLocked && existing.name !== cleanName) {
+            throw new Error(`Nama dompet bawaan "${existing.name}" terkunci agar riwayat tetap rapi.`);
+          }
+          if (state.walletsSynced && existing && existing.id && !String(existing.id).startsWith('w-')) {
+            const dbPayload = state.walletTypeColSupported ? payload : { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
+            let { error } = await sb.from('wallets').update(dbPayload).eq('id', existing.id);
+            if (error && String(error.message || '').includes('wallet_type')) {
+              state.walletTypeColSupported = false;
+              const fb = { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
+              ({ error } = await sb.from('wallets').update(fb).eq('id', existing.id));
+            }
+            if (error) throw error;
+            if (existing.name !== cleanName) {
+              await sb.from('transactions').update({ wallet: cleanName }).eq('wallet', existing.name);
+              await sb.from('transactions').update({ to_wallet: cleanName }).eq('to_wallet', existing.name);
+            }
+          } else {
+            const idx = state.wallets.findIndex(w => w.name === (existing ? existing.name : editId));
+            if (idx >= 0) state.wallets[idx] = { ...state.wallets[idx], ...payload };
+            lsSet(LS_WALLETS_V3, state.wallets);
+          }
+          return 'updated';
+        } else {
+          if (getAllWallets().some(w => w.toLowerCase() === cleanName.toLowerCase())) {
+            throw new Error(`Dompet "${cleanName}" sudah ada.`);
+          }
+          if (state.walletsSynced) {
+            const dbPayload = state.walletTypeColSupported ? payload : { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
+            let { error } = await sb.from('wallets').insert(dbPayload);
+            if (error && String(error.message || '').includes('wallet_type')) {
+              state.walletTypeColSupported = false;
+              const fb = { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
+              ({ error } = await sb.from('wallets').insert(fb));
+            }
+            if (error) throw error;
+          } else {
+            state.wallets.push({ id: 'w-' + Date.now(), ...payload });
+            lsSet(LS_WALLETS_V3, state.wallets);
+          }
+          return 'created';
+        }
+      }
+
       function resetWalletForm() {
         document.getElementById('wallet-edit-id').value = '';
         document.getElementById('wallet-form-label').textContent = 'Tambah Dompet Baru';
         document.getElementById('wallet-form-cancel-btn').classList.add('hidden');
         document.getElementById('wallet-submit-btn').textContent = 'Simpan';
         document.getElementById('new-wallet-input').value = '';
+        document.getElementById('new-wallet-input').readOnly = false;
         document.getElementById('new-wallet-initial').value = '';
-        document.getElementById('new-wallet-icon').value = 'landmark';
+        document.getElementById('new-wallet-type').value = 'E-Wallet';
+        document.getElementById('new-wallet-icon').value = 'smartphone';
         document.getElementById('new-wallet-hidden').checked = false;
+        renderWalletPresetChips('manage-wallet-presets', preset => {
+          document.getElementById('new-wallet-input').value = preset.name;
+          document.getElementById('new-wallet-type').value = preset.type;
+          document.getElementById('new-wallet-icon').value = preset.icon;
+        });
       }
 
       function renderCustomModalLists() {
@@ -3745,26 +4241,37 @@ end $$;`;
 
         const wList = getWalletObjects();
         const wContainer = document.getElementById('custom-wallets-list');
-        wContainer.innerHTML = wList.map(w => `
+        wContainer.innerHTML = wList.map(w => {
+          const ws = getWalletStyle(w);
+          return `
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-lg ${ws.iconWrap} flex items-center justify-center shrink-0">
                 <i data-lucide="${w.icon}" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1">
+                <p class="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
                   ${escapeHtml(w.name)}
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${ws.badge}">${escapeHtml(w.wallet_type)}</span>
                   ${w.is_hidden ? `<span class="text-[10px] font-medium text-slate-400">(disembunyikan)</span>` : ''}
                 </p>
-                <p class="text-[10px] text-slate-500 tabular-nums">Saldo awal: ${fmtMoney(w.initial_balance)}</p>
+                <p class="text-[10px] text-slate-500 tabular-nums">Saldo awal: ${fmtMoney(w.initial_balance)}${w.isLocked ? ' • bawaan' : ''}</p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-edit-wallet="${escapeHtml(w.name)}" title="Edit dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              <button type="button" data-rm-wallet="${escapeHtml(w.name)}" title="Hapus dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              ${w.isLocked
+                ? `<span title="Dompet bawaan terkunci" class="p-1.5 text-slate-300 dark:text-slate-600"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>`
+                : `<button type="button" data-rm-wallet="${escapeHtml(w.name)}" title="Hapus dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
+
+        renderWalletPresetChips('manage-wallet-presets', preset => {
+          document.getElementById('new-wallet-input').value = preset.name;
+          document.getElementById('new-wallet-type').value = preset.type;
+          document.getElementById('new-wallet-icon').value = preset.icon;
+        });
 
         const expList = getCategoriesByType('Pengeluaran');
         const incList = getCategoriesByType('Pemasukan');
@@ -3807,7 +4314,9 @@ end $$;`;
           document.getElementById('wallet-form-cancel-btn').classList.remove('hidden');
           document.getElementById('wallet-submit-btn').textContent = 'Perbarui';
           document.getElementById('new-wallet-input').value = w.name;
+          document.getElementById('new-wallet-input').readOnly = Boolean(w.isLocked);
           document.getElementById('new-wallet-initial').value = w.initial_balance ? formatNumberDots(w.initial_balance) : '';
+          document.getElementById('new-wallet-type').value = w.wallet_type || 'E-Wallet';
           document.getElementById('new-wallet-icon').value = w.icon || 'wallet';
           document.getElementById('new-wallet-hidden').checked = Boolean(w.is_hidden);
         }));
@@ -3833,6 +4342,11 @@ end $$;`;
       }
 
       function openSafeDeleteWalletModal(wallet) {
+        if (!wallet) return;
+        if (BASE_WALLETS.includes(wallet.name)) {
+          showToast(`Dompet bawaan "${wallet.name}" terkunci dan tidak dapat dihapus.`, 'info');
+          return;
+        }
         const allWallets = getWalletObjects();
         if (allWallets.length <= 1) {
           showToast('Minimal harus ada 1 dompet tersisa.', 'error');
@@ -4165,6 +4679,31 @@ end $$;`;
           renderSummaryAndWallets();
           safeCreateIcons({ nodes: [document.getElementById('wallet-cards-grid')] });
         });
+        document.getElementById('open-quick-wallet-btn').addEventListener('click', openQuickWalletModal);
+        document.getElementById('quick-wallet-close-btn').addEventListener('click', () => document.getElementById('quick-wallet-modal').classList.add('hidden'));
+        document.getElementById('qw-cancel-btn').addEventListener('click', () => document.getElementById('quick-wallet-modal').classList.add('hidden'));
+        document.querySelectorAll('#qw-type-grid [data-qw-type]').forEach(btn => {
+          btn.addEventListener('click', () => setQuickWalletType(btn.dataset.qwType));
+        });
+        document.getElementById('quick-wallet-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const name = document.getElementById('qw-name').value.trim();
+          const wallet_type = document.getElementById('qw-type-input').value || 'E-Wallet';
+          const initial_balance = parseRupiahInput(document.getElementById('qw-initial').value);
+          const is_hidden = document.getElementById('qw-hidden').checked;
+          const btn = document.getElementById('qw-submit-btn');
+          btn.disabled = true;
+          try {
+            await saveWalletRecord({ name, wallet_type, icon: iconForWalletType(wallet_type), initial_balance, is_hidden });
+            document.getElementById('quick-wallet-modal').classList.add('hidden');
+            await fetchAllData();
+            showToast(`Dompet "${name}" (${wallet_type}) ditambahkan!`);
+          } catch (err) {
+            showToast(err.message || 'Gagal menambah dompet.', 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
         document.getElementById('open-manage-wallets-btn').addEventListener('click', () => {
           resetWalletForm(); renderCustomModalLists(); document.getElementById('custom-modal').classList.remove('hidden');
         });
@@ -4203,44 +4742,25 @@ end $$;`;
         document.getElementById('custom-close-btn').addEventListener('click', () => document.getElementById('custom-modal').classList.add('hidden'));
         document.getElementById('wallet-form-cancel-btn').addEventListener('click', resetWalletForm);
 
+        document.getElementById('new-wallet-type').addEventListener('change', e => {
+          const iconSel = document.getElementById('new-wallet-icon');
+          if (iconSel) iconSel.value = iconForWalletType(e.target.value);
+        });
         document.getElementById('add-wallet-form').addEventListener('submit', async e => {
           e.preventDefault();
           const editId = document.getElementById('wallet-edit-id').value;
           const name = document.getElementById('new-wallet-input').value.trim();
           const initial_balance = parseRupiahInput(document.getElementById('new-wallet-initial').value);
-          const icon = document.getElementById('new-wallet-icon').value || 'wallet';
+          const wallet_type = document.getElementById('new-wallet-type').value || 'E-Wallet';
+          const icon = document.getElementById('new-wallet-icon').value || iconForWalletType(wallet_type);
           const is_hidden = document.getElementById('new-wallet-hidden').checked;
           if (!name) return;
           try {
-            if (editId) {
-              const existing = getWalletObjects().find(w => (w.id && String(w.id) === String(editId)) || w.name === editId);
-              if (state.walletsSynced && existing && existing.id && !String(existing.id).startsWith('w-')) {
-                const { error } = await sb.from('wallets').update({ name, icon, initial_balance, is_hidden }).eq('id', existing.id);
-                if (error) throw error;
-                if (existing.name !== name) {
-                  await sb.from('transactions').update({ wallet: name }).eq('wallet', existing.name);
-                  await sb.from('transactions').update({ to_wallet: name }).eq('to_wallet', existing.name);
-                }
-              } else {
-                const idx = state.wallets.findIndex(w => w.name === (existing ? existing.name : editId));
-                if (idx >= 0) state.wallets[idx] = { ...state.wallets[idx], name, icon, initial_balance, is_hidden };
-                lsSet(LS_WALLETS_V3, state.wallets);
-              }
-              showToast(`Dompet "${name}" diperbarui!`);
-            } else {
-              if (getAllWallets().includes(name)) { showToast('Nama dompet sudah ada.', 'error'); return; }
-              if (state.walletsSynced) {
-                const { error } = await sb.from('wallets').insert({ name, icon, initial_balance, is_hidden });
-                if (error) throw error;
-              } else {
-                state.wallets.push({ id: 'w-' + Date.now(), name, icon, initial_balance, is_hidden });
-                lsSet(LS_WALLETS_V3, state.wallets);
-              }
-              showToast(`Dompet "${name}" ditambahkan!`);
-            }
+            const action = await saveWalletRecord({ editId, name, wallet_type, icon, initial_balance, is_hidden });
             resetWalletForm();
             await fetchAllData();
             renderCustomModalLists();
+            showToast(action === 'updated' ? `Dompet "${name}" diperbarui!` : `Dompet "${name}" ditambahkan!`);
           } catch (err) {
             showToast('Gagal menyimpan dompet: ' + (err.message || err), 'error');
           }
@@ -4357,10 +4877,17 @@ end $$;`;
         // Safe mini-calculator bindings for amount inputs
         bindCalcField('tx-amount', 'tx-amount-calc-preview');
         bindCalcField('trf-amount', 'trf-amount-calc-preview');
+        bindCalcField('trf-admin-fee', 'trf-admin-fee-preview');
         bindCalcField('pay-confirm-amount', 'pay-confirm-calc-preview');
+        ['trf-amount', 'trf-admin-fee'].forEach(id => {
+          document.getElementById(id)?.addEventListener('input', updateTransferSummary);
+        });
+        ['trf-from', 'trf-to'].forEach(id => {
+          document.getElementById(id)?.addEventListener('change', updateTransferSummary);
+        });
 
         // Numeric dot formatting for standard fields
-        ['inst-total', 'bill-amount', 'bgt-limit', 'goal-target', 'goal-saved', 'goal-dep-amount', 'new-wallet-initial'].forEach(id => {
+        ['inst-total', 'bill-amount', 'bgt-limit', 'goal-target', 'goal-saved', 'goal-dep-amount', 'new-wallet-initial', 'qw-initial'].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener('input', e => {
