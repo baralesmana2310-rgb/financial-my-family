@@ -455,12 +455,30 @@
 
         <!-- TRANSACTIONS LIST -->
         <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Riwayat Transaksi</h3>
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Riwayat Transaksi</h3>
+                <div class="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
+                  <button id="hist-prev-month-btn" type="button" title="Bulan sebelumnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <span id="hist-month-label" class="px-2 text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap min-w-[104px] text-center">Bulan Tahun</span>
+                  <button id="hist-next-month-btn" type="button" title="Bulan berikutnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <button id="hist-sync-dash-btn" type="button" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition whitespace-nowrap">
+                  <i data-lucide="link-2" class="w-3 h-3"></i> Ikuti Dashboard
+                </button>
+              </div>
               <p id="tx-list-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Bulan terpilih</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="tx-sort-btn" type="button" title="Ubah urutan tanggal"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i> <span id="tx-sort-label">Terbaru (30 → 1)</span>
+              </button>
               <button id="tx-all-months-btn" type="button" aria-pressed="false"
                 class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition whitespace-nowrap">
                 <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i> Semua Bulan
@@ -472,10 +490,39 @@
             </div>
           </div>
 
+          <!-- DATE FILTER PRESETS & RANGE -->
+          <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5" id="tx-date-presets">
+                <button type="button" data-date-mode="today" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Hari Ini</button>
+                <button type="button" data-date-mode="7d" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">7 Hari</button>
+                <button type="button" data-date-mode="month" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Bulan Ini</button>
+                <button type="button" data-date-mode="single" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">1 Tanggal</button>
+                <button type="button" data-date-mode="range" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Dari – Sampai</button>
+              </div>
+              <button id="tx-show-paylater-btn" type="button" aria-pressed="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">
+                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Tampilkan item PayLater
+              </button>
+            </div>
+
+            <div id="tx-date-single-wrap" class="hidden flex flex-wrap items-center gap-2 pt-0.5">
+              <label for="tx-date-single" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pilih tanggal:</label>
+              <input id="tx-date-single" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+            </div>
+
+            <div id="tx-date-range-wrap" class="hidden flex flex-wrap items-center gap-2 pt-0.5">
+              <label for="tx-date-start" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Dari:</label>
+              <input id="tx-date-start" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+              <label for="tx-date-end" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Sampai:</label>
+              <input id="tx-date-end" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
             <div class="relative lg:col-span-4">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet..."
+              <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet, barang..."
                 class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition" />
             </div>
             <select id="tx-filter-type" class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs font-medium focus:outline-none">
@@ -495,28 +542,75 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
-            <span id="tx-count-label">0 transaksi</span>
-            <button id="clear-filters-btn" type="button" class="hidden text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Reset filter</button>
+          <!-- ACTIVE DATE RANGE SUMMARY STRIP -->
+          <div id="tx-range-summary" class="hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+              <span id="tx-range-summary-label" class="font-bold text-slate-700 dark:text-slate-200">Ringkasan Rentang:</span>
+              <span class="text-slate-600 dark:text-slate-300">Masuk: <strong id="tx-sum-inc" class="text-emerald-700 dark:text-emerald-400 tabular-nums">Rp 0</strong></span>
+              <span class="text-slate-600 dark:text-slate-300">Keluar: <strong id="tx-sum-exp" class="text-rose-600 dark:text-rose-400 tabular-nums">Rp 0</strong></span>
+              <span class="text-slate-600 dark:text-slate-300">Selisih: <strong id="tx-sum-diff" class="text-slate-900 dark:text-white tabular-nums">Rp 0</strong></span>
+            </div>
+            <button id="tx-range-reset-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset
+            </button>
           </div>
 
-          <div id="tx-list-container" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+            <span id="tx-count-label">0 transaksi</span>
+            <button id="clear-filters-btn" type="button" class="hidden text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Reset semua filter</button>
+          </div>
+
+          <div id="tx-list-container" class="space-y-3"></div>
         </section>
       </div>
 
       <!-- ================= TAB 2: CICILAN & TAGIHAN ================= -->
       <div id="tab-bills" class="hidden space-y-5">
+        <!-- PAYLATER BILLING SYSTEM (OPSI A - CASH BASIS) -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-500"></i> Tagihan PayLater
+                </h3>
+                <span id="pl-sync-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">Cash Basis</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pembelian belum memotong saldo dompet. Pengeluaran asli dicatat saat tagihan dibayar (sebagian atau lunas).</p>
+            </div>
+            <button id="open-paylater-item-btn" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang PayLater
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 px-4 py-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <span class="text-slate-600 dark:text-slate-300">Sisa Belum Dibayar: <strong id="pl-summary-remaining" class="text-amber-700 dark:text-amber-400 tabular-nums">Rp 0</strong></span>
+              <span class="text-slate-500 dark:text-slate-400"><span id="pl-summary-open-count">0</span> tagihan aktif</span>
+            </div>
+            <div class="flex items-center gap-1.5" id="pl-status-filter-wrap">
+              <button type="button" data-pl-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Semua</button>
+              <button type="button" data-pl-filter="open" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Belum Lunas</button>
+              <button type="button" data-pl-filter="paid" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Lunas</button>
+            </div>
+          </div>
+
+          <div id="paylater-bills-list" class="space-y-3"></div>
+        </section>
+
+        <!-- LEGACY INSTALLMENTS (UTUH) -->
         <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i data-lucide="credit-card" class="w-4 h-4 text-amber-500"></i> Cicilan & PayLater
+                <i data-lucide="credit-card" class="w-4 h-4 text-slate-500"></i> Cicilan Lama
               </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ShopeePay Later, kartu kredit, atau cicilan barang (terpisah dari Saldo Total hingga dibayar).</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Catatan cicilan versi sebelumnya tetap aman dan aktif berdampingan dengan Tagihan PayLater baru.</p>
             </div>
             <button id="open-installment-btn" type="button"
-              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition whitespace-nowrap">
-              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Cicilan
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Cicilan Lama
             </button>
           </div>
           <div id="installments-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
@@ -1327,6 +1421,228 @@
     </div>
   </div>
 
+  <!-- MODAL: TAMBAH BARANG PAYLATER (OPSI A - CASH BASIS) -->
+  <div id="paylater-item-modal" class="hidden fixed inset-0 z-[64] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl animate-modal">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Barang PayLater</h3>
+          <p class="text-[11px] text-amber-700 dark:text-amber-400 font-medium">Belum memotong saldo kas sampai tagihan dibayar</p>
+        </div>
+        <button id="pl-item-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="paylater-item-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-item-name">Nama Barang</label>
+          <input id="pl-item-name" type="text" required maxlength="100" placeholder="Misal: Sepatu lari, Rice cooker, Skincare"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-provider">Jenis PayLater</label>
+            <select id="pl-provider" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium">
+              <option value="SPayLater">SPayLater</option>
+              <option value="TikTok PayLater">TikTok PayLater</option>
+              <option value="GoPay Later">GoPay Later</option>
+              <option value="Kredivo">Kredivo</option>
+              <option value="Akulaku">Akulaku</option>
+              <option value="Kartu Kredit">Kartu Kredit</option>
+              <option value="__custom__">+ Ketik Nama Kustom</option>
+            </select>
+            <input id="pl-provider-custom" type="text" maxlength="40" placeholder="Misal: Blibli PayLater"
+              class="hidden mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-purchase-date">Tanggal Beli</label>
+            <input id="pl-purchase-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-base-amount">Harga Barang (Rp)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+              <input id="pl-base-amount" type="text" inputmode="numeric" required placeholder="300.000"
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-extrabold tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-category">Kategori</label>
+            <select id="pl-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-tenor">Tenor</label>
+            <select id="pl-tenor" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold">
+              <option value="1">1x (Bulan Penuh)</option>
+              <option value="3">3x Cicilan</option>
+              <option value="6">6x Cicilan</option>
+              <option value="12">12x Cicilan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-fee-amount">Biaya Layanan / Bunga</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+              <input id="pl-fee-amount" type="text" inputmode="numeric" value="0" placeholder="0"
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="pl-start-month">Awal Tagihan Bulan Apa</label>
+          <input id="pl-start-month" type="month" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium" />
+          <p id="pl-start-month-hint" class="text-[11px] text-amber-700 dark:text-amber-400 mt-1 hidden"></p>
+        </div>
+
+        <div id="pl-split-preview" class="rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/75 dark:border-amber-800/50 px-3.5 py-2.5 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+          <div class="flex justify-between"><span>Total (Harga + Biaya/Bunga):</span><strong id="pl-prev-total" class="tabular-nums">Rp 0</strong></div>
+          <div id="pl-prev-tenor-line" class="flex justify-between"><span>Rincian Cicilan:</span><strong id="pl-prev-monthly" class="tabular-nums">-</strong></div>
+        </div>
+
+        <!-- PENGELOMPOKAN MANUAL -->
+        <div class="space-y-2 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 bg-slate-50/70 dark:bg-slate-800/40">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Pengelompokan Tagihan</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer">
+              <input type="radio" name="pl-group-mode" value="separate" class="mt-0.5 text-amber-500 focus:ring-amber-500" />
+              <span class="text-[11px] leading-snug"><strong class="block text-slate-800 dark:text-slate-100">Tagihan terpisah</strong><span class="text-slate-500">Cocok untuk TikTok PayLater / 1 barang</span></span>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer">
+              <input type="radio" name="pl-group-mode" value="group" checked class="mt-0.5 text-amber-500 focus:ring-amber-500" />
+              <span class="text-[11px] leading-snug"><strong class="block text-slate-800 dark:text-slate-100">Gabungkan ke tagihan</strong><span class="text-slate-500">Masukkan ke kartu terbuka / grup baru</span></span>
+            </label>
+          </div>
+          <div id="pl-group-select-wrap" class="space-y-2 pt-1">
+            <select id="pl-group-bill-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium"></select>
+            <input id="pl-new-group-title" type="text" maxlength="80" placeholder="Judul grup baru (misal: SPayLater • Tagihan Jan 2027)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+          </div>
+          <div id="pl-due-date-wrap" class="pt-1">
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1" for="pl-due-date">Jatuh Tempo Kartu Baru <span class="font-normal text-slate-400">(opsional)</span></label>
+            <input id="pl-due-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="pl-item-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+          <button id="pl-item-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan ke Tagihan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BAYAR TAGIHAN PAYLATER (SEBAGIAN / LUNAS) -->
+  <div id="paylater-pay-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-modal max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Bayar Tagihan PayLater</h3>
+          <p id="plp-subtitle" class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold truncate"></p>
+        </div>
+        <button id="plp-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="paylater-pay-form" class="space-y-3">
+        <input type="hidden" id="plp-bill-id" value="" />
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300" for="plp-amount">Nominal Bayar (Rp)</label>
+            <div class="flex items-center gap-1">
+              <button id="plp-half-btn" type="button" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200">50%</button>
+              <button id="plp-full-btn" type="button" class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">Lunas</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+            <input id="plp-amount" type="text" inputmode="numeric" required
+              class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
+          </div>
+          <p id="plp-after-preview" class="text-[11px] font-semibold mt-1 px-1 text-slate-500 dark:text-slate-400 tabular-nums"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="plp-wallet">Dompet Pembayaran</label>
+          <select id="plp-wallet" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="plp-date">Tanggal Bayar</label>
+            <input id="plp-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="plp-time">Jam</label>
+            <input id="plp-time" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold" for="plp-admin-fee">Biaya Admin (Rp)</label>
+            <span class="text-[10px] text-slate-400">Opsional • default 0</span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+            <input id="plp-admin-fee" type="text" inputmode="numeric" value="0" placeholder="0"
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="plp-note">Catatan <span class="font-normal text-slate-400">(opsional)</span></label>
+          <input id="plp-note" type="text" maxlength="120" placeholder="Misal: Cicil setengah dulu"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="plp-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+          <button id="plp-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Catat Pembayaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PINDAHKAN / PISAHKAN ITEM PAYLATER -->
+  <div id="paylater-move-modal" class="hidden fixed inset-0 z-[66] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl animate-modal">
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Pindah / Pisah Item</h3>
+          <p id="plm-subtitle" class="text-[11px] text-slate-500 truncate"></p>
+        </div>
+        <button id="plm-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="paylater-move-form" class="space-y-3">
+        <input type="hidden" id="plm-item-id" value="" />
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+          <input type="radio" name="plm-mode" value="move" checked class="mt-0.5 text-amber-500" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <span class="text-xs font-bold block">Pindahkan ke tagihan lain</span>
+            <select id="plm-target-bill" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"></select>
+          </div>
+        </label>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+          <input type="radio" name="plm-mode" value="split" class="mt-0.5 text-amber-500" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <span class="text-xs font-bold block">Keluarkan jadi tagihan terpisah</span>
+            <input id="plm-new-title" type="text" maxlength="80" placeholder="Judul kartu tagihan baru"
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            <input id="plm-new-due" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+          </div>
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button id="plm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+          <button id="plm-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE CONFIRMATION (with Linked Rollback Option) -->
   <div id="delete-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl animate-modal">
@@ -1545,6 +1861,62 @@ do $$ begin
   create policy "Family all quick_templates" on public.quick_templates for all to authenticated using (true) with check (true);
 exception when duplicate_object then null; end $$;
 
+-- 9b. Sistem Tagihan PayLater (Opsi A - Cash Basis)
+create table if not exists public.paylater_bills (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  provider text not null,
+  billing_month text not null,
+  due_date date,
+  is_separate boolean not null default false,
+  status text not null default 'unpaid',
+  notes text,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.paylater_items (
+  id uuid primary key default gen_random_uuid(),
+  bill_id uuid not null references public.paylater_bills(id) on delete cascade,
+  item_name text not null,
+  provider text not null,
+  purchase_date date not null,
+  category text not null default 'Belanja',
+  base_amount bigint not null check (base_amount >= 0),
+  fee_amount bigint not null default 0,
+  total_amount bigint not null check (total_amount >= 0),
+  tenor int not null default 1,
+  installment_no int not null default 1,
+  purchase_group_id text,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.paylater_payments (
+  id uuid primary key default gen_random_uuid(),
+  bill_id uuid not null references public.paylater_bills(id) on delete cascade,
+  paid_date date not null,
+  amount bigint not null check (amount > 0),
+  admin_fee bigint not null default 0,
+  wallet text not null,
+  transaction_id text,
+  admin_transaction_id text,
+  note text,
+  created_at timestamptz default now()
+);
+
+alter table public.paylater_bills enable row level security;
+alter table public.paylater_items enable row level security;
+alter table public.paylater_payments enable row level security;
+
+do $$ begin
+  create policy "Family all paylater_bills" on public.paylater_bills for all to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create policy "Family all paylater_items" on public.paylater_items for all to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create policy "Family all paylater_payments" on public.paylater_payments for all to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+
 -- 10. Aktifkan Realtime secara aman (tidak error jika tabel sudah terdaftar)
 do $$
 declare
@@ -1553,7 +1925,8 @@ begin
   foreach tbl in array array[
     'transactions', 'categories', 'wallets',
     'budgets', 'goals', 'recurring_bills',
-    'installments', 'quick_templates'
+    'installments', 'quick_templates',
+    'paylater_bills', 'paylater_items', 'paylater_payments'
   ] loop
     if not exists (
       select 1 from pg_publication_tables
@@ -1731,6 +2104,10 @@ end $$;`;
       const LS_BILLS = 'fmf_bills_local_v2';
       const LS_INST = 'fmf_inst_local_v2';
       const LS_TEMPLATES = 'fmf_templates_v2';
+      const LS_PL_BILLS = 'fmf_paylater_bills_v1';
+      const LS_PL_ITEMS = 'fmf_paylater_items_v1';
+      const LS_PL_PAYMENTS = 'fmf_paylater_payments_v1';
+      const LS_HIST_SHOW_PL = 'fmf_hist_show_paylater_v1';
 
       // ============================================================
       // STATE
@@ -1746,6 +2123,12 @@ end $$;`;
         goals: [],
         recurringBills: [],
         installments: [],
+        paylaterBills: [],
+        paylaterItems: [],
+        paylaterPayments: [],
+        paylaterSynced: false,
+        paylaterExpandedIds: new Set(),
+        paylaterStatusFilter: 'all',
         categories: [],
         categoriesSynced: false,
         quickTemplates: [],
@@ -1758,9 +2141,14 @@ end $$;`;
         privacyMode: false,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
+        historyMonth: CUR_M,
+        historyYear: CUR_Y,
+        historyIndependent: false,
+        historySort: 'desc',
+        showPaylaterInHistory: true,
         monthlyChartMode: 'summary',
         categoryChartType: 'Pengeluaran',
-        filters: { search: '', type: '', category: '', wallet: '', member: '', allMonths: false },
+        filters: { search: '', type: '', category: '', wallet: '', member: '', allMonths: false, dateMode: '', dateSingle: '', dateStart: '', dateEnd: '' },
         reportRange: { start: `${CUR_Y}-${String(CUR_M).padStart(2, '0')}-01`, end: TODAY_ISO },
         pendingReceiptDataUrl: '',
         pendingReceiptFile: null,
@@ -2167,14 +2555,17 @@ end $$;`;
           state.transactions = txData || [];
         }
 
-        const [wRes, cRes, bRes, gRes, rRes, iRes, tRes] = await Promise.allSettled([
+        const [wRes, cRes, bRes, gRes, rRes, iRes, tRes, plbRes, pliRes, plpRes] = await Promise.allSettled([
           sb.from('wallets').select('*').order('created_at', { ascending: true }),
           sb.from('categories').select('*').order('created_at', { ascending: true }),
           sb.from('budgets').select('*'),
           sb.from('goals').select('*').order('created_at', { ascending: false }),
           sb.from('recurring_bills').select('*').order('due_day', { ascending: true }),
           sb.from('installments').select('*').order('created_at', { ascending: false }),
-          sb.from('quick_templates').select('*').order('created_at', { ascending: true })
+          sb.from('quick_templates').select('*').order('created_at', { ascending: true }),
+          sb.from('paylater_bills').select('*').order('billing_month', { ascending: true }).order('created_at', { ascending: false }),
+          sb.from('paylater_items').select('*').order('purchase_date', { ascending: false }).order('created_at', { ascending: false }),
+          sb.from('paylater_payments').select('*').order('paid_date', { ascending: false }).order('created_at', { ascending: false })
         ]);
 
         let allOk = true;
@@ -2219,6 +2610,22 @@ end $$;`;
           state.quickTemplates = lsGet(LS_TEMPLATES, []);
         }
 
+        const plOk = plbRes.status === 'fulfilled' && !plbRes.value.error
+          && pliRes.status === 'fulfilled' && !pliRes.value.error
+          && plpRes.status === 'fulfilled' && !plpRes.value.error;
+        if (plOk) {
+          state.paylaterSynced = true;
+          state.paylaterBills = plbRes.value.data || [];
+          state.paylaterItems = pliRes.value.data || [];
+          state.paylaterPayments = plpRes.value.data || [];
+        } else {
+          allOk = false;
+          state.paylaterSynced = false;
+          state.paylaterBills = lsGet(LS_PL_BILLS, []);
+          state.paylaterItems = lsGet(LS_PL_ITEMS, []);
+          state.paylaterPayments = lsGet(LS_PL_PAYMENTS, []);
+        }
+
         state.extrasSynced = allOk;
         document.getElementById('sql-notice-banner').classList.toggle('hidden', allOk);
         renderAll();
@@ -2227,7 +2634,7 @@ end $$;`;
 
       function setupRealtime() {
         if (state.realtimeChannel) { try { sb.removeChannel(state.realtimeChannel); } catch (e) {} }
-        const tables = ['transactions', 'categories', 'wallets', 'budgets', 'goals', 'recurring_bills', 'installments', 'quick_templates'];
+        const tables = ['transactions', 'categories', 'wallets', 'budgets', 'goals', 'recurring_bills', 'installments', 'quick_templates', 'paylater_bills', 'paylater_items', 'paylater_payments'];
         let ch = sb.channel('family-workspace-live');
         tables.forEach(tbl => {
           ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl }, () => {
@@ -2498,13 +2905,16 @@ end $$;`;
         const wallets = getAllWallets();
         const wOpts = wallets.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
         document.getElementById('tx-filter-wallet').innerHTML = `<option value="">Semua Dompet</option>` + wallets.map(w => `<option value="${escapeHtml(w)}" ${state.filters.wallet === w ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('');
-        ['tx-wallet', 'trf-from', 'trf-to', 'inst-wallet', 'bill-wallet', 'goal-dep-wallet', 'pay-confirm-wallet'].forEach(id => {
+        ['tx-wallet', 'trf-from', 'trf-to', 'inst-wallet', 'bill-wallet', 'goal-dep-wallet', 'pay-confirm-wallet', 'plp-wallet'].forEach(id => {
           const el = document.getElementById(id);
           if (el) { const prev = el.value; el.innerHTML = wOpts; if (prev && wallets.includes(prev)) el.value = prev; }
         });
 
         const expCats = getCategoriesByType('Pengeluaran').map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-        ['bill-category', 'bgt-category'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = expCats; });
+        ['bill-category', 'bgt-category', 'pl-category'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { const prev = el.value; el.innerHTML = expCats; if (prev) el.value = prev; }
+        });
 
         const allRoles = Array.from(new Set([
           ...ROLES,
@@ -2563,15 +2973,27 @@ end $$;`;
         if (state.selectedYear === ty && state.selectedMonth === tm) { divisor = td; avgNote = `Dari ${td} hari`; }
         else if (state.selectedYear > ty || (state.selectedYear === ty && state.selectedMonth > tm)) { divisor = 1; avgNote = 'Mendatang'; }
 
-        let totalDebt = 0, activeDebtCount = 0;
+        let totalDebt = 0, activeInstCount = 0;
         state.installments.forEach(it => {
           const remCount = Math.max(0, (Number(it.tenor) || 1) - (Number(it.paid_count) || 0));
           if (remCount > 0) {
             const perMonth = Math.round((Number(it.total_amount) || 0) / (Number(it.tenor) || 1));
             totalDebt += perMonth * remCount;
-            activeDebtCount++;
+            activeInstCount++;
           }
         });
+        let plDebt = 0, activePlCount = 0;
+        state.paylaterBills.forEach(b => {
+          const st = getPaylaterBillStats(b);
+          if (st.remaining > 0) {
+            plDebt += st.remaining;
+            activePlCount++;
+          }
+        });
+        const combinedDebt = totalDebt + plDebt;
+        const debtLabelParts = [];
+        if (activePlCount > 0) debtLabelParts.push(`${activePlCount} PayLater`);
+        if (activeInstCount > 0) debtLabelParts.push(`${activeInstCount} cicilan`);
 
         const netTotal = totalInitial + totalInc - totalExp;
         document.getElementById('card-total-balance').textContent = fmtMoney(netTotal);
@@ -2584,8 +3006,8 @@ end $$;`;
         document.getElementById('card-today-date').textContent = formatShortDate(todayNow);
         document.getElementById('card-daily-avg').textContent = fmtMoney(divisor > 0 ? Math.round(mExp / divisor) : 0);
         document.getElementById('card-daily-avg-note').textContent = avgNote;
-        document.getElementById('card-total-debt').textContent = fmtMoney(totalDebt);
-        document.getElementById('card-debt-count').textContent = `${activeDebtCount} cicilan aktif`;
+        document.getElementById('card-total-debt').textContent = fmtMoney(combinedDebt);
+        document.getElementById('card-debt-count').textContent = debtLabelParts.length ? `${debtLabelParts.join(' • ')} aktif` : 'Tidak ada tagihan aktif';
 
         // Hidden wallets toggle button
         const hiddenBtn = document.getElementById('toggle-hidden-wallets-btn');
@@ -3032,26 +3454,228 @@ end $$;`;
       }
 
       // ============================================================
-      // RENDERING: TRANSACTIONS LIST (with Cross-Month Search & Transfer Edit)
+      // HELPERS: HISTORY DATE FILTER & PAYLATER (OPSI A - CASH BASIS)
+      // ============================================================
+      function shiftMonthYM(ym, delta) {
+        const [yStr, mStr] = String(ym || `${CUR_Y}-${String(CUR_M).padStart(2, '0')}`).split('-');
+        const d = new Date(parseInt(yStr, 10) || CUR_Y, (parseInt(mStr, 10) || CUR_M) - 1 + delta, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+      function formatMonthYearShort(ym) {
+        const [yStr, mStr] = String(ym || '').split('-');
+        const m = parseInt(mStr, 10);
+        if (!yStr || isNaN(m)) return ym || '-';
+        return `${MONTHS_SHORT[m - 1] || ''} ${yStr}`;
+      }
+      function formatMonthYearFull(ym) {
+        const [yStr, mStr] = String(ym || '').split('-');
+        const m = parseInt(mStr, 10);
+        if (!yStr || isNaN(m)) return ym || '-';
+        return `${MONTHS_ID[m - 1] || ''} ${yStr}`;
+      }
+      function getDaysAgoISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() - days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function getHistoryPeriodKey() {
+        return `${state.historyYear}-${String(state.historyMonth).padStart(2, '0')}`;
+      }
+      function getHistoryDateRange() {
+        const mode = state.filters.dateMode;
+        const today = getTodayISO();
+        if (mode === 'today') return { start: today, end: today, label: `Hari Ini (${formatShortDate(today)})` };
+        if (mode === '7d') {
+          const s = getDaysAgoISO(6);
+          return { start: s, end: today, label: `7 Hari Terakhir (${formatShortDate(s)} – ${formatShortDate(today)})` };
+        }
+        if (mode === 'month') {
+          const s = `${CUR_Y}-${String(CUR_M).padStart(2, '0')}-01`;
+          const lastD = new Date(CUR_Y, CUR_M, 0).getDate();
+          const e = `${CUR_Y}-${String(CUR_M).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+          return { start: s, end: e, label: `Bulan Ini (${MONTHS_ID[CUR_M - 1]} ${CUR_Y})` };
+        }
+        if (mode === 'single' && state.filters.dateSingle) {
+          return { start: state.filters.dateSingle, end: state.filters.dateSingle, label: formatShortDate(state.filters.dateSingle) };
+        }
+        if (mode === 'range' && (state.filters.dateStart || state.filters.dateEnd)) {
+          const s = state.filters.dateStart || '0000-01-01';
+          const e = state.filters.dateEnd || '9999-12-31';
+          const lo = s <= e ? s : e;
+          const hi = s <= e ? e : s;
+          return {
+            start: lo,
+            end: hi,
+            label: `${lo === '0000-01-01' ? 'Awal' : formatShortDate(lo)} – ${hi === '9999-12-31' ? 'Akhir' : formatShortDate(hi)}`
+          };
+        }
+        return null;
+      }
+
+      function splitInstallmentAmounts(baseTotal, feeTotal, tenor) {
+        const t = Math.max(1, parseInt(tenor, 10) || 1);
+        const b = Math.max(0, Math.round(Number(baseTotal) || 0));
+        const f = Math.max(0, Math.round(Number(feeTotal) || 0));
+        const grand = b + f;
+        const baseEach = Math.floor(b / t);
+        const feeEach = Math.floor(f / t);
+        const parts = [];
+        for (let i = 1; i <= t; i++) {
+          const isLast = i === t;
+          const partBase = isLast ? b - baseEach * (t - 1) : baseEach;
+          const partFee = isLast ? f - feeEach * (t - 1) : feeEach;
+          parts.push({
+            installment_no: i,
+            base_amount: partBase,
+            fee_amount: partFee,
+            total_amount: partBase + partFee
+          });
+        }
+        return { parts, grandTotal: grand };
+      }
+
+      function getPaylaterBillStats(bill) {
+        const items = state.paylaterItems.filter(it => String(it.bill_id) === String(bill.id));
+        const payments = state.paylaterPayments.filter(p => String(p.bill_id) === String(bill.id));
+        const totalAmount = items.reduce((s, it) => s + (Number(it.total_amount) || 0), 0);
+        const paidAmount = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const remaining = Math.max(0, totalAmount - paidAmount);
+        const pct = totalAmount > 0 ? Math.min(100, Math.round((paidAmount / totalAmount) * 100)) : 0;
+        const status = totalAmount === 0
+          ? (paidAmount > 0 ? 'paid' : 'unpaid')
+          : remaining === 0 ? 'paid'
+          : paidAmount > 0 ? 'partial'
+          : 'unpaid';
+        return { items, payments, totalAmount, paidAmount, remaining, pct, status };
+      }
+
+      function getPaylaterStatusBadge(status) {
+        if (status === 'paid') return { label: 'Lunas', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60' };
+        if (status === 'partial') return { label: 'Dibayar Sebagian', cls: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/80 dark:border-sky-800/60' };
+        return { label: 'Belum Dibayar', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60' };
+      }
+
+      function getPaylaterHistoryMarkers() {
+        const grouped = new Map();
+        state.paylaterItems.forEach(it => {
+          const key = it.purchase_group_id || `single-${it.id}`;
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              id: key,
+              kind: 'paylater_marker',
+              date: it.purchase_date,
+              created_at: it.created_at,
+              item_name: it.item_name,
+              provider: it.provider,
+              category: it.category || 'Belanja',
+              tenor: Number(it.tenor) || 1,
+              bill_id: it.bill_id,
+              total_amount: 0,
+              base_amount: 0,
+              fee_amount: 0
+            });
+          }
+          const g = grouped.get(key);
+          g.total_amount += Number(it.total_amount) || 0;
+          g.base_amount += Number(it.base_amount) || 0;
+          g.fee_amount += Number(it.fee_amount) || 0;
+        });
+        return Array.from(grouped.values());
+      }
+
+      async function syncPaylaterBillStatus(billId) {
+        const bill = state.paylaterBills.find(b => String(b.id) === String(billId));
+        if (!bill) return;
+        const st = getPaylaterBillStats(bill);
+        bill.status = st.status;
+        if (state.paylaterSynced) {
+          await sb.from('paylater_bills').update({ status: st.status }).eq('id', bill.id);
+        } else {
+          lsSet(LS_PL_BILLS, state.paylaterBills);
+        }
+      }
+
+      function jumpToPaylaterBill(billId) {
+        state.paylaterStatusFilter = 'all';
+        state.paylaterExpandedIds.add(String(billId));
+        switchTab('bills');
+        setTimeout(() => {
+          const el = document.querySelector(`[data-pl-card="${String(billId)}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
+
+      // ============================================================
+      // RENDERING: TRANSACTIONS LIST (Filters, Indep. Month, Sort, Grouping, PayLater)
       // ============================================================
       function renderTransactionsList() {
         const container = document.getElementById('tx-list-container');
         const allMonths = state.filters.allMonths;
-        document.getElementById('tx-list-subtitle').textContent = allMonths
-          ? 'Mencari di seluruh bulan & tahun'
-          : `Periode ${MONTHS_ID[state.selectedMonth - 1]} ${state.selectedYear}`;
+        const rangeInfo = getHistoryDateRange();
+        const isDiverged = state.historyMonth !== state.selectedMonth || state.historyYear !== state.selectedYear;
+
+        // Independent History month navigator
+        const hLbl = document.getElementById('hist-month-label');
+        if (hLbl) hLbl.textContent = `${MONTHS_SHORT[state.historyMonth - 1]} ${state.historyYear}`;
+        const syncBtn = document.getElementById('hist-sync-dash-btn');
+        if (syncBtn) syncBtn.classList.toggle('hidden', !isDiverged);
+
+        // Sort button label & icon
+        const sortLbl = document.getElementById('tx-sort-label');
+        const sortBtn = document.getElementById('tx-sort-btn');
+        if (sortLbl) sortLbl.textContent = state.historySort === 'desc' ? 'Terbaru (30 → 1)' : 'Terlama (1 → 30)';
+        if (sortBtn) {
+          const ic = sortBtn.querySelector('i');
+          if (ic) ic.setAttribute('data-lucide', state.historySort === 'desc' ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide');
+        }
+
+        // Subtitle
+        const subEl = document.getElementById('tx-list-subtitle');
+        if (subEl) {
+          if (rangeInfo) subEl.textContent = `Filter tanggal: ${rangeInfo.label}`;
+          else if (allMonths) subEl.textContent = 'Menampilkan seluruh bulan & tahun';
+          else subEl.textContent = `Periode Riwayat: ${MONTHS_ID[state.historyMonth - 1]} ${state.historyYear}${isDiverged ? ' (terpisah dari Dashboard)' : ''}`;
+        }
+
+        // Preset buttons styling
+        document.querySelectorAll('#tx-date-presets [data-date-mode]').forEach(btn => {
+          const active = state.filters.dateMode === btn.dataset.dateMode;
+          btn.className = active
+            ? 'px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap shadow-xs'
+            : 'px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition whitespace-nowrap';
+        });
+        document.getElementById('tx-date-single-wrap')?.classList.toggle('hidden', state.filters.dateMode !== 'single');
+        document.getElementById('tx-date-range-wrap')?.classList.toggle('hidden', state.filters.dateMode !== 'range');
+
+        // PayLater toggle styling
+        const plBtn = document.getElementById('tx-show-paylater-btn');
+        if (plBtn) {
+          plBtn.setAttribute('aria-pressed', String(state.showPaylaterInHistory));
+          plBtn.className = state.showPaylaterInHistory
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold transition whitespace-nowrap'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition whitespace-nowrap';
+        }
 
         const allBtn = document.getElementById('tx-all-months-btn');
         if (allBtn) {
-          allBtn.setAttribute('aria-pressed', String(allMonths));
-          allBtn.className = allMonths
+          allBtn.setAttribute('aria-pressed', String(allMonths && !rangeInfo));
+          allBtn.className = (allMonths && !rangeInfo)
             ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs font-semibold transition whitespace-nowrap'
             : 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition whitespace-nowrap';
         }
 
+        const histPeriod = getHistoryPeriodKey();
+        const matchesDate = d => {
+          const ds = String(d || '');
+          if (!ds) return false;
+          if (rangeInfo) return ds >= rangeInfo.start && ds <= rangeInfo.end;
+          if (allMonths) return true;
+          return ds.startsWith(histPeriod);
+        };
+
         const q = state.filters.search.toLowerCase().trim();
-        const baseList = allMonths ? state.transactions : getSelectedMonthTransactions();
-        const filtered = baseList.filter(t => {
+        const cashFiltered = state.transactions.filter(t => {
+          if (!matchesDate(t.date)) return false;
           if (state.filters.type && t.type !== state.filters.type) return false;
           if (state.filters.category && t.category !== state.filters.category) return false;
           if (state.filters.wallet && t.wallet !== state.filters.wallet && t.to_wallet !== state.filters.wallet) return false;
@@ -3063,71 +3687,192 @@ end $$;`;
           return true;
         });
 
-        const hasFilter = Boolean(q || state.filters.type || state.filters.category || state.filters.wallet || state.filters.member || allMonths);
-        document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasFilter);
-        document.getElementById('tx-count-label').textContent = `Menampilkan ${filtered.length} transaksi${allMonths ? ' (semua bulan)' : ''}`;
+        // PayLater non-cash markers (only shown when toggle ON & not filtering strictly by wallet/member/Pemasukan/Transfer)
+        const allowPlMarkers = state.showPaylaterInHistory
+          && (!state.filters.type || state.filters.type === 'Pengeluaran')
+          && !state.filters.wallet
+          && !state.filters.member;
+        const plFiltered = allowPlMarkers
+          ? getPaylaterHistoryMarkers().filter(m => {
+              if (!matchesDate(m.date)) return false;
+              if (state.filters.category && m.category !== state.filters.category) return false;
+              if (q) {
+                const hay = `${m.item_name || ''} ${m.provider || ''} ${m.category || ''} paylater`.toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              return true;
+            })
+          : [];
 
-        if (!filtered.length) {
+        // Date Range Summary Strip (ONLY counts real cash transactions, NOT PayLater markers)
+        const sumWrap = document.getElementById('tx-range-summary');
+        if (sumWrap) {
+          if (rangeInfo) {
+            let rInc = 0, rExp = 0;
+            cashFiltered.forEach(t => {
+              const a = Number(t.amount) || 0;
+              if (t.type === 'Pemasukan') rInc += a;
+              else if (t.type === 'Pengeluaran') rExp += a;
+            });
+            const diff = rInc - rExp;
+            document.getElementById('tx-range-summary-label').textContent = `Ringkasan (${rangeInfo.label}):`;
+            document.getElementById('tx-sum-inc').textContent = fmtMoney(rInc);
+            document.getElementById('tx-sum-exp').textContent = fmtMoney(rExp);
+            const diffEl = document.getElementById('tx-sum-diff');
+            diffEl.textContent = fmtMoney(diff, 'signed');
+            diffEl.className = `tabular-nums ${diff >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+            sumWrap.classList.remove('hidden');
+          } else {
+            sumWrap.classList.add('hidden');
+          }
+        }
+
+        const hasFilter = Boolean(q || state.filters.type || state.filters.category || state.filters.wallet || state.filters.member || allMonths || rangeInfo);
+        document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasFilter);
+        document.getElementById('tx-count-label').textContent = plFiltered.length
+          ? `Menampilkan ${cashFiltered.length} transaksi kas + ${plFiltered.length} item PayLater`
+          : `Menampilkan ${cashFiltered.length} transaksi`;
+
+        // Merge & Group by date
+        const combined = [
+          ...cashFiltered.map(t => ({ kind: 'cash', date: String(t.date || ''), created_at: t.created_at || '', data: t })),
+          ...plFiltered.map(m => ({ kind: 'paylater', date: String(m.date || ''), created_at: m.created_at || '', data: m }))
+        ];
+
+        if (!combined.length) {
           container.innerHTML = `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada transaksi yang cocok.</div>`;
+          safeCreateIcons({ nodes: [document.getElementById('tx-sort-btn'), document.getElementById('tx-show-paylater-btn')].filter(Boolean) });
           return;
         }
 
-        container.innerHTML = filtered.map(t => {
-          const isTrf = t.type === 'Transfer';
-          const isInc = t.type === 'Pemasukan';
-          const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category, t.type);
-          const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
-          const linkedLabel = t.source_type === 'installment' ? 'Cicilan'
-            : t.source_type === 'bill' ? 'Tagihan'
-            : t.source_type === 'goal' ? 'Target'
-            : t.source_type === 'transfer_admin' ? 'Admin'
-            : '';
-          const txTimeStr = normalizeTimeHHMM(t.tx_time);
-          const createdTimeStr = formatLocalTimeFromISO(t.created_at);
-          const timeChipParts = [];
-          if (txTimeStr) timeChipParts.push(`<span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">${escapeHtml(txTimeStr)}</span>`);
-          if (createdTimeStr) timeChipParts.push(`<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">dicatat ${escapeHtml(createdTimeStr)}</span>`);
-          const timeMetaHtml = timeChipParts.length
-            ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80">${timeChipParts.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</span>`
-            : '';
+        const groupsMap = new Map();
+        combined.forEach(entry => {
+          const dk = entry.date || 'tanpa-tanggal';
+          if (!groupsMap.has(dk)) groupsMap.set(dk, { date: dk, entries: [], dayInc: 0, dayExp: 0 });
+          const g = groupsMap.get(dk);
+          g.entries.push(entry);
+          if (entry.kind === 'cash') {
+            const a = Number(entry.data.amount) || 0;
+            if (entry.data.type === 'Pemasukan') g.dayInc += a;
+            else if (entry.data.type === 'Pengeluaran') g.dayExp += a;
+          }
+        });
+
+        const dir = state.historySort === 'asc' ? 1 : -1;
+        const sortedGroups = Array.from(groupsMap.values()).sort((a, b) => a.date.localeCompare(b.date) * dir);
+
+        container.innerHTML = sortedGroups.map(grp => {
+          grp.entries.sort((a, b) => {
+            const ta = normalizeTimeHHMM(a.data.tx_time) || formatLocalTimeFromISO(a.created_at) || '';
+            const tb = normalizeTimeHHMM(b.data.tx_time) || formatLocalTimeFromISO(b.created_at) || '';
+            if (ta !== tb) return ta.localeCompare(tb) * dir;
+            return String(a.created_at || '').localeCompare(String(b.created_at || '')) * dir;
+          });
+          const headerStats = [];
+          if (grp.dayInc > 0) headerStats.push(`<span class="text-emerald-700 dark:text-emerald-400">Masuk ${fmtMoney(grp.dayInc)}</span>`);
+          if (grp.dayExp > 0) headerStats.push(`<span class="text-rose-600 dark:text-rose-400">Keluar ${fmtMoney(grp.dayExp)}</span>`);
+          if (!headerStats.length) headerStats.push(`<span class="text-slate-400">Non-kas / Transfer</span>`);
+
+          const rowsHtml = grp.entries.map(entry => {
+            if (entry.kind === 'paylater') {
+              const m = entry.data;
+              const cat = getCategoryMeta(m.category, 'Pengeluaran');
+              return `
+                <div class="py-3 px-3 flex items-start sm:items-center justify-between gap-3 bg-amber-50/45 dark:bg-amber-950/15">
+                  <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(m.item_name)}</p>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">PayLater • ${escapeHtml(m.provider)}</span>
+                        ${m.tenor > 1 ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${m.tenor}x cicilan</span>` : ''}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>${escapeHtml(m.category)}</span>
+                        <span>•</span>
+                        <span class="text-amber-700 dark:text-amber-400 font-medium">Belum memotong saldo kas</span>
+                        <button type="button" data-jump-pl="${escapeHtml(m.bill_id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold hover:bg-amber-50 transition">
+                          Lihat Tagihan
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400">${fmtMoney(m.total_amount)}</span>
+                    <p class="text-[10px] text-slate-400">Non-kas</p>
+                  </div>
+                </div>`;
+            }
+
+            const t = entry.data;
+            const isTrf = t.type === 'Transfer';
+            const isInc = t.type === 'Pemasukan';
+            const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category, t.type);
+            const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+            const linkedLabel = t.source_type === 'installment' ? 'Cicilan'
+              : t.source_type === 'bill' ? 'Tagihan'
+              : t.source_type === 'goal' ? 'Target'
+              : t.source_type === 'transfer_admin' ? 'Admin'
+              : t.source_type === 'paylater_payment' ? 'Bayar PayLater'
+              : t.source_type === 'paylater_admin' ? 'Admin PayLater'
+              : '';
+            const txTimeStr = normalizeTimeHHMM(t.tx_time);
+            const createdTimeStr = formatLocalTimeFromISO(t.created_at);
+            const timeChipParts = [];
+            if (txTimeStr) timeChipParts.push(`<span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">${escapeHtml(txTimeStr)}</span>`);
+            if (createdTimeStr) timeChipParts.push(`<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">dicatat ${escapeHtml(createdTimeStr)}</span>`);
+            const timeMetaHtml = timeChipParts.length
+              ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80">${timeChipParts.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</span>`
+              : '';
+            return `
+              <div class="py-3 px-3 flex items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.note || (isTrf ? `${t.wallet} → ${t.to_wallet || ''}` : t.category))}</p>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${roleCls}">${escapeHtml(t.author_role)}${t.author_name ? ' • ' + escapeHtml(t.author_name.split(' ')[0]) : ''}</span>
+                      ${linkedLabel ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${t.source_type === 'transfer_admin' || t.source_type === 'paylater_admin' ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60'}">${linkedLabel}</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      ${timeMetaHtml}
+                      <span>${escapeHtml(isTrf ? 'Transfer' : t.category)}</span>
+                      <span>•</span>
+                      <span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md font-medium text-slate-600 dark:text-slate-300">${escapeHtml(isTrf ? `${t.wallet} → ${t.to_wallet || '?'}` : t.wallet)}</span>
+                      ${t.source_type === 'paylater_payment' && t.source_id ? `<button type="button" data-jump-pl="${escapeHtml(t.source_id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-100">Lihat Tagihan</button>` : ''}
+                      ${t.receipt_url && isSafeImageUrl(t.receipt_url) ? `<button type="button" data-view-receipt="${t.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold"><i data-lucide="image" class="w-3 h-3"></i> Struk</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2.5 shrink-0">
+                  <span class="text-sm font-extrabold tabular-nums ${isTrf ? 'text-sky-600 dark:text-sky-400' : isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                    ${state.privacyMode ? 'Rp ••••••' : `${isTrf ? '' : isInc ? '+' : '-'}${formatRupiah(t.amount)}`}
+                  </span>
+                  <div class="flex items-center gap-0.5">
+                    ${!isTrf ? `<button type="button" data-dup-tx="${t.id}" title="Catat lagi" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}
+                    <button type="button" data-edit-tx="${t.id}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-delete-tx="${t.id}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+
           return `
-            <div class="py-3.5 flex items-start sm:items-center justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0 flex-1">
-                <div class="w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
-                  <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.note || (isTrf ? `${t.wallet} → ${t.to_wallet || ''}` : t.category))}</p>
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${roleCls}">${escapeHtml(t.author_role)}${t.author_name ? ' • ' + escapeHtml(t.author_name.split(' ')[0]) : ''}</span>
-                    ${linkedLabel ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${t.source_type === 'transfer_admin' ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60'}">${linkedLabel}</span>` : ''}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>${formatShortDate(t.date)}</span>
-                    ${timeMetaHtml}
-                    <span>•</span>
-                    <span>${escapeHtml(isTrf ? 'Transfer' : t.category)}</span>
-                    <span>•</span>
-                    <span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md font-medium text-slate-600 dark:text-slate-300">${escapeHtml(isTrf ? `${t.wallet} → ${t.to_wallet || '?'}` : t.wallet)}</span>
-                    ${t.receipt_url && isSafeImageUrl(t.receipt_url) ? `<button type="button" data-view-receipt="${t.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold"><i data-lucide="image" class="w-3 h-3"></i> Struk</button>` : ''}
-                  </div>
-                </div>
+            <div class="rounded-2xl border border-slate-200/75 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+              <div class="px-3.5 py-2 bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="text-slate-700 dark:text-slate-200">${escapeHtml(formatShortDate(grp.date))}</span>
+                <div class="flex flex-wrap items-center gap-2.5 tabular-nums">${headerStats.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</div>
               </div>
-              <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2.5 shrink-0">
-                <span class="text-sm font-extrabold tabular-nums ${isTrf ? 'text-sky-600 dark:text-sky-400' : isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                  ${state.privacyMode ? 'Rp ••••••' : `${isTrf ? '' : isInc ? '+' : '-'}${formatRupiah(t.amount)}`}
-                </span>
-                <div class="flex items-center gap-0.5">
-                  ${!isTrf ? `<button type="button" data-dup-tx="${t.id}" title="Catat lagi" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}
-                  <button type="button" data-edit-tx="${t.id}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" data-delete-tx="${t.id}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-            </div>
-          `;
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">${rowsHtml}</div>
+            </div>`;
         }).join('');
 
-        safeCreateIcons({ nodes: [container] });
+        safeCreateIcons({ nodes: [container, document.getElementById('tx-sort-btn'), document.getElementById('tx-show-paylater-btn')].filter(Boolean) });
+        container.querySelectorAll('[data-jump-pl]').forEach(b => b.addEventListener('click', () => jumpToPaylaterBill(b.dataset.jumpPl)));
         container.querySelectorAll('[data-view-receipt]').forEach(b => b.addEventListener('click', () => {
           const tx = state.transactions.find(x => String(x.id) === b.dataset.viewReceipt);
           if (tx) openReceiptModal(tx);
@@ -3149,9 +3894,590 @@ end $$;`;
       }
 
       // ============================================================
-      // RENDERING: CICILAN & TAGIHAN (with Edit + Payment Confirm)
+      // RENDERING: PAYLATER BILLS (EXPANDABLE CARDS, PARTIAL PAY, MOVE/SPLIT)
+      // ============================================================
+      function renderPaylaterBills() {
+        const badge = document.getElementById('pl-sync-badge');
+        if (badge) {
+          badge.textContent = state.paylaterSynced ? 'Cash Basis • Cloud Sync' : 'Cash Basis • Lokal (jalankan SQL)';
+          badge.className = state.paylaterSynced
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60';
+        }
+
+        const allStats = state.paylaterBills.map(b => ({ bill: b, st: getPaylaterBillStats(b) }));
+        const totalRem = allStats.reduce((s, x) => s + x.st.remaining, 0);
+        const openCount = allStats.filter(x => x.st.remaining > 0).length;
+        const remEl = document.getElementById('pl-summary-remaining');
+        const cntEl = document.getElementById('pl-summary-open-count');
+        if (remEl) remEl.textContent = fmtMoney(totalRem);
+        if (cntEl) cntEl.textContent = String(openCount);
+
+        document.querySelectorAll('#pl-status-filter-wrap [data-pl-filter]').forEach(btn => {
+          const active = state.paylaterStatusFilter === btn.dataset.plFilter;
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white shadow-xs transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition';
+        });
+
+        const visible = allStats.filter(({ st }) => {
+          if (state.paylaterStatusFilter === 'open') return st.remaining > 0 || st.status !== 'paid';
+          if (state.paylaterStatusFilter === 'paid') return st.status === 'paid' && st.totalAmount > 0;
+          return true;
+        });
+
+        const listEl = document.getElementById('paylater-bills-list');
+        if (!listEl) return;
+        if (!visible.length) {
+          listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">Belum ada tagihan PayLater${state.paylaterStatusFilter !== 'all' ? ' pada filter ini' : ''}. Klik <strong>+ Tambah Barang PayLater</strong> untuk mulai mencatat pembelian.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = visible.map(({ bill, st }) => {
+          const expanded = state.paylaterExpandedIds.has(String(bill.id));
+          const sbBadge = getPaylaterStatusBadge(st.status);
+          const isPaid = st.status === 'paid' && st.totalAmount > 0;
+          const itemsHtml = st.items.length
+            ? st.items.map(it => `
+                <div class="py-2.5 flex items-start sm:items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(it.item_name)}</span>
+                      ${Number(it.tenor) > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Cicilan ${it.installment_no}/${it.tenor}</span>` : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Beli ${formatShortDate(it.purchase_date)} • ${escapeHtml(it.category)}${Number(it.fee_amount) > 0 ? ` • termasuk bunga/layanan ${fmtMoney(it.fee_amount)}` : ''}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <strong class="tabular-nums text-slate-900 dark:text-white">${fmtMoney(it.total_amount)}</strong>
+                    <button type="button" data-pl-move-item="${escapeHtml(it.id)}" title="Pindah / pisah item" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-pl-del-item="${escapeHtml(it.id)}" title="Hapus item" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>`).join('')
+            : `<p class="text-[11px] text-slate-400 py-2">Belum ada barang di kartu tagihan ini.</p>`;
+
+          const paysHtml = st.payments.length
+            ? st.payments.map(p => `
+                <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-800 dark:text-slate-200">${formatShortDate(p.paid_date)} • ${escapeHtml(p.wallet)}</p>
+                    ${(p.note || Number(p.admin_fee) > 0) ? `<p class="text-[10px] text-slate-500">${escapeHtml(p.note || '')}${Number(p.admin_fee) > 0 ? `${p.note ? ' • ' : ''}Admin ${fmtMoney(p.admin_fee)}` : ''}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <strong class="text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtMoney(p.amount)}</strong>
+                    <button type="button" data-pl-del-pay="${escapeHtml(p.id)}" title="Hapus pembayaran" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>`).join('')
+            : `<p class="text-[11px] text-slate-400 py-2">Belum ada riwayat pembayaran.</p>`;
+
+          return `
+            <div data-pl-card="${escapeHtml(bill.id)}" class="rounded-2xl border ${isPaid ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/30 dark:bg-emerald-950/15' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/35'} overflow-hidden transition">
+              <div class="p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                  <button type="button" data-pl-toggle="${escapeHtml(bill.id)}" class="flex-1 text-left min-w-0 group">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400 transition">${escapeHtml(bill.title)}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${sbBadge.cls}">${sbBadge.label}</span>
+                      ${bill.is_separate ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">Terpisah</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span class="font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(bill.provider)}</span>
+                      <span>•</span>
+                      <span>Tagihan ${escapeHtml(formatMonthYearFull(bill.billing_month))}</span>
+                      ${bill.due_date ? `<span>•</span><span>Jatuh tempo ${formatShortDate(bill.due_date)}</span>` : ''}
+                      <span>•</span>
+                      <span>${st.items.length} item</span>
+                    </p>
+                  </button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${st.remaining > 0 ? `<button type="button" data-pl-pay="${escapeHtml(bill.id)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">Bayar Tagihan</button>` : ''}
+                    <button type="button" data-pl-toggle="${escapeHtml(bill.id)}" title="${expanded ? 'Tutup rincian' : 'Lihat rincian'}" class="p-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 transition">
+                      <i data-lucide="${expanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-pl-del-bill="${escapeHtml(bill.id)}" title="Hapus kartu tagihan" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-[11px]">
+                  <div class="rounded-xl bg-white dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 px-2.5 py-2">
+                    <span class="text-slate-400 block text-[10px]">Total</span>
+                    <strong class="text-slate-900 dark:text-white tabular-nums">${fmtMoney(st.totalAmount)}</strong>
+                  </div>
+                  <div class="rounded-xl bg-white dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 px-2.5 py-2">
+                    <span class="text-slate-400 block text-[10px]">Dibayar</span>
+                    <strong class="text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtMoney(st.paidAmount)}</strong>
+                  </div>
+                  <div class="rounded-xl bg-white dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 px-2.5 py-2">
+                    <span class="text-slate-400 block text-[10px]">Sisa</span>
+                    <strong class="${st.remaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} tabular-nums">${fmtMoney(st.remaining)}</strong>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                    <div class="h-full rounded-full ${isPaid ? 'bg-emerald-500' : 'bg-amber-500'} transition-all" style="width:${st.pct}%"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
+                    <span>${st.pct}% terbayar</span>
+                    <span>${expanded ? 'Klik untuk sembunyikan rincian' : 'Klik kartu untuk rincian barang & pembayaran'}</span>
+                  </div>
+                </div>
+              </div>
+
+              ${expanded ? `
+                <div class="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div>
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
+                      <i data-lucide="package" class="w-3.5 h-3.5 text-amber-500"></i> Rincian Barang (${st.items.length})
+                    </h4>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800">${itemsHtml}</div>
+                  </div>
+                  <div>
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
+                      <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600"></i> Riwayat Pembayaran (${st.payments.length})
+                    </h4>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800">${paysHtml}</div>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('');
+
+        safeCreateIcons({ nodes: [listEl] });
+        listEl.querySelectorAll('[data-pl-toggle]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.plToggle;
+          if (state.paylaterExpandedIds.has(id)) state.paylaterExpandedIds.delete(id);
+          else state.paylaterExpandedIds.add(id);
+          renderPaylaterBills();
+        }));
+        listEl.querySelectorAll('[data-pl-pay]').forEach(b => b.addEventListener('click', () => openPaylaterPayModal(b.dataset.plPay)));
+        listEl.querySelectorAll('[data-pl-move-item]').forEach(b => b.addEventListener('click', () => openPaylaterMoveModal(b.dataset.plMoveItem)));
+        listEl.querySelectorAll('[data-pl-del-item]').forEach(b => b.addEventListener('click', () => {
+          const it = state.paylaterItems.find(x => String(x.id) === String(b.dataset.plDelItem));
+          if (it) openDeleteModal('pl-item', it.id, `item "${it.item_name}" (${formatRupiah(it.total_amount)})`, it);
+        }));
+        listEl.querySelectorAll('[data-pl-del-pay]').forEach(b => b.addEventListener('click', () => {
+          const p = state.paylaterPayments.find(x => String(x.id) === String(b.dataset.plDelPay));
+          if (p) openDeleteModal('pl-payment', p.id, `pembayaran ${formatRupiah(p.amount)} (${formatShortDate(p.paid_date)})`, p);
+        }));
+        listEl.querySelectorAll('[data-pl-del-bill]').forEach(b => b.addEventListener('click', () => {
+          const bill = state.paylaterBills.find(x => String(x.id) === String(b.dataset.plDelBill));
+          if (bill) openDeleteModal('pl-bill', bill.id, `kartu tagihan "${bill.title}" beserta seluruh rincian itemnya`, bill);
+        }));
+      }
+
+      function getSelectedPaylaterProvider() {
+        const sel = document.getElementById('pl-provider').value;
+        if (sel === '__custom__') return document.getElementById('pl-provider-custom').value.trim() || 'PayLater';
+        return sel;
+      }
+
+      function suggestPaylaterStartMonth(provider, purchaseDateISO, forceUpdate = false) {
+        const ymInput = document.getElementById('pl-start-month');
+        const hintEl = document.getElementById('pl-start-month-hint');
+        if (!ymInput || !purchaseDateISO) return;
+        const [yStr, mStr, dStr] = purchaseDateISO.split('-');
+        const day = parseInt(dStr, 10) || 1;
+        const baseYM = `${yStr}-${mStr}`;
+        const isSpayLater = String(provider || '').toLowerCase().includes('spay');
+        const suggested = (isSpayLater && day > 15) ? shiftMonthYM(baseYM, 1) : baseYM;
+        if (forceUpdate || !ymInput.value) ymInput.value = suggested;
+        if (hintEl) {
+          if (isSpayLater && day > 15) {
+            hintEl.textContent = `Saran otomatis: beli tgl ${day} (> 15) → tagihan SPayLater biasanya masuk ${formatMonthYearFull(suggested)}. Bisa diubah manual.`;
+            hintEl.classList.remove('hidden');
+          } else {
+            hintEl.classList.add('hidden');
+          }
+        }
+      }
+
+      function updatePaylaterGroupSelect() {
+        const sel = document.getElementById('pl-group-bill-select');
+        const newTitle = document.getElementById('pl-new-group-title');
+        const dueWrap = document.getElementById('pl-due-date-wrap');
+        const mode = document.querySelector('input[name="pl-group-mode"]:checked')?.value || 'group';
+        const wrap = document.getElementById('pl-group-select-wrap');
+        const provider = getSelectedPaylaterProvider();
+        const startYM = document.getElementById('pl-start-month').value || `${CUR_Y}-${String(CUR_M).padStart(2, '0')}`;
+
+        if (wrap) wrap.classList.toggle('hidden', mode !== 'group');
+        if (sel) {
+          const prev = sel.value;
+          const openBills = state.paylaterBills.filter(b => getPaylaterBillStats(b).status !== 'paid');
+          sel.innerHTML = `<option value="__new__">+ Buat grup baru (${escapeHtml(provider)} • Tagihan ${escapeHtml(formatMonthYearShort(startYM))})</option>`
+            + openBills.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} — ${escapeHtml(formatMonthYearShort(b.billing_month))} (${fmtMoney(getPaylaterBillStats(b).totalAmount)})</option>`).join('');
+          if (prev && [...sel.options].some(o => o.value === prev)) {
+            sel.value = prev;
+          }
+          if (newTitle && !newTitle.dataset.touched) {
+            newTitle.value = `${provider} • Tagihan ${formatMonthYearShort(startYM)}`;
+          }
+        }
+        const createNew = mode === 'separate' || !sel || sel.value === '__new__';
+        if (newTitle) newTitle.classList.toggle('hidden', !(mode === 'group' && createNew));
+        if (dueWrap) dueWrap.classList.toggle('hidden', !createNew);
+      }
+
+      function updatePaylaterSplitPreview() {
+        const base = parseRupiahInput(document.getElementById('pl-base-amount').value);
+        const fee = parseRupiahInput(document.getElementById('pl-fee-amount').value);
+        const tenor = Math.max(1, parseInt(document.getElementById('pl-tenor').value, 10) || 1);
+        const startYM = document.getElementById('pl-start-month').value || `${CUR_Y}-${String(CUR_M).padStart(2, '0')}`;
+        const { parts, grandTotal } = splitInstallmentAmounts(base, fee, tenor);
+        document.getElementById('pl-prev-total').textContent = formatRupiah(grandTotal);
+        if (tenor === 1) {
+          document.getElementById('pl-prev-monthly').textContent = `1x di ${formatMonthYearShort(startYM)}`;
+        } else {
+          const endYM = shiftMonthYM(startYM, tenor - 1);
+          const first = parts[0].total_amount;
+          const last = parts[parts.length - 1].total_amount;
+          document.getElementById('pl-prev-monthly').textContent = first === last
+            ? `${tenor}x ${formatRupiah(first)} (${formatMonthYearShort(startYM)}–${formatMonthYearShort(endYM)})`
+            : `${tenor - 1}x ${formatRupiah(first)} + akhir ${formatRupiah(last)} (${formatMonthYearShort(startYM)}–${formatMonthYearShort(endYM)})`;
+        }
+        updatePaylaterGroupSelect();
+      }
+
+      function openPaylaterItemModal() {
+        populateSelectors();
+        document.getElementById('pl-item-name').value = '';
+        document.getElementById('pl-provider').value = 'SPayLater';
+        document.getElementById('pl-provider-custom').value = '';
+        document.getElementById('pl-provider-custom').classList.add('hidden');
+        document.getElementById('pl-purchase-date').value = getTodayISO();
+        document.getElementById('pl-base-amount').value = '';
+        document.getElementById('pl-fee-amount').value = '0';
+        document.getElementById('pl-tenor').value = '1';
+        document.getElementById('pl-due-date').value = '';
+        const newTitleEl = document.getElementById('pl-new-group-title');
+        newTitleEl.value = '';
+        delete newTitleEl.dataset.touched;
+        const catSel = document.getElementById('pl-category');
+        if (catSel && [...catSel.options].some(o => o.value === 'Belanja')) catSel.value = 'Belanja';
+        document.querySelector('input[name="pl-group-mode"][value="group"]').checked = true;
+        const grpSel = document.getElementById('pl-group-bill-select');
+        if (grpSel) grpSel.value = '__new__';
+        suggestPaylaterStartMonth('SPayLater', getTodayISO(), true);
+        updatePaylaterSplitPreview();
+        document.getElementById('paylater-item-modal').classList.remove('hidden');
+        safeCreateIcons({ nodes: [document.getElementById('paylater-item-modal')] });
+        setTimeout(() => document.getElementById('pl-item-name')?.focus(), 80);
+      }
+
+      async function createPaylaterBill({ title, provider, billing_month, due_date = null, is_separate = false, notes = null }) {
+        const row = { title, provider, billing_month, due_date: due_date || null, is_separate: Boolean(is_separate), status: 'unpaid', notes: notes || null };
+        if (state.paylaterSynced) {
+          const { data, error } = await sb.from('paylater_bills').insert(row).select().single();
+          if (error) throw error;
+          state.paylaterBills.push(data);
+          return data;
+        }
+        const localRow = { id: 'plb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...row, created_at: new Date().toISOString() };
+        state.paylaterBills.push(localRow);
+        lsSet(LS_PL_BILLS, state.paylaterBills);
+        return localRow;
+      }
+
+      async function handlePaylaterItemSubmit(e) {
+        e.preventDefault();
+        const item_name = document.getElementById('pl-item-name').value.trim();
+        const provider = getSelectedPaylaterProvider();
+        const purchase_date = document.getElementById('pl-purchase-date').value || getTodayISO();
+        const base = parseRupiahInput(document.getElementById('pl-base-amount').value);
+        const fee = parseRupiahInput(document.getElementById('pl-fee-amount').value);
+        const category = document.getElementById('pl-category').value || 'Belanja';
+        const tenor = Math.max(1, parseInt(document.getElementById('pl-tenor').value, 10) || 1);
+        const startYM = document.getElementById('pl-start-month').value || `${CUR_Y}-${String(CUR_M).padStart(2, '0')}`;
+        const groupMode = document.querySelector('input[name="pl-group-mode"]:checked')?.value || 'group';
+        const chosenBillId = document.getElementById('pl-group-bill-select').value;
+        const customGroupTitle = document.getElementById('pl-new-group-title').value.trim();
+        const dueDateInput = document.getElementById('pl-due-date').value || null;
+        if (!item_name || !base) { showToast('Isi nama barang dan harga barang (> Rp 0).', 'error'); return; }
+
+        const btn = document.getElementById('pl-item-submit-btn');
+        btn.disabled = true;
+        try {
+          const { parts } = splitInstallmentAmounts(base, fee, tenor);
+          const purchaseGroupId = `pg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          let firstBillId = null;
+          const touchedBills = new Set();
+
+          for (const part of parts) {
+            const bm = shiftMonthYM(startYM, part.installment_no - 1);
+            let targetBill = null;
+
+            if (groupMode === 'separate') {
+              const title = tenor > 1 ? `${item_name} (${part.installment_no}/${tenor})` : item_name;
+              targetBill = await createPaylaterBill({
+                title,
+                provider,
+                billing_month: bm,
+                due_date: part.installment_no === 1 ? dueDateInput : null,
+                is_separate: true
+              });
+            } else {
+              if (part.installment_no === 1 && chosenBillId && chosenBillId !== '__new__') {
+                targetBill = state.paylaterBills.find(b => String(b.id) === String(chosenBillId));
+              }
+              if (!targetBill) {
+                if (part.installment_no > 1) {
+                  targetBill = state.paylaterBills.find(b =>
+                    !b.is_separate && b.provider === provider && b.billing_month === bm && getPaylaterBillStats(b).status !== 'paid'
+                  );
+                }
+                if (!targetBill) {
+                  const title = (part.installment_no === 1 && customGroupTitle)
+                    ? customGroupTitle
+                    : `${provider} • Tagihan ${formatMonthYearShort(bm)}`;
+                  targetBill = await createPaylaterBill({
+                    title,
+                    provider,
+                    billing_month: bm,
+                    due_date: part.installment_no === 1 ? dueDateInput : null,
+                    is_separate: false
+                  });
+                }
+              }
+            }
+
+            if (!firstBillId) firstBillId = targetBill.id;
+            touchedBills.add(targetBill.id);
+
+            const itemRow = {
+              bill_id: targetBill.id,
+              item_name,
+              provider,
+              purchase_date,
+              category,
+              base_amount: part.base_amount,
+              fee_amount: part.fee_amount,
+              total_amount: part.total_amount,
+              tenor,
+              installment_no: part.installment_no,
+              purchase_group_id: purchaseGroupId
+            };
+            if (state.paylaterSynced) {
+              const { data, error } = await sb.from('paylater_items').insert(itemRow).select().single();
+              if (error) throw error;
+              state.paylaterItems.unshift(data);
+            } else {
+              state.paylaterItems.unshift({ id: 'pli-' + Date.now() + '-' + part.installment_no, ...itemRow, created_at: new Date().toISOString() });
+              lsSet(LS_PL_ITEMS, state.paylaterItems);
+            }
+          }
+
+          for (const bid of touchedBills) await syncPaylaterBillStatus(bid);
+          if (firstBillId) state.paylaterExpandedIds.add(String(firstBillId));
+          document.getElementById('paylater-item-modal').classList.add('hidden');
+          await fetchAllData();
+          showToast(tenor > 1 ? `"${item_name}" dipecah menjadi ${tenor} cicilan tagihan!` : `"${item_name}" ditambahkan ke Tagihan PayLater!`);
+        } catch (err) {
+          showToast('Gagal menyimpan barang PayLater: ' + (err.message || err), 'error');
+        } finally { btn.disabled = false; }
+      }
+
+      function updatePaylaterPayPreview() {
+        const billId = document.getElementById('plp-bill-id').value;
+        const bill = state.paylaterBills.find(b => String(b.id) === String(billId));
+        if (!bill) return;
+        const st = getPaylaterBillStats(bill);
+        const payAmt = parseRupiahInput(document.getElementById('plp-amount').value);
+        const el = document.getElementById('plp-after-preview');
+        if (!el) return;
+        if (payAmt <= 0) {
+          el.textContent = `Sisa saat ini: ${formatRupiah(st.remaining)}`;
+          el.className = 'text-[11px] font-semibold mt-1 px-1 text-slate-500 tabular-nums';
+        } else if (payAmt > st.remaining) {
+          el.textContent = `Melebihi sisa tagihan (${formatRupiah(st.remaining)})`;
+          el.className = 'text-[11px] font-bold mt-1 px-1 text-rose-600 tabular-nums';
+        } else if (payAmt === st.remaining) {
+          el.textContent = `Setelah dibayar: Rp 0 • Status otomatis LUNAS`;
+          el.className = 'text-[11px] font-bold mt-1 px-1 text-emerald-600 dark:text-emerald-400 tabular-nums';
+        } else {
+          el.textContent = `Sisa setelah dibayar: ${formatRupiah(st.remaining - payAmt)} • Status: Dibayar Sebagian`;
+          el.className = 'text-[11px] font-bold mt-1 px-1 text-sky-600 dark:text-sky-400 tabular-nums';
+        }
+      }
+
+      function openPaylaterPayModal(billId) {
+        const bill = state.paylaterBills.find(b => String(b.id) === String(billId));
+        if (!bill) return;
+        const st = getPaylaterBillStats(bill);
+        populateSelectors();
+        document.getElementById('plp-bill-id').value = bill.id;
+        document.getElementById('plp-subtitle').textContent = `${bill.title} • Sisa ${formatRupiah(st.remaining)}`;
+        document.getElementById('plp-amount').value = formatNumberDots(st.remaining);
+        document.getElementById('plp-date').value = getTodayISO();
+        document.getElementById('plp-time').value = getCurrentTimeHHMM();
+        document.getElementById('plp-admin-fee').value = '0';
+        document.getElementById('plp-note').value = '';
+        updatePaylaterPayPreview();
+        document.getElementById('paylater-pay-modal').classList.remove('hidden');
+        safeCreateIcons({ nodes: [document.getElementById('paylater-pay-modal')] });
+      }
+
+      async function handlePaylaterPaySubmit(e) {
+        e.preventDefault();
+        const billId = document.getElementById('plp-bill-id').value;
+        const bill = state.paylaterBills.find(b => String(b.id) === String(billId));
+        if (!bill) return;
+        const st = getPaylaterBillStats(bill);
+        const amount = parseRupiahInput(document.getElementById('plp-amount').value);
+        const adminFee = parseRupiahInput(document.getElementById('plp-admin-fee').value);
+        const wallet = document.getElementById('plp-wallet').value || getAllWallets()[0] || 'Bank';
+        const paid_date = document.getElementById('plp-date').value || getTodayISO();
+        const tx_time = normalizeTimeHHMM(document.getElementById('plp-time').value) || null;
+        const customNote = document.getElementById('plp-note').value.trim();
+
+        if (!amount || amount <= 0) { showToast('Masukkan nominal pembayaran yang valid (> Rp 0).', 'error'); return; }
+        if (amount > st.remaining) { showToast(`Nominal melebihi sisa tagihan (${formatRupiah(st.remaining)}).`, 'error'); return; }
+
+        const isFull = amount === st.remaining;
+        const labelStatus = isFull ? 'Lunas' : 'Sebagian';
+        const txNote = customNote ? `Bayar ${bill.title} (${labelStatus}) - ${customNote}` : `Bayar ${bill.title} (${labelStatus})`;
+
+        const btn = document.getElementById('plp-submit-btn');
+        btn.disabled = true;
+        try {
+          const txRes = await insertTransactionSafe({
+            date: paid_date,
+            tx_time,
+            type: 'Pengeluaran',
+            amount,
+            category: 'Tagihan',
+            wallet,
+            note: txNote,
+            source_type: 'paylater_payment',
+            source_id: String(bill.id),
+            author_name: state.currentUser.full_name,
+            author_role: state.currentUser.role,
+            user_id: state.currentUser.id,
+            family_id: 'my-family'
+          });
+          if (txRes.error) throw txRes.error;
+
+          let adminTxId = null;
+          if (adminFee > 0) {
+            await ensureCategoryExists('Biaya Admin & Bank', 'Landmark', 'expense');
+            const admRes = await insertTransactionSafe({
+              date: paid_date,
+              tx_time,
+              type: 'Pengeluaran',
+              amount: adminFee,
+              category: 'Biaya Admin & Bank',
+              wallet,
+              note: `Biaya admin bayar ${bill.title}`,
+              source_type: 'paylater_admin',
+              source_id: txRes.data && txRes.data.id ? String(txRes.data.id) : String(bill.id),
+              author_name: state.currentUser.full_name,
+              author_role: state.currentUser.role,
+              user_id: state.currentUser.id,
+              family_id: 'my-family'
+            });
+            if (!admRes.error && admRes.data && admRes.data.id) adminTxId = String(admRes.data.id);
+          }
+
+          const payRow = {
+            bill_id: bill.id,
+            paid_date,
+            amount,
+            admin_fee: adminFee,
+            wallet,
+            transaction_id: txRes.data && txRes.data.id ? String(txRes.data.id) : null,
+            admin_transaction_id: adminTxId,
+            note: customNote || null
+          };
+          if (state.paylaterSynced) {
+            const { data, error } = await sb.from('paylater_payments').insert(payRow).select().single();
+            if (error) throw error;
+            state.paylaterPayments.unshift(data);
+          } else {
+            state.paylaterPayments.unshift({ id: 'plp-' + Date.now(), ...payRow, created_at: new Date().toISOString() });
+            lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+          }
+
+          await syncPaylaterBillStatus(bill.id);
+          state.paylaterExpandedIds.add(String(bill.id));
+          document.getElementById('paylater-pay-modal').classList.add('hidden');
+          await fetchAllData();
+          showToast(isFull ? `Tagihan "${bill.title}" LUNAS!` : `Pembayaran sebagian ${formatRupiah(amount)} tercatat!`);
+        } catch (err) {
+          showToast('Gagal mencatat pembayaran PayLater: ' + (err.message || err), 'error');
+        } finally { btn.disabled = false; }
+      }
+
+      function openPaylaterMoveModal(itemId) {
+        const it = state.paylaterItems.find(x => String(x.id) === String(itemId));
+        if (!it) return;
+        document.getElementById('plm-item-id').value = it.id;
+        document.getElementById('plm-subtitle').textContent = `${it.item_name} • ${formatRupiah(it.total_amount)}`;
+        const others = state.paylaterBills.filter(b => String(b.id) !== String(it.bill_id));
+        const targetSel = document.getElementById('plm-target-bill');
+        if (others.length) {
+          targetSel.innerHTML = others.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} (${escapeHtml(formatMonthYearShort(b.billing_month))})</option>`).join('');
+          document.querySelector('input[name="plm-mode"][value="move"]').disabled = false;
+          document.querySelector('input[name="plm-mode"][value="move"]').checked = true;
+        } else {
+          targetSel.innerHTML = `<option value="">(Belum ada kartu tagihan lain)</option>`;
+          document.querySelector('input[name="plm-mode"][value="move"]').disabled = true;
+          document.querySelector('input[name="plm-mode"][value="split"]').checked = true;
+        }
+        document.getElementById('plm-new-title').value = Number(it.tenor) > 1 ? `${it.item_name} (${it.installment_no}/${it.tenor})` : it.item_name;
+        document.getElementById('plm-new-due').value = '';
+        document.getElementById('paylater-move-modal').classList.remove('hidden');
+      }
+
+      async function handlePaylaterMoveSubmit(e) {
+        e.preventDefault();
+        const itemId = document.getElementById('plm-item-id').value;
+        const it = state.paylaterItems.find(x => String(x.id) === String(itemId));
+        if (!it) return;
+        const oldBillId = it.bill_id;
+        const mode = document.querySelector('input[name="plm-mode"]:checked')?.value || 'split';
+        try {
+          let newBillId = '';
+          if (mode === 'move') {
+            newBillId = document.getElementById('plm-target-bill').value;
+            if (!newBillId) { showToast('Pilih kartu tagihan tujuan.', 'error'); return; }
+          } else {
+            const oldBill = state.paylaterBills.find(b => String(b.id) === String(oldBillId));
+            const title = document.getElementById('plm-new-title').value.trim() || it.item_name;
+            const due = document.getElementById('plm-new-due').value || null;
+            const created = await createPaylaterBill({
+              title,
+              provider: it.provider,
+              billing_month: oldBill ? oldBill.billing_month : String(it.purchase_date).slice(0, 7),
+              due_date: due,
+              is_separate: true
+            });
+            newBillId = created.id;
+          }
+          it.bill_id = newBillId;
+          if (state.paylaterSynced) {
+            const { error } = await sb.from('paylater_items').update({ bill_id: newBillId }).eq('id', it.id);
+            if (error) throw error;
+          } else {
+            lsSet(LS_PL_ITEMS, state.paylaterItems);
+          }
+          await syncPaylaterBillStatus(oldBillId);
+          await syncPaylaterBillStatus(newBillId);
+          state.paylaterExpandedIds.add(String(newBillId));
+          document.getElementById('paylater-move-modal').classList.add('hidden');
+          await fetchAllData();
+          showToast(mode === 'move' ? 'Item dipindahkan ke tagihan lain!' : 'Item dipisahkan menjadi tagihan baru!');
+        } catch (err) {
+          showToast('Gagal memindahkan item: ' + (err.message || err), 'error');
+        }
+      }
+
+      // ============================================================
+      // RENDERING: CICILAN LAMA & TAGIHAN RUTIN (with Edit + Payment Confirm)
       // ============================================================
       function renderInstallmentsAndBills() {
+        renderPaylaterBills();
         const instEl = document.getElementById('installments-list');
         if (!state.installments.length) {
           instEl.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">Belum ada cicilan / PayLater. Klik <strong>Tambah Cicilan</strong> untuk mencatat SPayLater atau kartu kredit.</div>`;
@@ -4009,11 +5335,14 @@ end $$;`;
         const rbChk = document.getElementById('delete-rollback-chk');
         const rbLbl = document.getElementById('delete-rollback-label');
 
+        let text = '';
         if (kind === 'tx' && obj) {
-          let text = '';
           if (obj.type === 'Transfer') {
             const linkedFee = state.transactions.find(x => x.source_type === 'transfer_admin' && String(x.source_id) === String(obj.id));
             if (linkedFee) text = `Hapus juga transaksi biaya admin transfer terkait (${formatRupiah(linkedFee.amount)}).`;
+          } else if (obj.source_type === 'paylater_payment') {
+            const pay = state.paylaterPayments.find(p => String(p.transaction_id) === String(obj.id));
+            if (pay) text = `Hapus juga catatan pembayaran di tagihan PayLater agar sisa tagihan kembali akurat.`;
           } else if (obj.source_type && obj.source_id) {
             if (obj.source_type === 'installment') {
               const it = state.installments.find(x => String(x.id) === String(obj.source_id));
@@ -4026,13 +5355,14 @@ end $$;`;
               if (g) text = `Kurangi saldo terkumpul target "${g.title}" sebesar ${formatRupiah(obj.amount)}.`;
             }
           }
-          if (text) {
-            rbLbl.textContent = text;
-            rbChk.checked = true;
-            rbWrap.classList.remove('hidden');
-          } else {
-            rbWrap.classList.add('hidden');
-          }
+        } else if (kind === 'pl-payment' && obj && obj.transaction_id) {
+          text = `Hapus juga transaksi Pengeluaran terkait (${formatRupiah(obj.amount)}) di Riwayat & kembalikan saldo dompet.`;
+        }
+
+        if (text) {
+          rbLbl.textContent = text;
+          rbChk.checked = true;
+          rbWrap.classList.remove('hidden');
         } else {
           rbWrap.classList.add('hidden');
         }
@@ -4053,6 +5383,17 @@ end $$;`;
                 const linkedFees = state.transactions.filter(x => x.source_type === 'transfer_admin' && String(x.source_id) === String(t.obj.id));
                 for (const feeTx of linkedFees) {
                   try { await sb.from('transactions').delete().eq('id', feeTx.id); } catch (e) { /* safe ignore */ }
+                }
+              } else if (t.obj.source_type === 'paylater_payment') {
+                const pay = state.paylaterPayments.find(p => String(p.transaction_id) === String(t.obj.id));
+                if (pay) {
+                  if (pay.admin_transaction_id) {
+                    try { await sb.from('transactions').delete().eq('id', pay.admin_transaction_id); } catch (e) {}
+                  }
+                  if (state.paylaterSynced) await sb.from('paylater_payments').delete().eq('id', pay.id);
+                  state.paylaterPayments = state.paylaterPayments.filter(p => String(p.id) !== String(pay.id));
+                  if (!state.paylaterSynced) lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+                  await syncPaylaterBillStatus(pay.bill_id);
                 }
               } else if (t.obj.source_type && t.obj.source_id) {
                 if (t.obj.source_type === 'installment') {
@@ -4079,6 +5420,34 @@ end $$;`;
               }
             }
           }
+          if (t.kind === 'pl-item' && t.obj) {
+            if (state.paylaterSynced) await sb.from('paylater_items').delete().eq('id', t.id);
+            state.paylaterItems = state.paylaterItems.filter(x => String(x.id) !== String(t.id));
+            if (!state.paylaterSynced) lsSet(LS_PL_ITEMS, state.paylaterItems);
+            await syncPaylaterBillStatus(t.obj.bill_id);
+          }
+          if (t.kind === 'pl-payment' && t.obj) {
+            if (state.paylaterSynced) await sb.from('paylater_payments').delete().eq('id', t.id);
+            state.paylaterPayments = state.paylaterPayments.filter(x => String(x.id) !== String(t.id));
+            if (!state.paylaterSynced) lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+            if (shouldRollback) {
+              if (t.obj.transaction_id) { try { await sb.from('transactions').delete().eq('id', t.obj.transaction_id); } catch (e) {} }
+              if (t.obj.admin_transaction_id) { try { await sb.from('transactions').delete().eq('id', t.obj.admin_transaction_id); } catch (e) {} }
+            }
+            await syncPaylaterBillStatus(t.obj.bill_id);
+          }
+          if (t.kind === 'pl-bill') {
+            if (state.paylaterSynced) await sb.from('paylater_bills').delete().eq('id', t.id);
+            state.paylaterBills = state.paylaterBills.filter(x => String(x.id) !== String(t.id));
+            state.paylaterItems = state.paylaterItems.filter(x => String(x.bill_id) !== String(t.id));
+            state.paylaterPayments = state.paylaterPayments.filter(x => String(x.bill_id) !== String(t.id));
+            if (!state.paylaterSynced) {
+              lsSet(LS_PL_BILLS, state.paylaterBills);
+              lsSet(LS_PL_ITEMS, state.paylaterItems);
+              lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+            }
+            state.paylaterExpandedIds.delete(String(t.id));
+          }
           if (t.kind === 'inst') {
             if (state.extrasSynced) await sb.from('installments').delete().eq('id', t.id);
             else { state.installments = state.installments.filter(x => String(x.id) !== String(t.id)); lsSet(LS_INST, state.installments); }
@@ -4098,7 +5467,7 @@ end $$;`;
           document.getElementById('delete-modal').classList.add('hidden');
           state.deleteTarget = null;
           await fetchAllData();
-          showToast(shouldRollback ? 'Transaksi dihapus & data terkait ikut diperbarui.' : 'Berhasil dihapus.', 'info');
+          showToast(shouldRollback ? 'Data dihapus & saldo/status terkait diperbarui.' : 'Berhasil dihapus.', 'info');
         } catch (err) { showToast(err.message || 'Gagal menghapus.', 'error'); }
       }
 
@@ -4835,11 +6204,149 @@ end $$;`;
           profileDd.classList.add('hidden'); showAuthView();
         });
 
-        // Month & year selectors
-        document.getElementById('filter-month').addEventListener('change', e => { state.selectedMonth = parseInt(e.target.value, 10); renderAll(); });
-        document.getElementById('filter-year').addEventListener('change', e => { state.selectedYear = parseInt(e.target.value, 10); renderAll(); });
-        document.getElementById('prev-month-btn').addEventListener('click', () => { state.selectedMonth--; if (state.selectedMonth < 1) { state.selectedMonth = 12; state.selectedYear--; } renderAll(); });
-        document.getElementById('next-month-btn').addEventListener('click', () => { state.selectedMonth++; if (state.selectedMonth > 12) { state.selectedMonth = 1; state.selectedYear++; } renderAll(); });
+        // Month & year selectors (sync History when not manually separated)
+        const syncHistIfLinked = () => {
+          if (!state.historyIndependent) {
+            state.historyMonth = state.selectedMonth;
+            state.historyYear = state.selectedYear;
+          }
+        };
+        document.getElementById('filter-month').addEventListener('change', e => { state.selectedMonth = parseInt(e.target.value, 10); syncHistIfLinked(); renderAll(); });
+        document.getElementById('filter-year').addEventListener('change', e => { state.selectedYear = parseInt(e.target.value, 10); syncHistIfLinked(); renderAll(); });
+        document.getElementById('prev-month-btn').addEventListener('click', () => { state.selectedMonth--; if (state.selectedMonth < 1) { state.selectedMonth = 12; state.selectedYear--; } syncHistIfLinked(); renderAll(); });
+        document.getElementById('next-month-btn').addEventListener('click', () => { state.selectedMonth++; if (state.selectedMonth > 12) { state.selectedMonth = 1; state.selectedYear++; } syncHistIfLinked(); renderAll(); });
+
+        // Independent History month nav, sort, PayLater toggle & date filter presets
+        state.showPaylaterInHistory = lsGet(LS_HIST_SHOW_PL, true) !== false;
+        document.getElementById('hist-prev-month-btn').addEventListener('click', () => {
+          state.historyIndependent = true;
+          state.filters.allMonths = false;
+          state.filters.dateMode = '';
+          state.historyMonth--;
+          if (state.historyMonth < 1) { state.historyMonth = 12; state.historyYear--; }
+          renderTransactionsList();
+        });
+        document.getElementById('hist-next-month-btn').addEventListener('click', () => {
+          state.historyIndependent = true;
+          state.filters.allMonths = false;
+          state.filters.dateMode = '';
+          state.historyMonth++;
+          if (state.historyMonth > 12) { state.historyMonth = 1; state.historyYear++; }
+          renderTransactionsList();
+        });
+        document.getElementById('hist-sync-dash-btn').addEventListener('click', () => {
+          state.historyIndependent = false;
+          state.historyMonth = state.selectedMonth;
+          state.historyYear = state.selectedYear;
+          state.filters.dateMode = '';
+          renderTransactionsList();
+          showToast('Bulan Riwayat disinkronkan dengan Dashboard.', 'info');
+        });
+        document.getElementById('tx-sort-btn').addEventListener('click', () => {
+          state.historySort = state.historySort === 'desc' ? 'asc' : 'desc';
+          renderTransactionsList();
+        });
+        document.getElementById('tx-show-paylater-btn').addEventListener('click', () => {
+          state.showPaylaterInHistory = !state.showPaylaterInHistory;
+          lsSet(LS_HIST_SHOW_PL, state.showPaylaterInHistory);
+          renderTransactionsList();
+        });
+        document.querySelectorAll('#tx-date-presets [data-date-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.dateMode;
+            state.filters.dateMode = state.filters.dateMode === mode ? '' : mode;
+            if (state.filters.dateMode) state.filters.allMonths = false;
+            if (state.filters.dateMode === 'single' && !state.filters.dateSingle) {
+              state.filters.dateSingle = getTodayISO();
+              document.getElementById('tx-date-single').value = state.filters.dateSingle;
+            }
+            if (state.filters.dateMode === 'range') {
+              if (!state.filters.dateStart) {
+                state.filters.dateStart = getDaysAgoISO(6);
+                document.getElementById('tx-date-start').value = state.filters.dateStart;
+              }
+              if (!state.filters.dateEnd) {
+                state.filters.dateEnd = getTodayISO();
+                document.getElementById('tx-date-end').value = state.filters.dateEnd;
+              }
+            }
+            renderTransactionsList();
+          });
+        });
+        document.getElementById('tx-date-single').addEventListener('change', e => {
+          state.filters.dateSingle = e.target.value;
+          if (e.target.value) state.filters.dateMode = 'single';
+          renderTransactionsList();
+        });
+        document.getElementById('tx-date-start').addEventListener('change', e => {
+          state.filters.dateStart = e.target.value;
+          state.filters.dateMode = 'range';
+          renderTransactionsList();
+        });
+        document.getElementById('tx-date-end').addEventListener('change', e => {
+          state.filters.dateEnd = e.target.value;
+          state.filters.dateMode = 'range';
+          renderTransactionsList();
+        });
+        document.getElementById('tx-range-reset-btn').addEventListener('click', () => {
+          state.filters.dateMode = '';
+          state.filters.dateSingle = '';
+          state.filters.dateStart = '';
+          state.filters.dateEnd = '';
+          ['tx-date-single', 'tx-date-start', 'tx-date-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+          renderTransactionsList();
+        });
+
+        // PayLater modal & status filters
+        document.getElementById('open-paylater-item-btn').addEventListener('click', openPaylaterItemModal);
+        document.getElementById('pl-item-close-btn').addEventListener('click', () => document.getElementById('paylater-item-modal').classList.add('hidden'));
+        document.getElementById('pl-item-cancel-btn').addEventListener('click', () => document.getElementById('paylater-item-modal').classList.add('hidden'));
+        document.getElementById('paylater-item-form').addEventListener('submit', handlePaylaterItemSubmit);
+        document.getElementById('pl-provider').addEventListener('change', e => {
+          const isCustom = e.target.value === '__custom__';
+          document.getElementById('pl-provider-custom').classList.toggle('hidden', !isCustom);
+          suggestPaylaterStartMonth(getSelectedPaylaterProvider(), document.getElementById('pl-purchase-date').value, true);
+          updatePaylaterSplitPreview();
+        });
+        document.getElementById('pl-provider-custom').addEventListener('input', () => updatePaylaterGroupSelect());
+        document.getElementById('pl-purchase-date').addEventListener('change', e => {
+          suggestPaylaterStartMonth(getSelectedPaylaterProvider(), e.target.value, true);
+          updatePaylaterSplitPreview();
+        });
+        document.getElementById('pl-start-month').addEventListener('change', updatePaylaterSplitPreview);
+        document.getElementById('pl-tenor').addEventListener('change', updatePaylaterSplitPreview);
+        document.getElementById('pl-group-bill-select').addEventListener('change', updatePaylaterGroupSelect);
+        document.getElementById('pl-new-group-title').addEventListener('input', e => { e.target.dataset.touched = '1'; });
+        document.querySelectorAll('input[name="pl-group-mode"]').forEach(r => r.addEventListener('change', updatePaylaterGroupSelect));
+        document.querySelectorAll('#pl-status-filter-wrap [data-pl-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.paylaterStatusFilter = btn.dataset.plFilter;
+            renderPaylaterBills();
+          });
+        });
+
+        // PayLater Partial Payment modal
+        document.getElementById('plp-close-btn').addEventListener('click', () => document.getElementById('paylater-pay-modal').classList.add('hidden'));
+        document.getElementById('plp-cancel-btn').addEventListener('click', () => document.getElementById('paylater-pay-modal').classList.add('hidden'));
+        document.getElementById('paylater-pay-form').addEventListener('submit', handlePaylaterPaySubmit);
+        document.getElementById('plp-half-btn').addEventListener('click', () => {
+          const bill = state.paylaterBills.find(b => String(b.id) === String(document.getElementById('plp-bill-id').value));
+          if (!bill) return;
+          const rem = getPaylaterBillStats(bill).remaining;
+          document.getElementById('plp-amount').value = formatNumberDots(Math.max(1, Math.round(rem / 2)));
+          updatePaylaterPayPreview();
+        });
+        document.getElementById('plp-full-btn').addEventListener('click', () => {
+          const bill = state.paylaterBills.find(b => String(b.id) === String(document.getElementById('plp-bill-id').value));
+          if (!bill) return;
+          document.getElementById('plp-amount').value = formatNumberDots(getPaylaterBillStats(bill).remaining);
+          updatePaylaterPayPreview();
+        });
+
+        // PayLater Move / Split Item modal
+        document.getElementById('plm-close-btn').addEventListener('click', () => document.getElementById('paylater-move-modal').classList.add('hidden'));
+        document.getElementById('plm-cancel-btn').addEventListener('click', () => document.getElementById('paylater-move-modal').classList.add('hidden'));
+        document.getElementById('paylater-move-form').addEventListener('submit', handlePaylaterMoveSubmit);
 
         // Chart mode & Category Flow Toggle
         const cmS = document.getElementById('chart-mode-summary'), cmC = document.getElementById('chart-mode-category');
@@ -4851,6 +6358,7 @@ end $$;`;
         // Cross-month search & filters
         document.getElementById('tx-all-months-btn').addEventListener('click', () => {
           state.filters.allMonths = !state.filters.allMonths;
+          if (state.filters.allMonths) state.filters.dateMode = '';
           renderTransactionsList();
         });
         ['tx-search', 'tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member'].forEach(id => {
@@ -4860,8 +6368,8 @@ end $$;`;
           });
         });
         document.getElementById('clear-filters-btn').addEventListener('click', () => {
-          state.filters = { search: '', type: '', category: '', wallet: '', member: '', allMonths: false };
-          ['tx-search', 'tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member'].forEach(id => document.getElementById(id).value = '');
+          state.filters = { search: '', type: '', category: '', wallet: '', member: '', allMonths: false, dateMode: '', dateSingle: '', dateStart: '', dateEnd: '' };
+          ['tx-search', 'tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member', 'tx-date-single', 'tx-date-start', 'tx-date-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
           renderTransactionsList();
         });
 
@@ -4887,12 +6395,14 @@ end $$;`;
         });
 
         // Numeric dot formatting for standard fields
-        ['inst-total', 'bill-amount', 'bgt-limit', 'goal-target', 'goal-saved', 'goal-dep-amount', 'new-wallet-initial', 'qw-initial'].forEach(id => {
+        ['inst-total', 'bill-amount', 'bgt-limit', 'goal-target', 'goal-saved', 'goal-dep-amount', 'new-wallet-initial', 'qw-initial', 'pl-base-amount', 'pl-fee-amount', 'plp-amount', 'plp-admin-fee'].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener('input', e => {
             e.target.value = formatNumberDots(e.target.value);
             if (id === 'inst-total') updateInstPreview();
+            if (id === 'pl-base-amount' || id === 'pl-fee-amount') updatePaylaterSplitPreview();
+            if (id === 'plp-amount') updatePaylaterPayPreview();
           });
         });
         document.getElementById('inst-tenor').addEventListener('input', updateInstPreview);
