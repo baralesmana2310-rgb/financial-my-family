@@ -147,7 +147,10 @@
             <i data-lucide="wallet" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Financial My Family</h1>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              <span class="sm:hidden">My Family</span>
+              <span class="hidden sm:inline">Financial My Family</span>
+            </h1>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:flex items-center gap-1.5">
               <span id="realtime-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span id="realtime-label">Live Sync Keluarga</span>
@@ -174,11 +177,6 @@
             <i data-lucide="moon" id="dark-mode-icon" class="w-4 h-4"></i>
           </button>
 
-          <button id="refresh-btn" type="button" title="Muat ulang" aria-label="Muat ulang data"
-            class="p-2 rounded-full text-slate-500 dark:text-slate-300 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          </button>
-
           <!-- Profile Menu -->
           <div class="relative">
             <button id="profile-menu-btn" type="button"
@@ -191,11 +189,41 @@
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
             </button>
 
-            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-modal">
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-72 max-h-[calc(100vh-5rem)] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-modal">
               <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                 <p id="dd-user-name" class="text-sm font-bold text-slate-900 dark:text-white truncate">Anggota</p>
                 <p id="dd-user-email" class="text-xs text-slate-500 dark:text-slate-400 truncate">email@keluarga.id</p>
               </div>
+              <button id="refresh-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-slate-800 flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang Data
+              </button>
+              <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+              <div class="px-4 py-2 space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <i data-lucide="layout-grid" class="w-3 h-3"></i> Atur Kartu Beranda
+                </p>
+                <label class="flex items-center justify-between gap-3 cursor-pointer py-0.5">
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">VS Bulan Lalu</span>
+                  <input id="pref-card-vs" type="checkbox" class="sr-only peer" />
+                  <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer py-0.5">
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Rasio Tabungan</span>
+                  <input id="pref-card-savings" type="checkbox" class="sr-only peer" />
+                  <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer py-0.5">
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Rata-rata / Hari</span>
+                  <input id="pref-card-avg" type="checkbox" checked class="sr-only peer" />
+                  <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer py-0.5">
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Saldo per Dompet</span>
+                  <input id="pref-card-wallets" type="checkbox" checked class="sr-only peer" />
+                  <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+                </label>
+              </div>
+              <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
               <button id="dd-edit-profile-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
                 <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i> Ubah Nama & Peran
               </button>
@@ -273,65 +301,95 @@
 
       <!-- ================= TAB 1: DASHBOARD ================= -->
       <div id="tab-dashboard" class="space-y-5">
-        <!-- 5+1 SUMMARY CARDS -->
-        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="col-span-2 sm:col-span-1 lg:col-span-1 rounded-2xl p-4 soft-shadow bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-medium text-emerald-100">Saldo Total</span>
-              <i data-lucide="landmark" class="w-4 h-4 text-emerald-100"></i>
-            </div>
-            <p id="card-total-balance" class="text-lg font-extrabold tracking-tight tabular-nums">Rp 0</p>
-            <p id="card-total-balance-note" class="text-[10px] text-emerald-100/90 mt-1">Saldo bersih kas</p>
+        <!-- HERO SALDO TOTAL -->
+        <section class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 soft-shadow bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-[11px] sm:text-xs font-semibold text-emerald-100">Saldo Total</p>
+            <p id="card-total-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-0.5 truncate">Rp 0</p>
+            <p id="card-total-balance-note" class="text-[11px] text-emerald-100/90 mt-1">Saldo bersih kas</p>
           </div>
-
-          <div class="bg-white dark:bg-slate-900 border border-emerald-100 dark:border-slate-800 rounded-2xl p-4 soft-shadow">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pemasukan</span>
-              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
-            </div>
-            <p id="card-monthly-income" class="text-base font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">Rp 0</p>
-            <p id="card-income-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 transaksi</p>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 border border-rose-100 dark:border-slate-800 rounded-2xl p-4 soft-shadow">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pengeluaran</span>
-              <i data-lucide="trending-down" class="w-4 h-4 text-rose-500"></i>
-            </div>
-            <p id="card-monthly-expense" class="text-base font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">Rp 0</p>
-            <p id="card-expense-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 transaksi</p>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 soft-shadow">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Hari Ini</span>
-              <i data-lucide="calendar-clock" class="w-4 h-4 text-orange-500"></i>
-            </div>
-            <p id="card-today-expense" class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">Rp 0</p>
-            <p id="card-today-date" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Hari ini</p>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 soft-shadow">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Rata-rata/Hari</span>
-              <i data-lucide="activity" class="w-4 h-4 text-sky-500"></i>
-            </div>
-            <p id="card-daily-avg" class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">Rp 0</p>
-            <p id="card-daily-avg-note" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Bulan berjalan</p>
-          </div>
-
-          <div id="card-debt-jump" class="col-span-2 sm:col-span-1 lg:col-span-1 bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/60 rounded-2xl p-4 soft-shadow cursor-pointer hover:border-amber-400 transition">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Sisa Cicilan</span>
-              <i data-lucide="credit-card" class="w-4 h-4 text-amber-500"></i>
-            </div>
-            <p id="card-total-debt" class="text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">Rp 0</p>
-            <p id="card-debt-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 cicilan aktif</p>
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="landmark" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
           </div>
         </section>
 
-        <!-- MONTHLY INSIGHT STRIP -->
-        <section id="monthly-insight-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></section>
+        <!-- SYMMETRICAL 3x2 KPI GRID (MOBILE) / 2x3 (DESKTOP) -->
+        <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+          <!-- Row 1: Pemasukan | Pengeluaran -->
+          <div class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-emerald-100 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 soft-shadow min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Pemasukan</span>
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-monthly-income" class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums truncate">Rp 0</p>
+              <p id="card-income-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">0 transaksi</p>
+            </div>
+          </div>
+
+          <div class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-rose-100 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 soft-shadow min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Pengeluaran</span>
+              <i data-lucide="trending-down" class="w-4 h-4 text-rose-500 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-monthly-expense" class="text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400 tabular-nums truncate">Rp 0</p>
+              <p id="card-expense-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">0 transaksi</p>
+            </div>
+          </div>
+
+          <!-- Row 2: Hari Ini (Tap-to-filter) | Rata-rata/Hari (Toggleable) -->
+          <div id="card-today-wrap" role="button" tabindex="0" title="Klik untuk melihat transaksi hari ini"
+            class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 soft-shadow cursor-pointer hover:border-orange-300 dark:hover:border-orange-700 transition min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Hari Ini</span>
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-orange-500 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-today-expense" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums truncate">Rp 0</p>
+              <p id="card-today-date" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">Hari ini</p>
+            </div>
+          </div>
+
+          <div id="card-avg-wrap" class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 soft-shadow min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Rata-rata/Hari</span>
+              <i data-lucide="activity" class="w-4 h-4 text-sky-500 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-daily-avg" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums truncate">Rp 0</p>
+              <p id="card-daily-avg-note" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">Bulan berjalan</p>
+            </div>
+          </div>
+
+          <!-- Row 3: Sisa Cicilan | Batas Aman/Hari -->
+          <div id="card-debt-jump" role="button" tabindex="0" title="Klik untuk membuka Cicilan & Tagihan"
+            class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/60 rounded-2xl p-3.5 sm:p-4 soft-shadow cursor-pointer hover:border-amber-400 transition min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 truncate">Sisa Cicilan</span>
+              <i data-lucide="credit-card" class="w-4 h-4 text-amber-500 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-total-debt" class="text-sm sm:text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums truncate">Rp 0</p>
+              <p id="card-debt-count" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">0 cicilan aktif</p>
+            </div>
+          </div>
+
+          <div id="card-safe-daily" role="button" tabindex="0" title="Klik untuk melihat rincian rumus Batas Aman/Hari"
+            class="h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 rounded-2xl p-3.5 sm:p-4 soft-shadow cursor-pointer hover:border-emerald-400 transition min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="card-safe-label" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate">Batas Aman/Hari</span>
+              <i id="card-safe-icon" data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            </div>
+            <div>
+              <p id="card-safe-value" class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums truncate">Rp 0</p>
+              <p id="card-safe-note" class="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 mt-1 truncate">Menghitung...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- OPTIONAL INSIGHT STRIP (VS Bulan Lalu | Rasio Tabungan — controlled via Atur Kartu Beranda) -->
+        <section id="monthly-insight-strip" class="hidden grid grid-cols-2 gap-3"></section>
 
         <!-- DUE REMINDERS PANEL -->
         <section id="due-reminders-section" class="hidden bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/50 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3">
@@ -351,7 +409,7 @@
         </section>
 
         <!-- WALLET BALANCES & TRANSFER -->
-        <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 soft-shadow">
+        <section id="wallet-section" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 soft-shadow">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Saldo per Dompet</h3>
@@ -454,7 +512,7 @@
         </section>
 
         <!-- TRANSACTIONS LIST -->
-        <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
+        <section id="tx-history-section" class="scroll-mt-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -1643,6 +1701,30 @@
     </div>
   </div>
 
+  <!-- MODAL: RINCIAN RUMUS BATAS AMAN/HARI -->
+  <div id="safe-daily-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sdm-icon-wrap" class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <i id="sdm-icon" data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Rumus Batas Aman/Hari</h3>
+            <p id="sdm-status-text" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Status aman</p>
+          </div>
+        </div>
+        <button id="sdm-close-btn" type="button" aria-label="Tutup" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="sdm-body" class="space-y-2.5 text-xs"></div>
+
+      <button id="sdm-ok-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Mengerti</button>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE CONFIRMATION (with Linked Rollback Option) -->
   <div id="delete-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl animate-modal">
@@ -2108,6 +2190,8 @@ end $$;`;
       const LS_PL_ITEMS = 'fmf_paylater_items_v1';
       const LS_PL_PAYMENTS = 'fmf_paylater_payments_v1';
       const LS_HIST_SHOW_PL = 'fmf_hist_show_paylater_v1';
+      const LS_DASH_CARDS = 'fmf_dash_cards_v1';
+      const DEFAULT_DASH_CARDS = { showVs: false, showSavings: false, showAvg: true, showWallets: true };
 
       // ============================================================
       // STATE
@@ -2139,6 +2223,8 @@ end $$;`;
         txTimeColSupported: true,
         walletTypeColSupported: true,
         privacyMode: false,
+        dashCards: { ...DEFAULT_DASH_CARDS },
+        lastSafeDailyMeta: null,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
         historyMonth: CUR_M,
@@ -2991,9 +3077,11 @@ end $$;`;
           }
         });
         const combinedDebt = totalDebt + plDebt;
+        const totalActiveDebtCount = activePlCount + activeInstCount;
         const debtLabelParts = [];
         if (activePlCount > 0) debtLabelParts.push(`${activePlCount} PayLater`);
         if (activeInstCount > 0) debtLabelParts.push(`${activeInstCount} cicilan`);
+        const nearestDue = getNearestDebtDueInfo(todayNow);
 
         const netTotal = totalInitial + totalInc - totalExp;
         document.getElementById('card-total-balance').textContent = fmtMoney(netTotal);
@@ -3003,11 +3091,24 @@ end $$;`;
         document.getElementById('card-monthly-expense').textContent = fmtMoney(mExp);
         document.getElementById('card-expense-count').textContent = `${expCount} transaksi`;
         document.getElementById('card-today-expense').textContent = fmtMoney(todayExp);
-        document.getElementById('card-today-date').textContent = formatShortDate(todayNow);
+        document.getElementById('card-today-date').textContent = `${formatShortDate(todayNow)} • Lihat`;
         document.getElementById('card-daily-avg').textContent = fmtMoney(divisor > 0 ? Math.round(mExp / divisor) : 0);
         document.getElementById('card-daily-avg-note').textContent = avgNote;
         document.getElementById('card-total-debt').textContent = fmtMoney(combinedDebt);
-        document.getElementById('card-debt-count').textContent = debtLabelParts.length ? `${debtLabelParts.join(' • ')} aktif` : 'Tidak ada tagihan aktif';
+
+        const debtCountEl = document.getElementById('card-debt-count');
+        if (totalActiveDebtCount === 0) {
+          debtCountEl.textContent = 'Tidak ada tagihan aktif';
+          debtCountEl.className = 'text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate';
+        } else if (nearestDue) {
+          debtCountEl.textContent = `${totalActiveDebtCount} aktif • ${nearestDue.label}`;
+          debtCountEl.className = nearestDue.isOverdue
+            ? 'text-[10px] font-bold text-rose-600 dark:text-rose-400 mt-1 truncate'
+            : 'text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate';
+        } else {
+          debtCountEl.textContent = `${debtLabelParts.join(' • ')} aktif`;
+          debtCountEl.className = 'text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate';
+        }
 
         // Hidden wallets toggle button
         const hiddenBtn = document.getElementById('toggle-hidden-wallets-btn');
@@ -3046,15 +3147,346 @@ end $$;`;
           }).join('');
         }
 
-        renderInsights(mInc, mExp, netTotal, daysInMonth, ty, tm, td);
+        renderSafeDailyCard(netTotal, todayExp, daysInMonth, ty, tm, td);
+        renderInsights(mInc, mExp);
+        applyDashCardPrefs();
         renderDueReminders();
       }
 
-      function renderInsights(mInc, mExp, netBalance, daysInMonth, ty, tm, td) {
+      function getNearestDebtDueInfo(todayISO) {
+        const baseISO = todayISO || getTodayISO();
+        const [ty, tm, td] = baseISO.split('-').map(Number);
+        const todayMs = Date.UTC(ty, tm - 1, td);
+        const daysInCurMonth = new Date(ty, tm, 0).getDate();
+        const candidates = [];
+
+        state.paylaterBills.forEach(b => {
+          const st = getPaylaterBillStats(b);
+          if (st.remaining <= 0 || !b.due_date) return;
+          const parts = String(b.due_date).split('-').map(Number);
+          if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return;
+          const dueMs = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+          const diff = Math.round((dueMs - todayMs) / 86400000);
+          candidates.push({
+            diff,
+            day: parts[2],
+            month: parts[1],
+            isOverdue: diff < 0
+          });
+        });
+
+        state.installments.forEach(it => {
+          const tenor = Number(it.tenor) || 1;
+          const paid = Number(it.paid_count) || 0;
+          if (paid >= tenor) return;
+          const dueDay = Math.min(Math.max(1, Number(it.due_day) || 15), daysInCurMonth);
+          const diff = dueDay - td;
+          candidates.push({
+            diff,
+            day: dueDay,
+            month: tm,
+            isOverdue: diff < 0
+          });
+        });
+
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => a.diff - b.diff);
+        const top = candidates[0];
+        const label = `JT ${top.day} ${MONTHS_SHORT[top.month - 1] || ''}`;
+        return { label, diff: top.diff, isOverdue: top.isOverdue };
+      }
+
+      function computeSafeDailyMeta(netBalance, todayExp, daysInMonth, ty, tm, td) {
+        const isCurrentMonth = state.selectedYear === ty && state.selectedMonth === tm;
+        const isPastMonth = state.selectedYear < ty || (state.selectedYear === ty && state.selectedMonth < tm);
+        const isFutureMonth = !isCurrentMonth && !isPastMonth;
+        let remDays = daysInMonth;
+        if (isCurrentMonth) remDays = Math.max(1, daysInMonth - td + 1);
+        else if (isPastMonth) remDays = 0;
+
+        const totalBudget = state.budgets.reduce((s, b) => s + (Number(b.monthly_limit) || 0), 0);
+        const useBudget = totalBudget > 0;
+        let spentBudgeted = 0;
+        let remainingPool = netBalance;
+        let sourceLabel = 'Total Saldo Kas Saat Ini';
+
+        if (useBudget) {
+          const budgetedCats = new Set(state.budgets.map(b => b.category));
+          spentBudgeted = getSelectedMonthTransactions()
+            .filter(t => t.type === 'Pengeluaran' && budgetedCats.has(t.category))
+            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          remainingPool = totalBudget - spentBudgeted;
+          sourceLabel = 'Sisa Anggaran Bulan Ini';
+        }
+
+        const safeDaily = remDays > 0 ? Math.max(0, Math.round(remainingPool / remDays)) : 0;
+        let status = 'neutral';
+        let statusText = 'Periode arsip';
+        let diff = 0;
+
+        if (isCurrentMonth) {
+          if (safeDaily <= 0) {
+            if (todayExp > 0) {
+              status = 'over';
+              statusText = 'Melebihi batas aman';
+              diff = todayExp;
+            } else {
+              status = 'warn';
+              statusText = 'Batas habis hari ini';
+              diff = 0;
+            }
+          } else if (todayExp > safeDaily) {
+            status = 'over';
+            statusText = 'Melebihi batas aman';
+            diff = todayExp - safeDaily;
+          } else if (todayExp > safeDaily * 0.8) {
+            status = 'warn';
+            statusText = 'Mendekati batas aman';
+            diff = safeDaily - todayExp;
+          } else {
+            status = 'safe';
+            statusText = 'Pengeluaran hari ini aman';
+            diff = safeDaily - todayExp;
+          }
+        } else if (isFutureMonth) {
+          status = 'neutral';
+          statusText = 'Bulan mendatang';
+        }
+
+        return {
+          useBudget,
+          sourceLabel,
+          totalBudget,
+          spentBudgeted,
+          netBalance,
+          remainingPool,
+          remDays,
+          safeDaily,
+          todayExp,
+          status,
+          statusText,
+          diff,
+          isCurrentMonth,
+          isPastMonth,
+          isFutureMonth
+        };
+      }
+
+      function renderSafeDailyCard(netBalance, todayExp, daysInMonth, ty, tm, td) {
+        const meta = computeSafeDailyMeta(netBalance, todayExp, daysInMonth, ty, tm, td);
+        state.lastSafeDailyMeta = meta;
+
+        const card = document.getElementById('card-safe-daily');
+        const labelEl = document.getElementById('card-safe-label');
+        const iconEl = document.getElementById('card-safe-icon');
+        const valEl = document.getElementById('card-safe-value');
+        const noteEl = document.getElementById('card-safe-note');
+        if (!card || !valEl || !noteEl) return;
+
+        let cardCls = 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-300 dark:hover:border-sky-700';
+        let labelCls = 'text-slate-500 dark:text-slate-400';
+        let valCls = 'text-sky-700 dark:text-sky-400';
+        let noteCls = 'text-slate-500 dark:text-slate-400';
+        let iconName = 'shield-check';
+        let iconCls = 'text-sky-500 dark:text-sky-400';
+        let noteTxt = meta.isPastMonth ? 'Bulan telah berakhir' : `Sisa ${meta.remDays} hari`;
+
+        if (meta.status === 'safe') {
+          cardCls = 'border-emerald-200/90 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 hover:border-emerald-400';
+          labelCls = 'text-emerald-700 dark:text-emerald-400';
+          valCls = 'text-emerald-700 dark:text-emerald-400';
+          noteCls = 'text-emerald-700/90 dark:text-emerald-300/90';
+          iconName = 'shield-check';
+          iconCls = 'text-emerald-600 dark:text-emerald-400';
+          noteTxt = `Sisa jatah ${fmtMoney(meta.diff)}`;
+        } else if (meta.status === 'warn') {
+          cardCls = 'border-amber-200/90 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 hover:border-amber-400';
+          labelCls = 'text-amber-700 dark:text-amber-400';
+          valCls = 'text-amber-700 dark:text-amber-400';
+          noteCls = 'text-amber-700/90 dark:text-amber-300/90 font-semibold';
+          iconName = 'alert-triangle';
+          iconCls = 'text-amber-500 dark:text-amber-400';
+          noteTxt = meta.safeDaily <= 0 ? 'Batas habis hari ini' : 'Hampir batas';
+        } else if (meta.status === 'over') {
+          cardCls = 'border-rose-200/90 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 hover:border-rose-400';
+          labelCls = 'text-rose-700 dark:text-rose-400';
+          valCls = 'text-rose-700 dark:text-rose-400';
+          noteCls = 'text-rose-600 dark:text-rose-400 font-semibold';
+          iconName = 'shield-alert';
+          iconCls = 'text-rose-600 dark:text-rose-400';
+          noteTxt = `Lewat ${fmtMoney(meta.diff)}`;
+        }
+
+        card.className = `h-full flex flex-col justify-between rounded-2xl p-3.5 sm:p-4 soft-shadow cursor-pointer transition min-w-0 border ${cardCls}`;
+        if (labelEl) labelEl.className = `text-[11px] font-semibold truncate ${labelCls}`;
+        valEl.className = `text-sm sm:text-base font-extrabold tabular-nums truncate ${valCls}`;
+        noteEl.className = `text-[10px] mt-1 truncate ${noteCls}`;
+        if (iconEl) {
+          iconEl.setAttribute('data-lucide', iconName);
+          iconEl.setAttribute('class', `w-4 h-4 shrink-0 ${iconCls}`);
+        }
+        valEl.textContent = fmtMoney(meta.safeDaily);
+        noteEl.textContent = noteTxt;
+      }
+
+      function openSafeDailyModal() {
+        const meta = state.lastSafeDailyMeta;
+        if (!meta) return;
+        const iconWrap = document.getElementById('sdm-icon-wrap');
+        const iconEl = document.getElementById('sdm-icon');
+        const stEl = document.getElementById('sdm-status-text');
+        const bodyEl = document.getElementById('sdm-body');
+
+        let wrapCls = 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400';
+        let stCls = 'text-sky-600 dark:text-sky-400';
+        let icName = 'shield-check';
+        if (meta.status === 'safe') {
+          wrapCls = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400';
+          stCls = 'text-emerald-600 dark:text-emerald-400';
+        } else if (meta.status === 'warn') {
+          wrapCls = 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400';
+          stCls = 'text-amber-600 dark:text-amber-400';
+          icName = 'alert-triangle';
+        } else if (meta.status === 'over') {
+          wrapCls = 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400';
+          stCls = 'text-rose-600 dark:text-rose-400';
+          icName = 'shield-alert';
+        }
+        if (iconWrap) iconWrap.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${wrapCls}`;
+        if (iconEl) iconEl.setAttribute('data-lucide', icName);
+        if (stEl) {
+          stEl.className = `text-[11px] font-semibold ${stCls}`;
+          stEl.textContent = meta.statusText;
+        }
+
+        const sourceBlock = meta.useBudget
+          ? `
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Sumber Perhitungan</span>
+                <span class="font-bold text-slate-800 dark:text-slate-100">Anggaran Bulanan</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Total Anggaran</span>
+                <span class="font-bold tabular-nums text-slate-900 dark:text-white">${fmtMoney(meta.totalBudget)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Sudah Terpakai (Kategori Anggaran)</span>
+                <span class="font-bold tabular-nums text-rose-600 dark:text-rose-400">${fmtMoney(meta.spentBudgeted)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 dark:border-slate-700 pt-2">
+                <span class="text-slate-600 dark:text-slate-300 font-semibold">Sisa Anggaran</span>
+                <span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${fmtMoney(meta.remainingPool)}</span>
+              </div>
+            </div>
+          `
+          : `
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Total Saldo Kas Saat Ini</span>
+                <span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${fmtMoney(meta.netBalance)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Belum ada anggaran bulanan aktif, sehingga dihitung otomatis dari saldo kas saat ini.</p>
+            </div>
+          `;
+
+        const diffRow = meta.isCurrentMonth
+          ? (meta.status === 'over'
+            ? `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700">
+                 <span class="font-semibold text-rose-600 dark:text-rose-400">Melebihi Batas Hari Ini</span>
+                 <span class="font-extrabold tabular-nums text-rose-600 dark:text-rose-400">Lewat ${fmtMoney(meta.diff)}</span>
+               </div>`
+            : `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700">
+                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">Sisa Jatah Hari Ini</span>
+                 <span class="font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">${fmtMoney(Math.max(0, meta.diff))}</span>
+               </div>`)
+          : '';
+
+        if (bodyEl) {
+          bodyEl.innerHTML = `
+            ${sourceBlock}
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Sisa Hari Bulan Ini</span>
+                <span class="font-bold tabular-nums text-slate-900 dark:text-white">${meta.remDays} hari</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Batas Aman/Hari</span>
+                <span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${fmtMoney(meta.safeDaily)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 dark:text-slate-400">Terpakai Hari Ini</span>
+                <span class="font-bold tabular-nums text-rose-600 dark:text-rose-400">${fmtMoney(meta.todayExp)}</span>
+              </div>
+              ${diffRow}
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Rumus: ${meta.useBudget ? '(Total Anggaran − Terpakai)' : 'Total Saldo Kas'} ÷ Sisa Hari</p>
+          `;
+        }
+
+        const modal = document.getElementById('safe-daily-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          safeCreateIcons({ nodes: [modal] });
+        }
+      }
+
+      function applyDashCardPrefs() {
+        const p = state.dashCards || DEFAULT_DASH_CARDS;
+        const cVs = document.getElementById('pref-card-vs');
+        const cSav = document.getElementById('pref-card-savings');
+        const cAvg = document.getElementById('pref-card-avg');
+        const cWal = document.getElementById('pref-card-wallets');
+        if (cVs) cVs.checked = Boolean(p.showVs);
+        if (cSav) cSav.checked = Boolean(p.showSavings);
+        if (cAvg) cAvg.checked = Boolean(p.showAvg);
+        if (cWal) cWal.checked = Boolean(p.showWallets);
+
+        // Toggle Rata-rata / Hari -> make Hari Ini full-width symmetrically when hidden
+        const avgWrap = document.getElementById('card-avg-wrap');
+        const todayWrap = document.getElementById('card-today-wrap');
+        if (avgWrap) avgWrap.classList.toggle('hidden', !p.showAvg);
+        if (todayWrap) {
+          todayWrap.classList.toggle('col-span-2', !p.showAvg);
+          todayWrap.classList.toggle('lg:col-span-2', !p.showAvg);
+        }
+
+        // Toggle Saldo per Dompet
+        const walletSec = document.getElementById('wallet-section');
+        if (walletSec) walletSec.classList.toggle('hidden', !p.showWallets);
+
+        // Toggle VS Bulan Lalu & Rasio Tabungan strip
+        const strip = document.getElementById('monthly-insight-strip');
+        if (strip) {
+          const anyInsight = Boolean(p.showVs || p.showSavings);
+          strip.classList.toggle('hidden', !anyInsight);
+          strip.className = `${anyInsight ? 'grid' : 'hidden'} grid-cols-2 gap-3`;
+        }
+      }
+
+      function jumpToTodayHistory() {
+        if (state.activeTab !== 'dashboard') switchTab('dashboard');
+        state.filters.allMonths = false;
+        state.filters.dateMode = 'today';
+        state.filters.dateSingle = '';
+        state.filters.dateStart = '';
+        state.filters.dateEnd = '';
+        ['tx-date-single', 'tx-date-start', 'tx-date-end'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        renderTransactionsList();
+        const sec = document.getElementById('tx-history-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function renderInsights(mInc, mExp) {
         const el = document.getElementById('monthly-insight-strip');
         if (!el) return;
+        const p = state.dashCards || DEFAULT_DASH_CARDS;
+        const hide = state.privacyMode;
 
-        // 1. vs Bulan Lalu
+        // 1. vs Bulan Lalu (tetap selalu dihitung agar logika lama utuh)
         const prev = getPrevPeriod();
         let pInc = 0, pExp = 0;
         state.transactions.forEach(t => {
@@ -3065,6 +3497,7 @@ end $$;`;
         });
 
         const diffBadge = (cur, old, invertGood) => {
+          if (hide) return { txt: '••%', cls: 'text-slate-400' };
           if (old === 0 && cur === 0) return { txt: '0%', cls: 'text-slate-500' };
           if (old === 0) return { txt: 'Baru', cls: invertGood ? 'text-amber-600' : 'text-emerald-600' };
           const pct = Math.round(((cur - old) / old) * 100);
@@ -3075,71 +3508,53 @@ end $$;`;
         const expDiff = diffBadge(mExp, pExp, true);
         const incDiff = diffBadge(mInc, pInc, false);
 
-        // 2. Rasio Tabungan
+        // 2. Rasio Tabungan (tetap selalu dihitung agar logika lama utuh)
         const net = mInc - mExp;
         const saveRate = mInc > 0 ? Math.round((net / mInc) * 100) : 0;
-        const saveColor = mInc === 0 ? 'text-slate-500' : saveRate >= 20 ? 'text-emerald-600 dark:text-emerald-400' : saveRate >= 0 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
-        const saveNote = mInc === 0 ? 'Belum ada pemasukan' : saveRate >= 20 ? 'Sehat (≥ 20%)' : saveRate >= 0 ? 'Bisa ditingkatkan' : 'Pengeluaran > Masuk';
+        const saveColor = hide
+          ? 'text-slate-400'
+          : (mInc === 0 ? 'text-slate-500' : saveRate >= 20 ? 'text-emerald-600 dark:text-emerald-400' : saveRate >= 0 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400');
+        const saveNote = hide
+          ? 'Nominal disamarkan'
+          : (mInc === 0 ? 'Belum ada pemasukan' : saveRate >= 20 ? 'Sehat (≥ 20%)' : saveRate >= 0 ? 'Bisa ditingkatkan' : 'Pengeluaran > Masuk');
 
-        // 3. Batas Aman Harian
-        let remDays = daysInMonth;
-        if (state.selectedYear === ty && state.selectedMonth === tm) remDays = Math.max(1, daysInMonth - td + 1);
-        else if (state.selectedYear < ty || (state.selectedYear === ty && state.selectedMonth < tm)) remDays = 0;
+        const bothOn = p.showVs && p.showSavings;
+        const spanCls = bothOn ? 'col-span-1' : 'col-span-2';
+        const blocks = [];
 
-        const totalBudget = state.budgets.reduce((s, b) => s + (Number(b.monthly_limit) || 0), 0);
-        let safeDaily = 0;
-        let safeNote = '';
-        if (remDays === 0) {
-          safeDaily = 0;
-          safeNote = 'Bulan telah berakhir';
-        } else if (totalBudget > 0) {
-          const budgetedCats = new Set(state.budgets.map(b => b.category));
-          const spentBudgeted = getSelectedMonthTransactions()
-            .filter(t => t.type === 'Pengeluaran' && budgetedCats.has(t.category))
-            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-          safeDaily = Math.max(0, Math.round((totalBudget - spentBudgeted) / remDays));
-          safeNote = `Dari sisa anggaran (${remDays} hari)`;
-        } else {
-          safeDaily = Math.max(0, Math.round(netBalance / remDays));
-          safeNote = `Dari saldo kas (${remDays} hari)`;
-        }
-
-        el.innerHTML = `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 soft-shadow flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">vs ${MONTHS_SHORT[prev.m - 1]} ${prev.y}</p>
-              <div class="flex items-center gap-3 mt-1 text-xs">
-                <span class="text-slate-500">Keluar: <strong class="${expDiff.cls}">${expDiff.txt}</strong></span>
-                <span class="text-slate-500">Masuk: <strong class="${incDiff.cls}">${incDiff.txt}</strong></span>
+        if (p.showVs) {
+          blocks.push(`
+            <div class="${spanCls} bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 soft-shadow flex items-center justify-between gap-3 min-w-0">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">vs ${MONTHS_SHORT[prev.m - 1]} ${prev.y}</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs">
+                  <span class="text-slate-500">Keluar: <strong class="${expDiff.cls}">${expDiff.txt}</strong></span>
+                  <span class="text-slate-500">Masuk: <strong class="${incDiff.cls}">${incDiff.txt}</strong></span>
+                </div>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
               </div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-              <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
-            </div>
-          </div>
+          `);
+        }
 
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 soft-shadow flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rasio Tabungan</p>
-              <p class="text-base font-extrabold tabular-nums mt-0.5 ${saveColor}">${mInc > 0 ? saveRate + '%' : '-'}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">${saveNote}</p>
+        if (p.showSavings) {
+          blocks.push(`
+            <div class="${spanCls} bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 soft-shadow flex items-center justify-between gap-3 min-w-0">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Rasio Tabungan</p>
+                <p class="text-base font-extrabold tabular-nums mt-0.5 ${saveColor}">${hide ? '••%' : (mInc > 0 ? saveRate + '%' : '-')}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${saveNote}</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="percent" class="w-4 h-4"></i>
+              </div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <i data-lucide="percent" class="w-4 h-4"></i>
-            </div>
-          </div>
+          `);
+        }
 
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 soft-shadow flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Batas Aman Harian</p>
-              <p class="text-base font-extrabold tabular-nums text-sky-700 dark:text-sky-400 mt-0.5">${fmtMoney(safeDaily)}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${safeNote}</p>
-            </div>
-            <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-          </div>
-        `;
+        el.innerHTML = blocks.join('');
       }
 
       function renderDueReminders() {
@@ -6029,6 +6444,14 @@ end $$;`;
 
         document.querySelectorAll('[data-nav-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.navTab)));
         document.getElementById('card-debt-jump').addEventListener('click', () => switchTab('bills'));
+        document.getElementById('card-debt-jump').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab('bills'); } });
+        document.getElementById('card-today-wrap').addEventListener('click', jumpToTodayHistory);
+        document.getElementById('card-today-wrap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToTodayHistory(); } });
+        document.getElementById('card-safe-daily').addEventListener('click', openSafeDailyModal);
+        document.getElementById('card-safe-daily').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSafeDailyModal(); } });
+        document.getElementById('sdm-close-btn').addEventListener('click', () => document.getElementById('safe-daily-modal').classList.add('hidden'));
+        document.getElementById('sdm-ok-btn').addEventListener('click', () => document.getElementById('safe-daily-modal').classList.add('hidden'));
+        document.getElementById('safe-daily-modal').addEventListener('click', e => { if (e.target.id === 'safe-daily-modal') e.target.classList.add('hidden'); });
         document.getElementById('due-view-all-btn').addEventListener('click', () => switchTab('bills'));
 
         document.getElementById('privacy-mode-btn').addEventListener('click', () => {
@@ -6041,7 +6464,27 @@ end $$;`;
           const next = !document.documentElement.classList.contains('dark');
           lsSet(LS_DARK, next); applyTheme(next); renderCharts();
         });
-        document.getElementById('refresh-btn').addEventListener('click', () => fetchAllData(true));
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+          document.getElementById('profile-dropdown')?.classList.add('hidden');
+          fetchAllData(true);
+        });
+
+        // Atur Kartu Beranda toggles (localStorage, instant update)
+        [
+          ['pref-card-vs', 'showVs'],
+          ['pref-card-savings', 'showSavings'],
+          ['pref-card-avg', 'showAvg'],
+          ['pref-card-wallets', 'showWallets']
+        ].forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          el.addEventListener('change', () => {
+            state.dashCards = { ...DEFAULT_DASH_CARDS, ...state.dashCards, [key]: Boolean(el.checked) };
+            lsSet(LS_DASH_CARDS, state.dashCards);
+            renderSummaryAndWallets();
+            safeCreateIcons();
+          });
+        });
 
         document.getElementById('toggle-hidden-wallets-btn').addEventListener('click', () => {
           state.showHiddenWallets = !state.showHiddenWallets;
@@ -6593,6 +7036,16 @@ end $$;`;
         state.customCategories = lsGet(LS_CATS, []);
         state.quickTemplates = lsGet(LS_TEMPLATES, []);
         state.privacyMode = Boolean(lsGet(LS_PRIVACY, false));
+        const savedDashCards = lsGet(LS_DASH_CARDS, null);
+        state.dashCards = savedDashCards && typeof savedDashCards === 'object'
+          ? {
+              showVs: Boolean(savedDashCards.showVs),
+              showSavings: Boolean(savedDashCards.showSavings),
+              showAvg: savedDashCards.showAvg !== false,
+              showWallets: savedDashCards.showWallets !== false
+            }
+          : { ...DEFAULT_DASH_CARDS };
+        applyDashCardPrefs();
         applyTheme(lsGet(LS_DARK, false));
         applyPrivacyUI();
         safeCreateIcons();
