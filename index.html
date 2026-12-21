@@ -2298,49 +2298,43 @@ begin
     return;
   end if;
 
-  insert into public.wallets (workspace_id, name, icon, wallet_type, initial_balance, is_hidden, is_base, owner_user_id)
-  select p_workspace_id, v.name, v.icon, v.wallet_type, 0, false, true, null
-  from (values
-    ('Bank', 'landmark', 'Bank'),
-    ('Tunai', 'banknote', 'Tunai'),
-    ('E-Wallet', 'smartphone', 'E-Wallet')
-  ) as v(name, icon, wallet_type)
-  where not exists (
+  if not exists (
     select 1 from public.wallets w
     where w.workspace_id = p_workspace_id
-      and w.owner_user_id is null
-      and lower(w.name) = lower(v.name)
-  );
+  ) then
+    insert into public.wallets (workspace_id, name, icon, wallet_type, initial_balance, is_hidden, is_base, owner_user_id)
+    values
+      (p_workspace_id, 'Bank', 'landmark', 'Bank', 0, false, false, null),
+      (p_workspace_id, 'Tunai', 'banknote', 'Tunai', 0, false, false, null),
+      (p_workspace_id, 'E-Wallet', 'smartphone', 'E-Wallet', 0, false, false, null);
+  end if;
 
-  insert into public.categories (workspace_id, name, icon, type)
-  select p_workspace_id, c.name, c.icon, c.type
-  from (values
-    ('Makan', 'Utensils', 'expense'),
-    ('Tagihan', 'Zap', 'expense'),
-    ('Transportasi', 'Car', 'expense'),
-    ('Tabungan', 'PiggyBank', 'expense'),
-    ('Belanja', 'ShoppingBag', 'expense'),
-    ('Pendidikan', 'GraduationCap', 'expense'),
-    ('Kesehatan', 'HeartPulse', 'expense'),
-    ('Pulsa & Langganan', 'Smartphone', 'expense'),
-    ('Hiburan & Hobi', 'Gamepad2', 'expense'),
-    ('Biaya Admin & Bank', 'Landmark', 'expense'),
-    ('Lainnya', 'Tag', 'expense'),
-    ('Gaji', 'Briefcase', 'income'),
-    ('Usaha', 'Store', 'income'),
-    ('Bonus & THR', 'Award', 'income'),
-    ('Investasi', 'TrendingUp', 'income'),
-    ('Keluarga', 'Users', 'income'),
-    ('Pemberian', 'HandCoins', 'income'),
-    ('Penjualan & Refund', 'RotateCcw', 'income'),
-    ('Lainnya', 'Tag', 'income')
-  ) as c(name, icon, type)
-  where not exists (
+  if not exists (
     select 1 from public.categories cat
     where cat.workspace_id = p_workspace_id
-      and cat.type = c.type
-      and lower(cat.name) = lower(c.name)
-  );
+  ) then
+    insert into public.categories (workspace_id, name, icon, type)
+    values
+      (p_workspace_id, 'Makan', 'Utensils', 'expense'),
+      (p_workspace_id, 'Tagihan', 'Zap', 'expense'),
+      (p_workspace_id, 'Transportasi', 'Car', 'expense'),
+      (p_workspace_id, 'Tabungan', 'PiggyBank', 'expense'),
+      (p_workspace_id, 'Belanja', 'ShoppingBag', 'expense'),
+      (p_workspace_id, 'Pendidikan', 'GraduationCap', 'expense'),
+      (p_workspace_id, 'Kesehatan', 'HeartPulse', 'expense'),
+      (p_workspace_id, 'Pulsa & Langganan', 'Smartphone', 'expense'),
+      (p_workspace_id, 'Hiburan & Hobi', 'Gamepad2', 'expense'),
+      (p_workspace_id, 'Biaya Admin & Bank', 'Landmark', 'expense'),
+      (p_workspace_id, 'Lainnya', 'Tag', 'expense'),
+      (p_workspace_id, 'Gaji', 'Briefcase', 'income'),
+      (p_workspace_id, 'Usaha', 'Store', 'income'),
+      (p_workspace_id, 'Bonus & THR', 'Award', 'income'),
+      (p_workspace_id, 'Investasi', 'TrendingUp', 'income'),
+      (p_workspace_id, 'Keluarga', 'Users', 'income'),
+      (p_workspace_id, 'Pemberian', 'HandCoins', 'income'),
+      (p_workspace_id, 'Penjualan & Refund', 'RotateCcw', 'income'),
+      (p_workspace_id, 'Lainnya', 'Tag', 'income');
+  end if;
 end;
 $$;
 
@@ -2524,9 +2518,10 @@ begin
     insert into public.workspace_members (workspace_id, user_id, role, is_owner)
     values (v_ws_id, v_uid, 'Pribadi', true)
     on conflict (workspace_id, user_id) do nothing;
+
+    perform public.seed_workspace_defaults(v_ws_id);
   end if;
 
-  perform public.seed_workspace_defaults(v_ws_id);
   return v_ws_id;
 end;
 $$;
@@ -3495,7 +3490,8 @@ end $$;`;
       }
       function getWalletObjects() {
         const map = new Map();
-        (state.wallets.length ? state.wallets : DEFAULT_WALLET_ROWS).forEach(w => {
+        const sourceWallets = state.walletsSynced ? state.wallets : (state.wallets.length ? state.wallets : DEFAULT_WALLET_ROWS);
+        sourceWallets.forEach(w => {
           if (w && w.name) {
             const icon = VALID_WALLET_ICONS.includes(w.icon) ? w.icon : guessWalletIcon(w.name);
             const wallet_type = inferWalletType(w.name, icon, w.wallet_type);
@@ -3700,16 +3696,11 @@ end $$;`;
       async function loadUserWorkspaces(preferredWsId = null) {
         if (!state.currentUser) return;
         try {
-          const { data: wsIdData, error: ensureErr } = await sb.rpc('ensure_personal_workspace');
-          if (ensureErr) throw ensureErr;
-
-          const { data: memberRows, error: mErr } = await sb
+          const fetchMembers = async () => sb
             .from('workspace_members')
             .select('workspace_id, role, is_owner, workspaces ( id, name, type, owner_id, created_at )')
             .eq('user_id', state.currentUser.id);
-          if (mErr) throw mErr;
-
-          const list = (memberRows || [])
+          const mapWorkspaceRows = rows => (rows || [])
             .map(m => {
               const ws = m.workspaces;
               if (!ws || !ws.id) return null;
@@ -3725,6 +3716,22 @@ end $$;`;
             })
             .filter(Boolean)
             .sort((a, b) => (a.type === b.type ? String(a.name).localeCompare(String(b.name)) : (a.type === 'personal' ? -1 : 1)));
+
+          let { data: memberRows, error: mErr } = await fetchMembers();
+          if (mErr) throw mErr;
+          let list = mapWorkspaceRows(memberRows);
+
+          // Call ensure_personal_workspace ONLY when the user does not have a personal workspace yet (new Sign Up).
+          // Calling it on every refresh would re-trigger older server seed functions that recreate deleted default wallets.
+          let wsIdData = null;
+          if (!list.some(w => w.type === 'personal')) {
+            const { data: ensuredId, error: ensureErr } = await sb.rpc('ensure_personal_workspace');
+            if (ensureErr) throw ensureErr;
+            wsIdData = ensuredId || null;
+            const retryRes = await fetchMembers();
+            if (retryRes.error) throw retryRes.error;
+            list = mapWorkspaceRows(retryRes.data);
+          }
 
           if (!list.length) {
             state.multiWsSynced = false;
@@ -3903,8 +3910,9 @@ end $$;`;
         let allOk = state.multiWsSynced;
         if (wRes.status === 'fulfilled' && !wRes.value.error) {
           state.walletsSynced = true;
-          const rows = wRes.value.data || [];
-          state.wallets = rows.length ? rows : DEFAULT_WALLET_ROWS;
+          const rows = Array.isArray(wRes.value.data) ? wRes.value.data : [];
+          // Never merge DEFAULT_WALLET_ROWS / BASE_WALLETS into existing workspace wallets
+          state.wallets = rows;
         } else {
           allOk = false;
           state.walletsSynced = false;
@@ -8123,11 +8131,18 @@ end $$;`;
           if (state.walletsSynced && w.id && !String(w.id).startsWith('w-')) {
             let dq = sb.from('wallets').delete().eq('id', w.id);
             if (wsId) dq = dq.eq('workspace_id', wsId);
-            const { error: delErr } = await dq;
+            const { error: delErr } = await dq.select('id');
             if (delErr) throw delErr;
-          } else {
-            state.wallets = state.wallets.filter(x => (w.id && x.id) ? String(x.id) !== String(w.id) : x.name !== w.name);
-            lsSet(LS_WALLETS_V3, state.wallets);
+          }
+          state.wallets = state.wallets.filter(x => (w.id && x.id) ? String(x.id) !== String(w.id) : x.name !== w.name);
+          const localW = lsGet(LS_WALLETS_V3, null);
+          if (Array.isArray(localW)) {
+            lsSet(LS_WALLETS_V3, localW.filter(x => (w.id && x.id) ? String(x.id) !== String(w.id) : String(x.name || '').toLowerCase() !== String(w.name || '').toLowerCase()));
+          }
+          if (!state.walletsSynced) lsSet(LS_WALLETS_V3, state.wallets);
+          if (Array.isArray(state.baseWalletKeys) && state.baseWalletKeys.length) {
+            state.baseWalletKeys = state.baseWalletKeys.filter(k => String(k) !== String(w.id || '') && String(k) !== String(w.name || ''));
+            lsSet(LS_BASE_WALLETS, state.baseWalletKeys);
           }
 
           const matchesFilter = fVal => fVal && (String(fVal) === String(w.key) || String(fVal) === String(w.name) || (w.id && String(fVal) === String(w.id)));
