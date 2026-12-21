@@ -410,26 +410,38 @@
 
         <!-- WALLET BALANCES & TRANSFER -->
         <section id="wallet-section" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 soft-shadow">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Saldo per Dompet</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Dihitung dari saldo awal, transaksi & transfer</p>
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">Saldo per Dompet</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Ketuk dompet untuk memfilter riwayat transaksi</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="toggle-hidden-wallets-btn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
-                <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> <span id="hidden-wallets-label">Tampilkan tersembunyi</span>
-              </button>
-              <button id="open-quick-wallet-btn" type="button"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Dompet
-              </button>
-              <button id="open-manage-wallets-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
-                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Kelola
-              </button>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button id="open-transfer-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-xs font-semibold transition whitespace-nowrap">
-                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Transfer / Top-Up
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Transfer
               </button>
+              <div class="relative">
+                <button id="wallet-menu-btn" type="button" aria-label="Menu Dompet" title="Menu Dompet"
+                  class="p-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+                <div id="wallet-menu-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-40 animate-modal">
+                  <button id="open-quick-wallet-btn" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-slate-800 flex items-center gap-2.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i> Tambah Dompet
+                  </button>
+                  <button id="open-manage-wallets-btn" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5">
+                    <i data-lucide="settings-2" class="w-4 h-4 text-slate-500 shrink-0"></i> Kelola & Ubah Nama Dompet
+                  </button>
+                  <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+                  <button id="toggle-hidden-wallets-btn" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <i id="toggle-hidden-wallets-icon" data-lucide="eye-off" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                      <span class="truncate">Dompet Tersembunyi</span>
+                    </span>
+                    <span id="hidden-wallets-label" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">OFF</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div id="wallet-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
@@ -511,111 +523,72 @@
           </div>
         </section>
 
-        <!-- TRANSACTIONS LIST -->
-        <section id="tx-history-section" class="scroll-mt-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 soft-shadow space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">Riwayat Transaksi</h3>
-                <div class="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
-                  <button id="hist-prev-month-btn" type="button" title="Bulan sebelumnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <span id="hist-month-label" class="px-2 text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap min-w-[104px] text-center">Bulan Tahun</span>
-                  <button id="hist-next-month-btn" type="button" title="Bulan berikutnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-                <button id="hist-sync-dash-btn" type="button" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition whitespace-nowrap">
-                  <i data-lucide="link-2" class="w-3 h-3"></i> Ikuti Dashboard
+        <!-- TRANSACTIONS LIST (COMPACT MOBILE-FIRST) -->
+        <section id="tx-history-section" class="scroll-mt-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3">
+          <!-- Row 1: Title + Independent Compact Month Nav + Desktop Catat Baru -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Riwayat Transaksi</h3>
+              <button id="hist-sync-dash-btn" type="button" title="Sinkronkan kembali ke bulan Dashboard"
+                class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition whitespace-nowrap shrink-0">
+                <i data-lucide="link-2" class="w-3 h-3"></i><span class="hidden sm:inline">Ikuti Dashboard</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
+                <button id="hist-prev-month-btn" type="button" aria-label="Bulan sebelumnya" title="Bulan sebelumnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+                <span id="hist-month-label" class="px-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap min-w-[68px] sm:min-w-[78px] text-center">Des 2026</span>
+                <button id="hist-next-month-btn" type="button" aria-label="Bulan berikutnya" title="Bulan berikutnya (Riwayat saja)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
-              <p id="tx-list-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Bulan terpilih</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="tx-sort-btn" type="button" title="Ubah urutan tanggal"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
-                <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i> <span id="tx-sort-label">Terbaru (30 → 1)</span>
-              </button>
-              <button id="tx-all-months-btn" type="button" aria-pressed="false"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition whitespace-nowrap">
-                <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i> Semua Bulan
-              </button>
               <button id="list-add-btn" type="button"
-                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition whitespace-nowrap">
+                class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition whitespace-nowrap">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Baru
               </button>
             </div>
           </div>
 
-          <!-- DATE FILTER PRESETS & RANGE -->
-          <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-3 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5" id="tx-date-presets">
-                <button type="button" data-date-mode="today" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Hari Ini</button>
-                <button type="button" data-date-mode="7d" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">7 Hari</button>
-                <button type="button" data-date-mode="month" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Bulan Ini</button>
-                <button type="button" data-date-mode="single" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">1 Tanggal</button>
-                <button type="button" data-date-mode="range" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">Dari – Sampai</button>
-              </div>
-              <button id="tx-show-paylater-btn" type="button" aria-pressed="true"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap">
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Tampilkan item PayLater
-              </button>
+          <!-- Row 2: Search + Compact Sort Icon + Filter Button with Badge -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition" />
             </div>
-
-            <div id="tx-date-single-wrap" class="hidden flex flex-wrap items-center gap-2 pt-0.5">
-              <label for="tx-date-single" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pilih tanggal:</label>
-              <input id="tx-date-single" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
-            </div>
-
-            <div id="tx-date-range-wrap" class="hidden flex flex-wrap items-center gap-2 pt-0.5">
-              <label for="tx-date-start" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Dari:</label>
-              <input id="tx-date-start" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
-              <label for="tx-date-end" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Sampai:</label>
-              <input id="tx-date-end" type="date" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
-            </div>
+            <button id="tx-sort-btn" type="button" aria-label="Urutkan tanggal" title="Urutkan: Terbaru (30 → 1)"
+              class="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i id="tx-sort-icon" data-lucide="arrow-up-down" class="w-4 h-4"></i>
+            </button>
+            <button id="tx-filter-open-btn" type="button"
+              class="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>Filter</span>
+              <span id="tx-filter-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold inline-flex items-center justify-center">0</span>
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
-            <div class="relative lg:col-span-4">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet, barang..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition" />
-            </div>
-            <select id="tx-filter-type" class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs font-medium focus:outline-none">
-              <option value="">Semua Tipe</option>
-              <option value="Pemasukan">Pemasukan</option>
-              <option value="Pengeluaran">Pengeluaran</option>
-              <option value="Transfer">Transfer</option>
-            </select>
-            <select id="tx-filter-category" class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs font-medium focus:outline-none">
-              <option value="">Semua Kategori</option>
-            </select>
-            <select id="tx-filter-wallet" class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs font-medium focus:outline-none">
-              <option value="">Semua Dompet</option>
-            </select>
-            <select id="tx-filter-member" class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-xs font-medium focus:outline-none">
-              <option value="">Semua Anggota</option>
-            </select>
-          </div>
+          <!-- Row 3 (Conditional): Active Filter Chips — hidden when all filters are default -->
+          <div id="tx-active-chips" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
-          <!-- ACTIVE DATE RANGE SUMMARY STRIP -->
-          <div id="tx-range-summary" class="hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-              <span id="tx-range-summary-label" class="font-bold text-slate-700 dark:text-slate-200">Ringkasan Rentang:</span>
+          <!-- Row 4 (Conditional): Active Date Range Summary Strip -->
+          <div id="tx-range-summary" class="hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs">
+              <span id="tx-range-summary-label" class="font-bold text-slate-700 dark:text-slate-200">Ringkasan:</span>
               <span class="text-slate-600 dark:text-slate-300">Masuk: <strong id="tx-sum-inc" class="text-emerald-700 dark:text-emerald-400 tabular-nums">Rp 0</strong></span>
               <span class="text-slate-600 dark:text-slate-300">Keluar: <strong id="tx-sum-exp" class="text-rose-600 dark:text-rose-400 tabular-nums">Rp 0</strong></span>
               <span class="text-slate-600 dark:text-slate-300">Selisih: <strong id="tx-sum-diff" class="text-slate-900 dark:text-white tabular-nums">Rp 0</strong></span>
             </div>
-            <button id="tx-range-reset-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
+            <button id="tx-range-reset-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
               <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset
             </button>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-0.5">
             <span id="tx-count-label">0 transaksi</span>
-            <button id="clear-filters-btn" type="button" class="hidden text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Reset semua filter</button>
+            <span id="tx-sort-caption" class="text-[10px] text-slate-400">Terbaru (30 → 1)</span>
           </div>
 
           <div id="tx-list-container" class="space-y-3"></div>
@@ -1238,6 +1211,7 @@
               <option value="E-Wallet">Jenis: E-Wallet</option>
               <option value="Bank">Jenis: Bank</option>
               <option value="Tunai">Jenis: Tunai</option>
+              <option value="Kartu / E-Money">Jenis: Kartu / E-Money</option>
             </select>
             <select id="new-wallet-icon" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
               <option value="smartphone">Ikon: Smartphone</option>
@@ -1251,7 +1225,7 @@
           <div class="flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 px-1 whitespace-nowrap cursor-pointer">
               <input id="new-wallet-hidden" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-              Sembunyikan dari beranda
+              Sembunyikan (beranda & input baru)
             </label>
             <button id="wallet-submit-btn" type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Simpan</button>
           </div>
@@ -1447,15 +1421,18 @@
         <div>
           <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Dompet</p>
           <input type="hidden" id="qw-type-input" value="E-Wallet" />
-          <div class="grid grid-cols-3 gap-2" id="qw-type-grid">
-            <button type="button" data-qw-type="E-Wallet" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="qw-type-grid">
+            <button type="button" data-qw-type="E-Wallet" class="py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 transition">
               <i data-lucide="smartphone" class="w-4 h-4"></i> E-Wallet
             </button>
-            <button type="button" data-qw-type="Bank" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+            <button type="button" data-qw-type="Bank" class="py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 transition">
               <i data-lucide="landmark" class="w-4 h-4"></i> Bank
             </button>
-            <button type="button" data-qw-type="Tunai" class="py-2 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition">
+            <button type="button" data-qw-type="Tunai" class="py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 transition">
               <i data-lucide="banknote" class="w-4 h-4"></i> Tunai
+            </button>
+            <button type="button" data-qw-type="Kartu / E-Money" class="py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="credit-card" class="w-4 h-4"></i> E-Money
             </button>
           </div>
         </div>
@@ -1469,7 +1446,7 @@
         </div>
         <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
           <input id="qw-hidden" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-          Sembunyikan dari beranda (tetap bisa dipilih di transaksi)
+          Sembunyikan dari beranda & dropdown transaksi baru
         </label>
         <div class="flex gap-2 pt-1">
           <button id="qw-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
@@ -1701,6 +1678,119 @@
     </div>
   </div>
 
+  <!-- MODAL: KONFIRMASI CASCADE RENAME DOMPET -->
+  <div id="wallet-rename-modal" class="hidden fixed inset-0 z-[72] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+          <i data-lucide="replace" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Ubah Nama Dompet?</h3>
+          <p id="wrm-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Dompet Lama → Dompet Baru</p>
+        </div>
+      </div>
+      <div id="wrm-body" class="rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 p-3.5 text-xs text-amber-900 dark:text-amber-200 space-y-1.5 leading-relaxed"></div>
+      <div class="flex gap-2.5">
+        <button id="wrm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+        <button id="wrm-confirm-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Ya, Perbarui Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: FILTER RIWAYAT TRANSAKSI -->
+  <div id="tx-filter-modal" class="hidden fixed inset-0 z-[63] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl animate-modal overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Filter Riwayat</h3>
+        </div>
+        <button id="tx-filter-close-btn" type="button" aria-label="Tutup filter" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Quick Date Presets -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rentang Tanggal</p>
+          <div class="grid grid-cols-3 gap-1.5" id="tx-draft-date-presets">
+            <button type="button" data-draft-date="today" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">Hari Ini</button>
+            <button type="button" data-draft-date="7d" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">7 Hari</button>
+            <button type="button" data-draft-date="month" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">Bulan Ini</button>
+            <button type="button" data-draft-date="all" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">Semua Bulan</button>
+            <button type="button" data-draft-date="single" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">1 Tanggal</button>
+            <button type="button" data-draft-date="range" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition">Dari – Sampai</button>
+          </div>
+          <div id="tx-date-single-wrap" class="hidden pt-1">
+            <label for="tx-date-single" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Pilih tanggal</label>
+            <input id="tx-date-single" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium" />
+          </div>
+          <div id="tx-date-range-wrap" class="hidden grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label for="tx-date-start" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Dari</label>
+              <input id="tx-date-start" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium" />
+            </div>
+            <div>
+              <label for="tx-date-end" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Sampai</label>
+              <input id="tx-date-end" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PayLater Toggle -->
+        <label class="flex items-center justify-between gap-3 rounded-2xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 px-3.5 py-3 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-500 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Tampilkan item PayLater</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">Penanda pembelian non-kas di tanggal beli</p>
+            </div>
+          </div>
+          <input id="tx-draft-show-paylater" type="checkbox" checked class="sr-only peer" />
+          <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-amber-500 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+        </label>
+
+        <!-- Dropdown Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tx-filter-type" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tipe</label>
+            <select id="tx-filter-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+              <option value="">Semua Tipe</option>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-filter-category" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Kategori</label>
+            <select id="tx-filter-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-filter-wallet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dompet</label>
+            <select id="tx-filter-wallet" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+              <option value="">Semua Dompet</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-filter-member" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Anggota</label>
+            <select id="tx-filter-member" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+              <option value="">Semua Anggota</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2.5 shrink-0">
+        <button id="tx-filter-reset-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Reset</button>
+        <button id="tx-filter-apply-btn" type="button" class="flex-[1.5] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Terapkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: RINCIAN RUMUS BATAS AMAN/HARI -->
   <div id="safe-daily-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
@@ -1805,7 +1895,7 @@ alter table public.transactions add column if not exists source_type text;
 alter table public.transactions add column if not exists source_id text;
 alter table public.transactions add column if not exists tx_time text;
 
--- 2. Tabel Dompet Keluarga (Tersinkron + Jenis + Saldo Awal + Sembunyikan)
+-- 2. Tabel Dompet Keluarga (Tersinkron + Jenis + Saldo Awal + Sembunyikan + Penanda Bawaan)
 create table if not exists public.wallets (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
@@ -1813,18 +1903,23 @@ create table if not exists public.wallets (
   wallet_type text not null default 'E-Wallet',
   initial_balance bigint not null default 0,
   is_hidden boolean not null default false,
+  is_base boolean not null default false,
   created_at timestamptz default now()
 );
 alter table public.wallets add column if not exists wallet_type text default 'E-Wallet';
+alter table public.wallets add column if not exists is_hidden boolean default false;
+alter table public.wallets add column if not exists is_base boolean default false;
+alter table public.wallets drop constraint if exists wallets_wallet_type_check;
 
-insert into public.wallets (name, icon, wallet_type, initial_balance, is_hidden) values
-  ('Bank', 'landmark', 'Bank', 0, false),
-  ('Tunai', 'banknote', 'Tunai', 0, false),
-  ('E-Wallet', 'smartphone', 'E-Wallet', 0, false)
+insert into public.wallets (name, icon, wallet_type, initial_balance, is_hidden, is_base) values
+  ('Bank', 'landmark', 'Bank', 0, false, true),
+  ('Tunai', 'banknote', 'Tunai', 0, false, true),
+  ('E-Wallet', 'smartphone', 'E-Wallet', 0, false, true)
 on conflict (name) do nothing;
 update public.wallets set wallet_type = 'Bank' where name = 'Bank' and (wallet_type is null or wallet_type = '');
 update public.wallets set wallet_type = 'Tunai' where name = 'Tunai' and (wallet_type is null or wallet_type = '');
 update public.wallets set wallet_type = 'E-Wallet' where name = 'E-Wallet' and (wallet_type is null or wallet_type = '');
+update public.wallets set is_base = true where name in ('Bank', 'Tunai', 'E-Wallet') and coalesce(is_base, false) = false;
 
 -- 3. Tabel Anggaran Bulanan (Budgets)
 create table if not exists public.budgets (
@@ -2136,6 +2231,7 @@ end $$;`;
       const BASE_EXPENSE_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'expense').map(decorateCategory);
       const BASE_INCOME_CATS = DEFAULT_CATEGORIES_ROWS.filter(r => r.type === 'income').map(decorateCategory);
       const BASE_WALLETS = ['Bank', 'Tunai', 'E-Wallet'];
+      const WALLET_TYPES = ['Bank', 'Tunai', 'E-Wallet', 'Kartu / E-Money'];
       const WALLET_PRESETS = [
         { name: 'ShopeePay', type: 'E-Wallet', icon: 'smartphone' },
         { name: 'GoPay', type: 'E-Wallet', icon: 'smartphone' },
@@ -2146,7 +2242,11 @@ end $$;`;
         { name: 'BCA', type: 'Bank', icon: 'landmark' },
         { name: 'Mandiri', type: 'Bank', icon: 'landmark' },
         { name: 'BRI', type: 'Bank', icon: 'landmark' },
-        { name: 'BNI', type: 'Bank', icon: 'landmark' }
+        { name: 'BNI', type: 'Bank', icon: 'landmark' },
+        { name: 'Flazz', type: 'Kartu / E-Money', icon: 'credit-card' },
+        { name: 'e-Money', type: 'Kartu / E-Money', icon: 'credit-card' },
+        { name: 'Brizzi', type: 'Kartu / E-Money', icon: 'credit-card' },
+        { name: 'TapCash', type: 'Kartu / E-Money', icon: 'credit-card' }
       ];
       const WALLET_TYPE_STYLES = {
         'E-Wallet': {
@@ -2166,12 +2266,18 @@ end $$;`;
           badge: 'bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
           iconWrap: 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300',
           defaultIcon: 'banknote'
+        },
+        'Kartu / E-Money': {
+          card: 'bg-indigo-50/55 dark:bg-indigo-950/25 border-indigo-200/70 dark:border-indigo-800/50',
+          badge: 'bg-indigo-100/90 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300',
+          iconWrap: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300',
+          defaultIcon: 'credit-card'
         }
       };
       const DEFAULT_WALLET_ROWS = [
-        { id: 'w-bank', name: 'Bank', icon: 'landmark', wallet_type: 'Bank', initial_balance: 0, is_hidden: false },
-        { id: 'w-tunai', name: 'Tunai', icon: 'banknote', wallet_type: 'Tunai', initial_balance: 0, is_hidden: false },
-        { id: 'w-ewallet', name: 'E-Wallet', icon: 'smartphone', wallet_type: 'E-Wallet', initial_balance: 0, is_hidden: false }
+        { id: 'w-bank', name: 'Bank', icon: 'landmark', wallet_type: 'Bank', initial_balance: 0, is_hidden: false, is_base: true },
+        { id: 'w-tunai', name: 'Tunai', icon: 'banknote', wallet_type: 'Tunai', initial_balance: 0, is_hidden: false, is_base: true },
+        { id: 'w-ewallet', name: 'E-Wallet', icon: 'smartphone', wallet_type: 'E-Wallet', initial_balance: 0, is_hidden: false, is_base: true }
       ];
       const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -2180,6 +2286,7 @@ end $$;`;
       const LS_PRIVACY = 'fmf_privacy_v2';
       const LS_WALLETS_LEGACY = 'fmf_custom_wallets_v2';
       const LS_WALLETS_V3 = 'fmf_wallets_v3';
+      const LS_BASE_WALLETS = 'fmf_base_wallets_v1';
       const LS_CATS = 'fmf_custom_cats_v2';
       const LS_BUDGETS = 'fmf_budgets_local_v2';
       const LS_GOALS = 'fmf_goals_local_v2';
@@ -2222,6 +2329,10 @@ end $$;`;
         sourceColsSupported: true,
         txTimeColSupported: true,
         walletTypeColSupported: true,
+        walletIsBaseColSupported: true,
+        baseWalletKeys: [],
+        pendingWalletRename: null,
+        draftTxFilters: null,
         privacyMode: false,
         dashCards: { ...DEFAULT_DASH_CARDS },
         lastSafeDailyMeta: null,
@@ -2454,11 +2565,13 @@ end $$;`;
       }
 
       function inferWalletType(name, icon, explicitType) {
-        if (explicitType && ['E-Wallet', 'Bank', 'Tunai'].includes(explicitType)) return explicitType;
-        if (icon === 'landmark' || icon === 'credit-card' || icon === 'piggy-bank') return 'Bank';
+        if (explicitType && WALLET_TYPES.includes(explicitType)) return explicitType;
+        const lower = String(name || '').toLowerCase();
+        if (lower.includes('flazz') || lower.includes('e-money') || lower.includes('emoney') || lower.includes('brizzi') || lower.includes('tapcash') || lower.includes('jakcard')) return 'Kartu / E-Money';
+        if (icon === 'credit-card') return 'Kartu / E-Money';
+        if (icon === 'landmark' || icon === 'piggy-bank') return 'Bank';
         if (icon === 'banknote') return 'Tunai';
         if (icon === 'smartphone') return 'E-Wallet';
-        const lower = String(name || '').toLowerCase();
         if (lower.includes('bank') || lower.includes('bca') || lower.includes('mandiri') || lower.includes('bri') || lower.includes('bni') || lower.includes('bsi') || lower.includes('seabank') || lower.includes('jago') || lower.includes('cimb')) return 'Bank';
         if (lower.includes('tunai') || lower.includes('cash')) return 'Tunai';
         return 'E-Wallet';
@@ -2486,12 +2599,31 @@ end $$;`;
         return base;
       }
 
+      function isBaseWalletObj(w) {
+        if (!w) return false;
+        if (w.is_base) return true;
+        if (BASE_WALLETS.includes(w.name)) return true;
+        const keys = new Set(state.baseWalletKeys || []);
+        if (w.id && keys.has(String(w.id))) return true;
+        if (keys.has(String(w.name))) return true;
+        return false;
+      }
+
+      function rememberBaseWalletKey(key) {
+        if (!key) return;
+        const set = new Set(state.baseWalletKeys || []);
+        set.add(String(key));
+        state.baseWalletKeys = Array.from(set);
+        lsSet(LS_BASE_WALLETS, state.baseWalletKeys);
+      }
+
       function getWalletObjects() {
         const map = new Map();
         (state.wallets.length ? state.wallets : DEFAULT_WALLET_ROWS).forEach(w => {
           if (w && w.name) {
             const icon = VALID_WALLET_ICONS.includes(w.icon) ? w.icon : guessWalletIcon(w.name);
             const wallet_type = inferWalletType(w.name, icon, w.wallet_type);
+            const isBase = isBaseWalletObj(w);
             map.set(w.name, {
               id: w.id || null,
               name: w.name,
@@ -2499,7 +2631,8 @@ end $$;`;
               wallet_type,
               initial_balance: Number(w.initial_balance) || 0,
               is_hidden: Boolean(w.is_hidden),
-              isLocked: BASE_WALLETS.includes(w.name)
+              is_base: isBase,
+              isLocked: isBase
             });
           }
         });
@@ -2508,7 +2641,8 @@ end $$;`;
           [t.wallet, t.to_wallet].forEach(wn => {
             if (wn && !map.has(wn)) {
               const icon = guessWalletIcon(wn);
-              map.set(wn, { id: null, name: wn, icon, wallet_type: inferWalletType(wn, icon, null), initial_balance: 0, is_hidden: false, isLocked: BASE_WALLETS.includes(wn) });
+              const isBase = BASE_WALLETS.includes(wn) || (state.baseWalletKeys || []).includes(wn);
+              map.set(wn, { id: null, name: wn, icon, wallet_type: inferWalletType(wn, icon, null), initial_balance: 0, is_hidden: false, is_base: isBase, isLocked: isBase });
             }
           });
         });
@@ -2516,6 +2650,22 @@ end $$;`;
       }
       function getAllWallets() {
         return getWalletObjects().map(w => w.name);
+      }
+      function getVisibleInputWallets() {
+        const objs = getWalletObjects();
+        const vis = objs.filter(w => !w.is_hidden).map(w => w.name);
+        return vis.length ? vis : objs.map(w => w.name);
+      }
+      function ensureSelectOption(selectEl, val) {
+        if (!selectEl || !val) return;
+        const exists = Array.from(selectEl.options).some(o => o.value === val);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = `${val} (tersembunyi)`;
+          selectEl.appendChild(opt);
+        }
+        selectEl.value = val;
       }
 
       function getCategoriesByType(type) {
@@ -2988,12 +3138,13 @@ end $$;`;
         const allCats = Array.from(new Set([...getCategoriesByType('Pengeluaran').map(c => c.name), ...getCategoriesByType('Pemasukan').map(c => c.name)]));
         document.getElementById('tx-filter-category').innerHTML = `<option value="">Semua Kategori</option>` + allCats.map(c => `<option value="${escapeHtml(c)}" ${state.filters.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
 
-        const wallets = getAllWallets();
-        const wOpts = wallets.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
-        document.getElementById('tx-filter-wallet').innerHTML = `<option value="">Semua Dompet</option>` + wallets.map(w => `<option value="${escapeHtml(w)}" ${state.filters.wallet === w ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('');
+        const walletObjs = getWalletObjects();
+        const inputWallets = getVisibleInputWallets();
+        const wInputOpts = inputWallets.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+        document.getElementById('tx-filter-wallet').innerHTML = `<option value="">Semua Dompet</option>` + walletObjs.map(w => `<option value="${escapeHtml(w.name)}" ${state.filters.wallet === w.name ? 'selected' : ''}>${escapeHtml(w.name)}${w.is_hidden ? ' (tersembunyi)' : ''}</option>`).join('');
         ['tx-wallet', 'trf-from', 'trf-to', 'inst-wallet', 'bill-wallet', 'goal-dep-wallet', 'pay-confirm-wallet', 'plp-wallet'].forEach(id => {
           const el = document.getElementById(id);
-          if (el) { const prev = el.value; el.innerHTML = wOpts; if (prev && wallets.includes(prev)) el.value = prev; }
+          if (el) { const prev = el.value; el.innerHTML = wInputOpts; if (prev && inputWallets.includes(prev)) el.value = prev; }
         });
 
         const expCats = getCategoriesByType('Pengeluaran').map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
@@ -3110,31 +3261,50 @@ end $$;`;
           debtCountEl.className = 'text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate';
         }
 
-        // Hidden wallets toggle button
+        // Hidden wallets toggle inside ⋮ dropdown
         const hiddenBtn = document.getElementById('toggle-hidden-wallets-btn');
         if (hiddenBtn) {
-          hiddenBtn.classList.toggle('hidden', hiddenCount === 0);
           const lbl = document.getElementById('hidden-wallets-label');
-          if (lbl) lbl.textContent = state.showHiddenWallets ? 'Sembunyikan lagi' : `${hiddenCount} tersembunyi`;
+          const ic = document.getElementById('toggle-hidden-wallets-icon');
+          if (lbl) {
+            if (hiddenCount === 0) {
+              lbl.textContent = '0';
+              lbl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-400 shrink-0';
+            } else if (state.showHiddenWallets) {
+              lbl.textContent = `ON (${hiddenCount})`;
+              lbl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0';
+            } else {
+              lbl.textContent = `OFF (${hiddenCount})`;
+              lbl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0';
+            }
+          }
+          if (ic) ic.setAttribute('data-lucide', state.showHiddenWallets ? 'eye' : 'eye-off');
         }
 
         const visibleWallets = walletObjs.filter(w => state.showHiddenWallets || !w.is_hidden);
         const wGrid = document.getElementById('wallet-cards-grid');
         if (!visibleWallets.length) {
-          wGrid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-500">Semua dompet sedang disembunyikan. Klik tombol di atas untuk menampilkan.</div>`;
+          wGrid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-500">Semua dompet sedang disembunyikan. Buka menu <strong>⋮</strong> untuk menampilkannya kembali.</div>`;
         } else {
           wGrid.innerHTML = visibleWallets.map(w => {
             const bal = walletBalances[w.name] || 0;
             const ws = getWalletStyle(w);
+            const isActiveFilter = state.filters.wallet === w.name;
+            const showTypeBadge = String(w.wallet_type || '').trim().toLowerCase() !== String(w.name || '').trim().toLowerCase();
             return `
-              <div class="rounded-2xl border ${w.is_hidden ? 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 opacity-75' : ws.card} p-3.5 transition">
+              <div role="button" tabindex="0" data-filter-wallet="${escapeHtml(w.name)}" title="Klik untuk ${isActiveFilter ? 'lepas filter' : 'filter riwayat'} dompet ${escapeHtml(w.name)}"
+                class="rounded-2xl border cursor-pointer transition hover:shadow-sm ${
+                  isActiveFilter
+                    ? 'ring-2 ring-emerald-500/70 border-emerald-500 ' + ws.card
+                    : (w.is_hidden ? 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 opacity-75 hover:border-slate-400' : ws.card + ' hover:border-emerald-300 dark:hover:border-emerald-700')
+                } p-3.5">
                 <div class="flex items-start justify-between gap-2 mb-2">
                   <div class="min-w-0">
                     <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
                       ${escapeHtml(w.name)}
                       ${w.is_hidden ? `<i data-lucide="eye-off" class="w-3 h-3 text-slate-400 shrink-0"></i>` : ''}
                     </span>
-                    <span class="inline-block mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md ${ws.badge}">${escapeHtml(w.wallet_type)}</span>
+                    ${showTypeBadge ? `<span class="inline-block mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md ${ws.badge}">${escapeHtml(w.wallet_type)}</span>` : ''}
                   </div>
                   <div class="w-7 h-7 rounded-lg ${ws.iconWrap} flex items-center justify-center shrink-0">
                     <i data-lucide="${w.icon}" class="w-3.5 h-3.5"></i>
@@ -3145,6 +3315,11 @@ end $$;`;
               </div>
             `;
           }).join('');
+          wGrid.querySelectorAll('[data-filter-wallet]').forEach(card => {
+            const act = () => toggleWalletHistoryFilter(card.dataset.filterWallet);
+            card.addEventListener('click', act);
+            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+          });
         }
 
         renderSafeDailyCard(netTotal, todayExp, daysInMonth, ty, tm, td);
@@ -4023,61 +4198,213 @@ end $$;`;
       // ============================================================
       // RENDERING: TRANSACTIONS LIST (Filters, Indep. Month, Sort, Grouping, PayLater)
       // ============================================================
+      function toggleWalletHistoryFilter(walletName) {
+        if (!walletName) return;
+        if (state.activeTab !== 'dashboard') switchTab('dashboard');
+        if (state.filters.wallet === walletName) {
+          state.filters.wallet = '';
+          showToast(`Filter dompet "${walletName}" dilepas.`, 'info');
+        } else {
+          state.filters.wallet = walletName;
+          const sec = document.getElementById('tx-history-section');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        renderSummaryAndWallets();
+        renderTransactionsList();
+        safeCreateIcons({ nodes: [document.getElementById('wallet-cards-grid'), document.getElementById('tx-active-chips')].filter(Boolean) });
+      }
+
+      function getActiveFilterChips() {
+        const chips = [];
+        const f = state.filters;
+        // Note: default 'Bulan Ini' (dateMode === '' or 'month' without allMonths) and showPaylaterInHistory === true are NOT counted
+        if (f.allMonths) {
+          chips.push({ key: 'allMonths', label: 'Semua Bulan' });
+        } else if (f.dateMode === 'today') {
+          chips.push({ key: 'dateMode', label: 'Hari Ini' });
+        } else if (f.dateMode === '7d') {
+          chips.push({ key: 'dateMode', label: '7 Hari' });
+        } else if (f.dateMode === 'single' && f.dateSingle) {
+          chips.push({ key: 'dateMode', label: formatShortDate(f.dateSingle) });
+        } else if (f.dateMode === 'range') {
+          const ri = getHistoryDateRange();
+          chips.push({ key: 'dateMode', label: ri ? ri.label : 'Rentang Tanggal' });
+        }
+        if (!state.showPaylaterInHistory) {
+          chips.push({ key: 'hidePaylater', label: 'PayLater OFF' });
+        }
+        if (f.type) chips.push({ key: 'type', label: f.type });
+        if (f.category) chips.push({ key: 'category', label: f.category });
+        if (f.wallet) chips.push({ key: 'wallet', label: f.wallet });
+        if (f.member) chips.push({ key: 'member', label: f.member });
+        return chips;
+      }
+
+      function renderActiveFilterChipsAndBadge() {
+        const chips = getActiveFilterChips();
+        const badge = document.getElementById('tx-filter-badge');
+        const openBtn = document.getElementById('tx-filter-open-btn');
+        const chipBar = document.getElementById('tx-active-chips');
+
+        if (badge) {
+          badge.textContent = String(chips.length);
+          badge.classList.toggle('hidden', chips.length === 0);
+        }
+        if (openBtn) {
+          openBtn.className = chips.length > 0
+            ? 'shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-emerald-500/70 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition whitespace-nowrap'
+            : 'shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap';
+        }
+        if (!chipBar) return;
+        if (!chips.length) {
+          chipBar.innerHTML = '';
+          chipBar.classList.add('hidden');
+          return;
+        }
+        chipBar.classList.remove('hidden');
+        chipBar.innerHTML = chips.map(c => `
+          <button type="button" data-rm-chip="${escapeHtml(c.key)}"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
+            <span class="truncate max-w-[140px]">${escapeHtml(c.label)}</span>
+            <span class="font-bold opacity-70">&times;</span>
+          </button>
+        `).join('') + `
+          <button type="button" id="tx-chips-reset-btn" class="px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 dark:text-slate-400 transition">Reset</button>
+        `;
+        chipBar.querySelectorAll('[data-rm-chip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.rmChip;
+            if (k === 'allMonths') state.filters.allMonths = false;
+            else if (k === 'dateMode') {
+              state.filters.dateMode = '';
+              state.filters.dateSingle = '';
+              state.filters.dateStart = '';
+              state.filters.dateEnd = '';
+            } else if (k === 'hidePaylater') {
+              state.showPaylaterInHistory = true;
+              lsSet(LS_HIST_SHOW_PL, true);
+            } else {
+              state.filters[k] = '';
+            }
+            renderSummaryAndWallets();
+            renderTransactionsList();
+          });
+        });
+        chipBar.querySelector('#tx-chips-reset-btn')?.addEventListener('click', resetAllTxFilters);
+      }
+
+      function resetAllTxFilters() {
+        state.filters = { search: '', type: '', category: '', wallet: '', member: '', allMonths: false, dateMode: '', dateSingle: '', dateStart: '', dateEnd: '' };
+        state.showPaylaterInHistory = true;
+        lsSet(LS_HIST_SHOW_PL, true);
+        const sEl = document.getElementById('tx-search');
+        if (sEl) sEl.value = '';
+        renderSummaryAndWallets();
+        renderTransactionsList();
+      }
+
+      function syncDraftFilterSheetUI() {
+        const d = state.draftTxFilters;
+        if (!d) return;
+        const activePreset = d.allMonths ? 'all' : (d.dateMode || 'month');
+        document.querySelectorAll('#tx-draft-date-presets [data-draft-date]').forEach(btn => {
+          const active = activePreset === btn.dataset.draftDate;
+          btn.className = active
+            ? 'px-2.5 py-2 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs font-bold transition shadow-xs'
+            : 'px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition';
+        });
+        document.getElementById('tx-date-single-wrap')?.classList.toggle('hidden', d.dateMode !== 'single');
+        document.getElementById('tx-date-range-wrap')?.classList.toggle('hidden', d.dateMode !== 'range');
+        const elS = document.getElementById('tx-date-single');
+        const elSt = document.getElementById('tx-date-start');
+        const elEn = document.getElementById('tx-date-end');
+        if (elS) elS.value = d.dateSingle || '';
+        if (elSt) elSt.value = d.dateStart || '';
+        if (elEn) elEn.value = d.dateEnd || '';
+        const plChk = document.getElementById('tx-draft-show-paylater');
+        if (plChk) plChk.checked = Boolean(d.showPaylater);
+        const selT = document.getElementById('tx-filter-type');
+        const selC = document.getElementById('tx-filter-category');
+        const selW = document.getElementById('tx-filter-wallet');
+        const selM = document.getElementById('tx-filter-member');
+        if (selT) selT.value = d.type || '';
+        if (selC) selC.value = d.category || '';
+        if (selW) selW.value = d.wallet || '';
+        if (selM) selM.value = d.member || '';
+      }
+
+      function openTxFilterSheet() {
+        populateSelectors();
+        state.draftTxFilters = {
+          type: state.filters.type || '',
+          category: state.filters.category || '',
+          wallet: state.filters.wallet || '',
+          member: state.filters.member || '',
+          allMonths: Boolean(state.filters.allMonths),
+          dateMode: state.filters.dateMode || '',
+          dateSingle: state.filters.dateSingle || '',
+          dateStart: state.filters.dateStart || '',
+          dateEnd: state.filters.dateEnd || '',
+          showPaylater: state.showPaylaterInHistory !== false
+        };
+        syncDraftFilterSheetUI();
+        const modal = document.getElementById('tx-filter-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          safeCreateIcons({ nodes: [modal] });
+        }
+      }
+
+      function closeTxFilterSheet() {
+        state.draftTxFilters = null;
+        document.getElementById('tx-filter-modal')?.classList.add('hidden');
+      }
+
+      function applyTxFilterSheet() {
+        if (!state.draftTxFilters) return;
+        const d = state.draftTxFilters;
+        state.filters.type = d.type || '';
+        state.filters.category = d.category || '';
+        state.filters.wallet = d.wallet || '';
+        state.filters.member = d.member || '';
+        state.filters.allMonths = Boolean(d.allMonths);
+        state.filters.dateMode = d.allMonths ? '' : (d.dateMode === 'month' ? '' : (d.dateMode || ''));
+        state.filters.dateSingle = state.filters.dateMode === 'single' ? (d.dateSingle || getTodayISO()) : '';
+        state.filters.dateStart = state.filters.dateMode === 'range' ? (d.dateStart || '') : '';
+        state.filters.dateEnd = state.filters.dateMode === 'range' ? (d.dateEnd || '') : '';
+        state.showPaylaterInHistory = Boolean(d.showPaylater);
+        lsSet(LS_HIST_SHOW_PL, state.showPaylaterInHistory);
+        closeTxFilterSheet();
+        renderSummaryAndWallets();
+        renderTransactionsList();
+      }
+
       function renderTransactionsList() {
         const container = document.getElementById('tx-list-container');
         const allMonths = state.filters.allMonths;
         const rangeInfo = getHistoryDateRange();
         const isDiverged = state.historyMonth !== state.selectedMonth || state.historyYear !== state.selectedYear;
 
-        // Independent History month navigator
+        // Independent History month navigator (compact "Des 2026")
         const hLbl = document.getElementById('hist-month-label');
         if (hLbl) hLbl.textContent = `${MONTHS_SHORT[state.historyMonth - 1]} ${state.historyYear}`;
         const syncBtn = document.getElementById('hist-sync-dash-btn');
         if (syncBtn) syncBtn.classList.toggle('hidden', !isDiverged);
 
-        // Sort button label & icon
-        const sortLbl = document.getElementById('tx-sort-label');
+        // Sort icon button tooltip & caption
+        const sortLabel = state.historySort === 'desc' ? 'Terbaru (30 → 1)' : 'Terlama (1 → 30)';
         const sortBtn = document.getElementById('tx-sort-btn');
-        if (sortLbl) sortLbl.textContent = state.historySort === 'desc' ? 'Terbaru (30 → 1)' : 'Terlama (1 → 30)';
+        const sortCap = document.getElementById('tx-sort-caption');
+        if (sortCap) sortCap.textContent = sortLabel;
         if (sortBtn) {
-          const ic = sortBtn.querySelector('i');
-          if (ic) ic.setAttribute('data-lucide', state.historySort === 'desc' ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide');
+          sortBtn.setAttribute('title', `Urutkan: ${sortLabel}`);
+          sortBtn.classList.toggle('border-emerald-500/60', state.historySort === 'asc');
+          sortBtn.classList.toggle('text-emerald-700', state.historySort === 'asc');
+          sortBtn.classList.toggle('dark:text-emerald-400', state.historySort === 'asc');
         }
 
-        // Subtitle
-        const subEl = document.getElementById('tx-list-subtitle');
-        if (subEl) {
-          if (rangeInfo) subEl.textContent = `Filter tanggal: ${rangeInfo.label}`;
-          else if (allMonths) subEl.textContent = 'Menampilkan seluruh bulan & tahun';
-          else subEl.textContent = `Periode Riwayat: ${MONTHS_ID[state.historyMonth - 1]} ${state.historyYear}${isDiverged ? ' (terpisah dari Dashboard)' : ''}`;
-        }
-
-        // Preset buttons styling
-        document.querySelectorAll('#tx-date-presets [data-date-mode]').forEach(btn => {
-          const active = state.filters.dateMode === btn.dataset.dateMode;
-          btn.className = active
-            ? 'px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap shadow-xs'
-            : 'px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition whitespace-nowrap';
-        });
-        document.getElementById('tx-date-single-wrap')?.classList.toggle('hidden', state.filters.dateMode !== 'single');
-        document.getElementById('tx-date-range-wrap')?.classList.toggle('hidden', state.filters.dateMode !== 'range');
-
-        // PayLater toggle styling
-        const plBtn = document.getElementById('tx-show-paylater-btn');
-        if (plBtn) {
-          plBtn.setAttribute('aria-pressed', String(state.showPaylaterInHistory));
-          plBtn.className = state.showPaylaterInHistory
-            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold transition whitespace-nowrap'
-            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition whitespace-nowrap';
-        }
-
-        const allBtn = document.getElementById('tx-all-months-btn');
-        if (allBtn) {
-          allBtn.setAttribute('aria-pressed', String(allMonths && !rangeInfo));
-          allBtn.className = (allMonths && !rangeInfo)
-            ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs font-semibold transition whitespace-nowrap'
-            : 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition whitespace-nowrap';
-        }
+        // Badge count & conditional active filter chips
+        renderActiveFilterChipsAndBadge();
 
         const histPeriod = getHistoryPeriodKey();
         const matchesDate = d => {
@@ -4142,8 +4469,6 @@ end $$;`;
           }
         }
 
-        const hasFilter = Boolean(q || state.filters.type || state.filters.category || state.filters.wallet || state.filters.member || allMonths || rangeInfo);
-        document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasFilter);
         document.getElementById('tx-count-label').textContent = plFiltered.length
           ? `Menampilkan ${cashFiltered.length} transaksi kas + ${plFiltered.length} item PayLater`
           : `Menampilkan ${cashFiltered.length} transaksi`;
@@ -4156,7 +4481,7 @@ end $$;`;
 
         if (!combined.length) {
           container.innerHTML = `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada transaksi yang cocok.</div>`;
-          safeCreateIcons({ nodes: [document.getElementById('tx-sort-btn'), document.getElementById('tx-show-paylater-btn')].filter(Boolean) });
+          safeCreateIcons({ nodes: [document.getElementById('tx-active-chips')].filter(Boolean) });
           return;
         }
 
@@ -4286,7 +4611,7 @@ end $$;`;
             </div>`;
         }).join('');
 
-        safeCreateIcons({ nodes: [container, document.getElementById('tx-sort-btn'), document.getElementById('tx-show-paylater-btn')].filter(Boolean) });
+        safeCreateIcons({ nodes: [container, document.getElementById('tx-active-chips')].filter(Boolean) });
         container.querySelectorAll('[data-jump-pl]').forEach(b => b.addEventListener('click', () => jumpToPaylaterBill(b.dataset.jumpPl)));
         container.querySelectorAll('[data-view-receipt]').forEach(b => b.addEventListener('click', () => {
           const tx = state.transactions.find(x => String(x.id) === b.dataset.viewReceipt);
@@ -5366,7 +5691,7 @@ end $$;`;
           document.getElementById('tx-date').value = existing.date || getTodayISO();
           document.getElementById('tx-time').value = isDuplicate ? getCurrentTimeHHMM() : (normalizeTimeHHMM(existing.tx_time) || '');
           document.getElementById('tx-amount').value = formatNumberDots(existing.amount);
-          document.getElementById('tx-wallet').value = existing.wallet || getAllWallets()[0];
+          ensureSelectOption(document.getElementById('tx-wallet'), existing.wallet || getVisibleInputWallets()[0]);
           document.getElementById('tx-category-input').value = existing.category;
           document.getElementById('tx-note').value = existing.note || '';
           setTxType(existing.type);
@@ -5465,8 +5790,8 @@ end $$;`;
           document.getElementById('transfer-modal-title').textContent = 'Edit Transfer Antar Dompet';
           document.getElementById('transfer-submit-btn').textContent = 'Perbarui Transfer';
           document.getElementById('trf-edit-id').value = existing.id;
-          document.getElementById('trf-from').value = existing.wallet || ws[0];
-          document.getElementById('trf-to').value = existing.to_wallet || ws[1] || ws[0];
+          ensureSelectOption(document.getElementById('trf-from'), existing.wallet || ws[0]);
+          ensureSelectOption(document.getElementById('trf-to'), existing.to_wallet || ws[1] || ws[0]);
           document.getElementById('trf-amount').value = formatNumberDots(existing.amount);
           document.getElementById('trf-admin-fee').value = '0';
           document.getElementById('trf-date').value = existing.date || getTodayISO();
@@ -5892,6 +6217,7 @@ end $$;`;
       function iconForWalletType(type) {
         if (type === 'Bank') return 'landmark';
         if (type === 'Tunai') return 'banknote';
+        if (type === 'Kartu / E-Money') return 'credit-card';
         return 'smartphone';
       }
 
@@ -5919,18 +6245,19 @@ end $$;`;
       }
 
       function setQuickWalletType(type) {
-        const safeType = ['E-Wallet', 'Bank', 'Tunai'].includes(type) ? type : 'E-Wallet';
+        const safeType = WALLET_TYPES.includes(type) ? type : 'E-Wallet';
         document.getElementById('qw-type-input').value = safeType;
         const styleMap = {
           'E-Wallet': 'border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
           'Bank': 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
-          'Tunai': 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+          'Tunai': 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
+          'Kartu / E-Money': 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
         };
         document.querySelectorAll('#qw-type-grid [data-qw-type]').forEach(btn => {
           const active = btn.dataset.qwType === safeType;
           btn.className = active
-            ? `py-2 px-2 rounded-xl border-2 text-xs font-bold flex flex-col items-center gap-1 transition ${styleMap[btn.dataset.qwType]}`
-            : 'py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex flex-col items-center gap-1 hover:bg-slate-50 transition';
+            ? `py-2 px-2 rounded-xl border-2 text-[11px] font-bold flex flex-col items-center gap-1 transition ${styleMap[btn.dataset.qwType]}`
+            : 'py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex flex-col items-center gap-1 hover:bg-slate-50 transition';
         });
       }
 
@@ -5949,55 +6276,235 @@ end $$;`;
         setTimeout(() => document.getElementById('qw-name')?.focus(), 80);
       }
 
-      async function saveWalletRecord({ editId = '', name, wallet_type, icon, initial_balance = 0, is_hidden = false }) {
+      function countWalletReferences(oldName) {
+        const txWallet = state.transactions.filter(t => t.wallet === oldName).length;
+        const txToWallet = state.transactions.filter(t => t.to_wallet === oldName).length;
+        const bills = state.recurringBills.filter(b => b.wallet === oldName).length;
+        const installments = state.installments.filter(i => i.wallet === oldName).length;
+        const paylaterPayments = state.paylaterPayments.filter(p => p.wallet === oldName).length;
+        const templates = state.quickTemplates.filter(q => q.wallet === oldName).length;
+        const total = txWallet + txToWallet + bills + installments + paylaterPayments + templates;
+        return { txWallet, txToWallet, bills, installments, paylaterPayments, templates, total };
+      }
+
+      function validateWalletDuplicateName(cleanName, existing = null) {
+        const targetLower = String(cleanName || '').trim().toLowerCase();
+        if (!targetLower) return 'Nama dompet wajib diisi.';
+        const conflict = getWalletObjects().find(w => {
+          if (existing) {
+            if (existing.id && w.id && String(w.id) === String(existing.id)) return false;
+            if (w.name === existing.name) return false;
+          }
+          return String(w.name || '').trim().toLowerCase() === targetLower;
+        });
+        if (conflict) return `Nama dompet "${cleanName}" sudah dipakai. Gunakan nama lain.`;
+        return '';
+      }
+
+      async function updateWalletDbRow(existing, payload) {
+        let dbPayload = { ...payload };
+        if (!state.walletTypeColSupported) delete dbPayload.wallet_type;
+        if (!state.walletIsBaseColSupported) delete dbPayload.is_base;
+        let { error } = await sb.from('wallets').update(dbPayload).eq('id', existing.id);
+        if (error && String(error.message || '').includes('wallet_type')) {
+          state.walletTypeColSupported = false;
+          delete dbPayload.wallet_type;
+          ({ error } = await sb.from('wallets').update(dbPayload).eq('id', existing.id));
+        }
+        if (error && String(error.message || '').includes('is_base')) {
+          state.walletIsBaseColSupported = false;
+          delete dbPayload.is_base;
+          ({ error } = await sb.from('wallets').update(dbPayload).eq('id', existing.id));
+        }
+        if (error) throw error;
+      }
+
+      async function insertWalletDbRow(payload) {
+        let dbPayload = { ...payload };
+        if (!state.walletTypeColSupported) delete dbPayload.wallet_type;
+        if (!state.walletIsBaseColSupported) delete dbPayload.is_base;
+        let { error } = await sb.from('wallets').insert(dbPayload);
+        if (error && String(error.message || '').includes('wallet_type')) {
+          state.walletTypeColSupported = false;
+          delete dbPayload.wallet_type;
+          ({ error } = await sb.from('wallets').insert(dbPayload));
+        }
+        if (error && String(error.message || '').includes('is_base')) {
+          state.walletIsBaseColSupported = false;
+          delete dbPayload.is_base;
+          ({ error } = await sb.from('wallets').insert(dbPayload));
+        }
+        if (error) throw error;
+      }
+
+      async function cascadeUpdateWalletReferences(oldName, newName) {
+        if (!oldName || !newName || oldName === newName) return;
+        const safeDbUpdate = async (table, col) => {
+          try {
+            const patch = {};
+            patch[col] = newName;
+            await sb.from(table).update(patch).eq(col, oldName);
+          } catch (e) { /* table/col may not exist yet */ }
+        };
+        await safeDbUpdate('transactions', 'wallet');
+        await safeDbUpdate('transactions', 'to_wallet');
+        if (state.extrasSynced) {
+          await safeDbUpdate('recurring_bills', 'wallet');
+          await safeDbUpdate('installments', 'wallet');
+        }
+        if (state.paylaterSynced) {
+          await safeDbUpdate('paylater_payments', 'wallet');
+        }
+        if (state.templatesSynced) {
+          await safeDbUpdate('quick_templates', 'wallet');
+        }
+
+        // Update local memory + localStorage fallback immediately
+        state.transactions.forEach(t => {
+          if (t.wallet === oldName) t.wallet = newName;
+          if (t.to_wallet === oldName) t.to_wallet = newName;
+        });
+        state.recurringBills.forEach(b => { if (b.wallet === oldName) b.wallet = newName; });
+        state.installments.forEach(i => { if (i.wallet === oldName) i.wallet = newName; });
+        state.paylaterPayments.forEach(p => { if (p.wallet === oldName) p.wallet = newName; });
+        state.quickTemplates.forEach(q => { if (q.wallet === oldName) q.wallet = newName; });
+        if (!state.extrasSynced) {
+          lsSet(LS_BILLS, state.recurringBills);
+          lsSet(LS_INST, state.installments);
+        }
+        if (!state.paylaterSynced) lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+        if (!state.templatesSynced) lsSet(LS_TEMPLATES, state.quickTemplates);
+
+        // Keep active Riwayat wallet filter synchronized to the renamed wallet
+        if (state.filters.wallet === oldName) state.filters.wallet = newName;
+        if (state.draftTxFilters && state.draftTxFilters.wallet === oldName) state.draftTxFilters.wallet = newName;
+      }
+
+      async function saveWalletRecord({ editId = '', name, wallet_type, icon, initial_balance = 0, is_hidden = false, skipRenameConfirm = false }) {
         const cleanName = String(name || '').trim();
         if (!cleanName) throw new Error('Nama dompet wajib diisi.');
-        const safeType = ['E-Wallet', 'Bank', 'Tunai'].includes(wallet_type) ? wallet_type : inferWalletType(cleanName, icon, null);
+        const safeType = WALLET_TYPES.includes(wallet_type) ? wallet_type : inferWalletType(cleanName, icon, null);
         const safeIcon = VALID_WALLET_ICONS.includes(icon) ? icon : iconForWalletType(safeType);
-        const payload = { name: cleanName, icon: safeIcon, wallet_type: safeType, initial_balance: Number(initial_balance) || 0, is_hidden: Boolean(is_hidden) };
 
         if (editId) {
           const existing = getWalletObjects().find(w => (w.id && String(w.id) === String(editId)) || w.name === editId);
-          if (existing && existing.isLocked && existing.name !== cleanName) {
-            throw new Error(`Nama dompet bawaan "${existing.name}" terkunci agar riwayat tetap rapi.`);
+          if (!existing) throw new Error('Dompet tidak ditemukan.');
+          const dupMsg = validateWalletDuplicateName(cleanName, existing);
+          if (dupMsg) throw new Error(dupMsg);
+
+          const isBase = isBaseWalletObj(existing);
+          const payload = {
+            name: cleanName,
+            icon: safeIcon,
+            wallet_type: safeType,
+            initial_balance: Number(initial_balance) || 0,
+            is_hidden: Boolean(is_hidden),
+            is_base: isBase
+          };
+
+          if (existing.name !== cleanName && !skipRenameConfirm) {
+            openWalletRenameModal(existing, payload);
+            return 'confirm_rename';
           }
-          if (state.walletsSynced && existing && existing.id && !String(existing.id).startsWith('w-')) {
-            const dbPayload = state.walletTypeColSupported ? payload : { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
-            let { error } = await sb.from('wallets').update(dbPayload).eq('id', existing.id);
-            if (error && String(error.message || '').includes('wallet_type')) {
-              state.walletTypeColSupported = false;
-              const fb = { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
-              ({ error } = await sb.from('wallets').update(fb).eq('id', existing.id));
-            }
-            if (error) throw error;
-            if (existing.name !== cleanName) {
-              await sb.from('transactions').update({ wallet: cleanName }).eq('wallet', existing.name);
-              await sb.from('transactions').update({ to_wallet: cleanName }).eq('to_wallet', existing.name);
-            }
+
+          if (state.walletsSynced && existing.id && !String(existing.id).startsWith('w-')) {
+            await updateWalletDbRow(existing, payload);
           } else {
-            const idx = state.wallets.findIndex(w => w.name === (existing ? existing.name : editId));
+            const idx = state.wallets.findIndex(w => (existing.id && w.id === existing.id) || w.name === existing.name);
             if (idx >= 0) state.wallets[idx] = { ...state.wallets[idx], ...payload };
+            else state.wallets.push({ id: existing.id || 'w-' + Date.now(), ...payload });
             lsSet(LS_WALLETS_V3, state.wallets);
+          }
+          if (isBase) {
+            rememberBaseWalletKey(existing.id || cleanName);
+            rememberBaseWalletKey(cleanName);
+          }
+          if (existing.name !== cleanName) {
+            await cascadeUpdateWalletReferences(existing.name, cleanName);
           }
           return 'updated';
         } else {
-          if (getAllWallets().some(w => w.toLowerCase() === cleanName.toLowerCase())) {
-            throw new Error(`Dompet "${cleanName}" sudah ada.`);
-          }
+          const dupMsg = validateWalletDuplicateName(cleanName, null);
+          if (dupMsg) throw new Error(dupMsg);
+          const payload = { name: cleanName, icon: safeIcon, wallet_type: safeType, initial_balance: Number(initial_balance) || 0, is_hidden: Boolean(is_hidden), is_base: false };
           if (state.walletsSynced) {
-            const dbPayload = state.walletTypeColSupported ? payload : { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
-            let { error } = await sb.from('wallets').insert(dbPayload);
-            if (error && String(error.message || '').includes('wallet_type')) {
-              state.walletTypeColSupported = false;
-              const fb = { name: payload.name, icon: payload.icon, initial_balance: payload.initial_balance, is_hidden: payload.is_hidden };
-              ({ error } = await sb.from('wallets').insert(fb));
-            }
-            if (error) throw error;
+            await insertWalletDbRow(payload);
           } else {
             state.wallets.push({ id: 'w-' + Date.now(), ...payload });
             lsSet(LS_WALLETS_V3, state.wallets);
           }
           return 'created';
+        }
+      }
+
+      function openWalletRenameModal(existing, payload) {
+        const refs = countWalletReferences(existing.name);
+        state.pendingWalletRename = { existing, payload, refs };
+        document.getElementById('wrm-subtitle').textContent = `${existing.name} → ${payload.name}`;
+        const lines = [];
+        if (refs.txWallet > 0) lines.push(`• <strong>${refs.txWallet}</strong> transaksi utama`);
+        if (refs.txToWallet > 0) lines.push(`• <strong>${refs.txToWallet}</strong> transfer masuk`);
+        if (refs.bills > 0) lines.push(`• <strong>${refs.bills}</strong> tagihan rutin`);
+        if (refs.installments > 0) lines.push(`• <strong>${refs.installments}</strong> cicilan lama`);
+        if (refs.paylaterPayments > 0) lines.push(`• <strong>${refs.paylaterPayments}</strong> pembayaran PayLater`);
+        if (refs.templates > 0) lines.push(`• <strong>${refs.templates}</strong> template favorit`);
+        const body = document.getElementById('wrm-body');
+        if (refs.total > 0) {
+          body.innerHTML = `<p>Mengubah nama <strong>${escapeHtml(existing.name)}</strong> menjadi <strong>${escapeHtml(payload.name)}</strong> akan ikut memperbarui <strong>${refs.total} data terkait</strong> agar saldo & riwayat tetap cocok:</p><div class="pt-1 space-y-0.5">${lines.join('<br/>')}</div>`;
+        } else {
+          body.innerHTML = `<p>Belum ada transaksi atau tagihan yang memakai <strong>${escapeHtml(existing.name)}</strong>. Nama dompet akan langsung diubah menjadi <strong>${escapeHtml(payload.name)}</strong>.</p>`;
+        }
+        const modal = document.getElementById('wallet-rename-modal');
+        modal.classList.remove('hidden');
+        safeCreateIcons({ nodes: [modal] });
+      }
+
+      async function executeCascadeWalletRename() {
+        const p = state.pendingWalletRename;
+        if (!p) return;
+        const btn = document.getElementById('wrm-confirm-btn');
+        btn.disabled = true;
+        try {
+          await saveWalletRecord({
+            editId: p.existing.id || p.existing.name,
+            name: p.payload.name,
+            wallet_type: p.payload.wallet_type,
+            icon: p.payload.icon,
+            initial_balance: p.payload.initial_balance,
+            is_hidden: p.payload.is_hidden,
+            skipRenameConfirm: true
+          });
+          document.getElementById('wallet-rename-modal').classList.add('hidden');
+          state.pendingWalletRename = null;
+          resetWalletForm();
+          await fetchAllData();
+          renderCustomModalLists();
+          showToast(`Dompet diubah menjadi "${p.payload.name}" (${p.refs.total} data ikut diperbarui)!`);
+        } catch (err) {
+          showToast('Gagal mengubah nama dompet: ' + (err.message || err), 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function toggleWalletHiddenQuick(wallet) {
+        if (!wallet) return;
+        const nextHidden = !wallet.is_hidden;
+        try {
+          await saveWalletRecord({
+            editId: wallet.id || wallet.name,
+            name: wallet.name,
+            wallet_type: wallet.wallet_type,
+            icon: wallet.icon,
+            initial_balance: wallet.initial_balance,
+            is_hidden: nextHidden,
+            skipRenameConfirm: true
+          });
+          await fetchAllData();
+          renderCustomModalLists();
+          showToast(nextHidden ? `Dompet "${wallet.name}" disembunyikan.` : `Dompet "${wallet.name}" ditampilkan kembali.`, 'info');
+        } catch (err) {
+          showToast('Gagal mengubah status dompet: ' + (err.message || err), 'error');
         }
       }
 
@@ -6027,8 +6534,9 @@ end $$;`;
         const wContainer = document.getElementById('custom-wallets-list');
         wContainer.innerHTML = wList.map(w => {
           const ws = getWalletStyle(w);
+          const showTypeBadge = String(w.wallet_type || '').trim().toLowerCase() !== String(w.name || '').trim().toLowerCase();
           return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${w.is_hidden ? 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 opacity-80' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-lg ${ws.iconWrap} flex items-center justify-center shrink-0">
                 <i data-lucide="${w.icon}" class="w-4 h-4"></i>
@@ -6036,16 +6544,20 @@ end $$;`;
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
                   ${escapeHtml(w.name)}
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${ws.badge}">${escapeHtml(w.wallet_type)}</span>
+                  ${showTypeBadge ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${ws.badge}">${escapeHtml(w.wallet_type)}</span>` : ''}
                   ${w.is_hidden ? `<span class="text-[10px] font-medium text-slate-400">(disembunyikan)</span>` : ''}
                 </p>
                 <p class="text-[10px] text-slate-500 tabular-nums">Saldo awal: ${fmtMoney(w.initial_balance)}${w.isLocked ? ' • bawaan' : ''}</p>
               </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-edit-wallet="${escapeHtml(w.name)}" title="Edit dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" data-toggle-hide-wallet="${escapeHtml(w.name)}" title="${w.is_hidden ? 'Tampilkan dompet' : 'Sembunyikan dompet'}"
+                class="p-1.5 rounded-lg ${w.is_hidden ? 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-slate-700' : 'text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-700'}">
+                <i data-lucide="${w.is_hidden ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-edit-wallet="${escapeHtml(w.name)}" title="Ubah nama / jenis / saldo awal" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               ${w.isLocked
-                ? `<span title="Dompet bawaan terkunci" class="p-1.5 text-slate-300 dark:text-slate-600"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>`
+                ? `<span title="Dompet bawaan tidak dapat dihapus (bisa diubah nama & disembunyikan)" class="p-1.5 text-slate-300 dark:text-slate-600"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>`
                 : `<button type="button" data-rm-wallet="${escapeHtml(w.name)}" title="Hapus dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
             </div>
           </div>`;
@@ -6090,6 +6602,10 @@ end $$;`;
 
         safeCreateIcons({ nodes: [wContainer, document.getElementById('custom-cats-list'), tplContainer] });
 
+        wContainer.querySelectorAll('[data-toggle-hide-wallet]').forEach(b => b.addEventListener('click', () => {
+          const w = getWalletObjects().find(x => x.name === b.dataset.toggleHideWallet);
+          if (w) toggleWalletHiddenQuick(w);
+        }));
         wContainer.querySelectorAll('[data-edit-wallet]').forEach(b => b.addEventListener('click', () => {
           const w = getWalletObjects().find(x => x.name === b.dataset.editWallet);
           if (!w) return;
@@ -6098,11 +6614,12 @@ end $$;`;
           document.getElementById('wallet-form-cancel-btn').classList.remove('hidden');
           document.getElementById('wallet-submit-btn').textContent = 'Perbarui';
           document.getElementById('new-wallet-input').value = w.name;
-          document.getElementById('new-wallet-input').readOnly = Boolean(w.isLocked);
+          document.getElementById('new-wallet-input').readOnly = false;
           document.getElementById('new-wallet-initial').value = w.initial_balance ? formatNumberDots(w.initial_balance) : '';
           document.getElementById('new-wallet-type').value = w.wallet_type || 'E-Wallet';
           document.getElementById('new-wallet-icon').value = w.icon || 'wallet';
           document.getElementById('new-wallet-hidden').checked = Boolean(w.is_hidden);
+          document.getElementById('new-wallet-input').focus();
         }));
         wContainer.querySelectorAll('[data-rm-wallet]').forEach(b => b.addEventListener('click', () => {
           const w = getWalletObjects().find(x => x.name === b.dataset.rmWallet);
@@ -6127,8 +6644,8 @@ end $$;`;
 
       function openSafeDeleteWalletModal(wallet) {
         if (!wallet) return;
-        if (BASE_WALLETS.includes(wallet.name)) {
-          showToast(`Dompet bawaan "${wallet.name}" terkunci dan tidak dapat dihapus.`, 'info');
+        if (isBaseWalletObj(wallet)) {
+          showToast(`Dompet bawaan "${wallet.name}" tidak dapat dihapus. Anda dapat mengubah namanya atau menyembunyikannya.`, 'info');
           return;
         }
         const allWallets = getWalletObjects();
@@ -6486,12 +7003,21 @@ end $$;`;
           });
         });
 
+        const walletDd = document.getElementById('wallet-menu-dropdown');
+        document.getElementById('wallet-menu-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          walletDd.classList.toggle('hidden');
+          document.getElementById('profile-dropdown')?.classList.add('hidden');
+        });
+        walletDd.addEventListener('click', e => e.stopPropagation());
+
         document.getElementById('toggle-hidden-wallets-btn').addEventListener('click', () => {
           state.showHiddenWallets = !state.showHiddenWallets;
+          walletDd.classList.add('hidden');
           renderSummaryAndWallets();
-          safeCreateIcons({ nodes: [document.getElementById('wallet-cards-grid')] });
+          safeCreateIcons({ nodes: [document.getElementById('wallet-cards-grid'), document.getElementById('wallet-menu-dropdown')].filter(Boolean) });
         });
-        document.getElementById('open-quick-wallet-btn').addEventListener('click', openQuickWalletModal);
+        document.getElementById('open-quick-wallet-btn').addEventListener('click', () => { walletDd.classList.add('hidden'); openQuickWalletModal(); });
         document.getElementById('quick-wallet-close-btn').addEventListener('click', () => document.getElementById('quick-wallet-modal').classList.add('hidden'));
         document.getElementById('qw-cancel-btn').addEventListener('click', () => document.getElementById('quick-wallet-modal').classList.add('hidden'));
         document.querySelectorAll('#qw-type-grid [data-qw-type]').forEach(btn => {
@@ -6517,12 +7043,17 @@ end $$;`;
           }
         });
         document.getElementById('open-manage-wallets-btn').addEventListener('click', () => {
-          resetWalletForm(); renderCustomModalLists(); document.getElementById('custom-modal').classList.remove('hidden');
+          walletDd.classList.add('hidden'); resetWalletForm(); renderCustomModalLists(); document.getElementById('custom-modal').classList.remove('hidden');
         });
 
+        // Cascade Rename confirmation modal
+        document.getElementById('wrm-cancel-btn').addEventListener('click', () => { state.pendingWalletRename = null; document.getElementById('wallet-rename-modal').classList.add('hidden'); });
+        document.getElementById('wrm-confirm-btn').addEventListener('click', executeCascadeWalletRename);
+        document.getElementById('wallet-rename-modal').addEventListener('click', e => { if (e.target.id === 'wallet-rename-modal') { state.pendingWalletRename = null; e.target.classList.add('hidden'); } });
+
         const profileDd = document.getElementById('profile-dropdown');
-        document.getElementById('profile-menu-btn').addEventListener('click', e => { e.stopPropagation(); profileDd.classList.toggle('hidden'); });
-        document.addEventListener('click', () => profileDd.classList.add('hidden'));
+        document.getElementById('profile-menu-btn').addEventListener('click', e => { e.stopPropagation(); walletDd.classList.add('hidden'); profileDd.classList.toggle('hidden'); });
+        document.addEventListener('click', () => { profileDd.classList.add('hidden'); walletDd.classList.add('hidden'); });
         profileDd.addEventListener('click', e => e.stopPropagation());
 
         document.getElementById('dd-edit-profile-btn').addEventListener('click', () => {
@@ -6569,6 +7100,7 @@ end $$;`;
           if (!name) return;
           try {
             const action = await saveWalletRecord({ editId, name, wallet_type, icon, initial_balance, is_hidden });
+            if (action === 'confirm_rename') return;
             resetWalletForm();
             await fetchAllData();
             renderCustomModalLists();
@@ -6689,54 +7221,70 @@ end $$;`;
           state.historySort = state.historySort === 'desc' ? 'asc' : 'desc';
           renderTransactionsList();
         });
-        document.getElementById('tx-show-paylater-btn').addEventListener('click', () => {
-          state.showPaylaterInHistory = !state.showPaylaterInHistory;
-          lsSet(LS_HIST_SHOW_PL, state.showPaylaterInHistory);
-          renderTransactionsList();
+        document.getElementById('tx-filter-open-btn').addEventListener('click', openTxFilterSheet);
+        document.getElementById('tx-filter-close-btn').addEventListener('click', closeTxFilterSheet);
+        document.getElementById('tx-filter-modal').addEventListener('click', e => { if (e.target.id === 'tx-filter-modal') closeTxFilterSheet(); });
+        document.getElementById('tx-filter-apply-btn').addEventListener('click', applyTxFilterSheet);
+        document.getElementById('tx-filter-reset-btn').addEventListener('click', () => {
+          state.draftTxFilters = {
+            type: '', category: '', wallet: '', member: '',
+            allMonths: false, dateMode: '', dateSingle: '', dateStart: '', dateEnd: '',
+            showPaylater: true
+          };
+          syncDraftFilterSheetUI();
         });
-        document.querySelectorAll('#tx-date-presets [data-date-mode]').forEach(btn => {
+        document.querySelectorAll('#tx-draft-date-presets [data-draft-date]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const mode = btn.dataset.dateMode;
-            state.filters.dateMode = state.filters.dateMode === mode ? '' : mode;
-            if (state.filters.dateMode) state.filters.allMonths = false;
-            if (state.filters.dateMode === 'single' && !state.filters.dateSingle) {
-              state.filters.dateSingle = getTodayISO();
-              document.getElementById('tx-date-single').value = state.filters.dateSingle;
-            }
-            if (state.filters.dateMode === 'range') {
-              if (!state.filters.dateStart) {
-                state.filters.dateStart = getDaysAgoISO(6);
-                document.getElementById('tx-date-start').value = state.filters.dateStart;
+            if (!state.draftTxFilters) return;
+            const mode = btn.dataset.draftDate;
+            if (mode === 'all') {
+              state.draftTxFilters.allMonths = true;
+              state.draftTxFilters.dateMode = '';
+            } else if (mode === 'month') {
+              state.draftTxFilters.allMonths = false;
+              state.draftTxFilters.dateMode = '';
+            } else {
+              state.draftTxFilters.allMonths = false;
+              state.draftTxFilters.dateMode = mode;
+              if (mode === 'single' && !state.draftTxFilters.dateSingle) state.draftTxFilters.dateSingle = getTodayISO();
+              if (mode === 'range') {
+                if (!state.draftTxFilters.dateStart) state.draftTxFilters.dateStart = getDaysAgoISO(6);
+                if (!state.draftTxFilters.dateEnd) state.draftTxFilters.dateEnd = getTodayISO();
               }
-              if (!state.filters.dateEnd) {
-                state.filters.dateEnd = getTodayISO();
-                document.getElementById('tx-date-end').value = state.filters.dateEnd;
-              }
             }
-            renderTransactionsList();
+            syncDraftFilterSheetUI();
           });
         });
         document.getElementById('tx-date-single').addEventListener('change', e => {
-          state.filters.dateSingle = e.target.value;
-          if (e.target.value) state.filters.dateMode = 'single';
-          renderTransactionsList();
+          if (!state.draftTxFilters) return;
+          state.draftTxFilters.dateSingle = e.target.value;
+          state.draftTxFilters.allMonths = false;
+          state.draftTxFilters.dateMode = e.target.value ? 'single' : '';
+          syncDraftFilterSheetUI();
         });
         document.getElementById('tx-date-start').addEventListener('change', e => {
-          state.filters.dateStart = e.target.value;
-          state.filters.dateMode = 'range';
-          renderTransactionsList();
+          if (!state.draftTxFilters) return;
+          state.draftTxFilters.dateStart = e.target.value;
+          state.draftTxFilters.allMonths = false;
+          state.draftTxFilters.dateMode = 'range';
+          syncDraftFilterSheetUI();
         });
         document.getElementById('tx-date-end').addEventListener('change', e => {
-          state.filters.dateEnd = e.target.value;
-          state.filters.dateMode = 'range';
-          renderTransactionsList();
+          if (!state.draftTxFilters) return;
+          state.draftTxFilters.dateEnd = e.target.value;
+          state.draftTxFilters.allMonths = false;
+          state.draftTxFilters.dateMode = 'range';
+          syncDraftFilterSheetUI();
+        });
+        document.getElementById('tx-draft-show-paylater').addEventListener('change', e => {
+          if (!state.draftTxFilters) return;
+          state.draftTxFilters.showPaylater = Boolean(e.target.checked);
         });
         document.getElementById('tx-range-reset-btn').addEventListener('click', () => {
           state.filters.dateMode = '';
           state.filters.dateSingle = '';
           state.filters.dateStart = '';
           state.filters.dateEnd = '';
-          ['tx-date-single', 'tx-date-start', 'tx-date-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
           renderTransactionsList();
         });
 
@@ -6798,22 +7346,17 @@ end $$;`;
         document.getElementById('chart-cat-expense-btn').addEventListener('click', () => { state.categoryChartType = 'Pengeluaran'; renderCharts(); });
         document.getElementById('chart-cat-income-btn').addEventListener('click', () => { state.categoryChartType = 'Pemasukan'; renderCharts(); });
 
-        // Cross-month search & filters
-        document.getElementById('tx-all-months-btn').addEventListener('click', () => {
-          state.filters.allMonths = !state.filters.allMonths;
-          if (state.filters.allMonths) state.filters.dateMode = '';
+        // Instant search + draft-only bottom sheet dropdown bindings
+        document.getElementById('tx-search').addEventListener('input', e => {
+          state.filters.search = e.target.value;
           renderTransactionsList();
         });
-        ['tx-search', 'tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member'].forEach(id => {
-          document.getElementById(id).addEventListener(id === 'tx-search' ? 'input' : 'change', e => {
-            const key = id.replace('tx-filter-', '').replace('tx-', '');
-            state.filters[key] = e.target.value; renderTransactionsList();
+        ['tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member'].forEach(id => {
+          document.getElementById(id).addEventListener('change', e => {
+            if (!state.draftTxFilters) return;
+            const key = id.replace('tx-filter-', '');
+            state.draftTxFilters[key] = e.target.value;
           });
-        });
-        document.getElementById('clear-filters-btn').addEventListener('click', () => {
-          state.filters = { search: '', type: '', category: '', wallet: '', member: '', allMonths: false, dateMode: '', dateSingle: '', dateStart: '', dateEnd: '' };
-          ['tx-search', 'tx-filter-type', 'tx-filter-category', 'tx-filter-wallet', 'tx-filter-member', 'tx-date-single', 'tx-date-start', 'tx-date-end'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-          renderTransactionsList();
         });
 
         // Transaction modal
@@ -7033,6 +7576,7 @@ end $$;`;
       // ============================================================
       async function init() {
         state.wallets = loadLocalWalletsWithMigration();
+        state.baseWalletKeys = Array.isArray(lsGet(LS_BASE_WALLETS, [])) ? lsGet(LS_BASE_WALLETS, []) : [];
         state.customCategories = lsGet(LS_CATS, []);
         state.quickTemplates = lsGet(LS_TEMPLATES, []);
         state.privacyMode = Boolean(lsGet(LS_PRIVACY, false));
