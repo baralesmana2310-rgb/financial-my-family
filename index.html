@@ -1298,11 +1298,12 @@
       </div>
       <div id="del-wallet-warning" class="rounded-2xl px-3.5 py-3 text-xs leading-relaxed mb-3"></div>
       <div id="del-wallet-target-wrap" class="hidden mb-4">
-        <label class="block text-xs font-semibold mb-1" for="del-wallet-target">Pindahkan transaksi ke dompet:</label>
+        <label class="block text-xs font-semibold mb-1" for="del-wallet-target">Pindahkan riwayat & referensi ke dompet:</label>
         <select id="del-wallet-target" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold"></select>
       </div>
       <div class="space-y-2">
-        <button id="del-wallet-move-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">Pindahkan & Hapus Dompet</button>
+        <button id="del-wallet-move-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">Pindahkan Riwayat & Hapus</button>
+        <button id="del-wallet-hide-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">Sembunyikan Saja</button>
         <button id="del-wallet-confirm-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">Hapus Dompet</button>
         <button id="del-wallet-cancel-btn" type="button" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
       </div>
@@ -1339,7 +1340,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Restore JSON</h3>
-          <p class="text-xs text-slate-500">Cadangkan & pulihkan seluruh data keuangan keluarga</p>
+          <p class="text-xs text-slate-500">Cadangkan & pulihkan seluruh data ruang kerja aktif (termasuk PayLater)</p>
         </div>
         <button id="backup-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -3512,7 +3513,7 @@ end $$;`;
               initial_balance: Number(w.initial_balance) || 0,
               is_hidden: Boolean(w.is_hidden),
               is_base: isBase,
-              isLocked: isBase && !owner_user_id
+              isLocked: false
             });
           }
         });
@@ -3538,7 +3539,7 @@ end $$;`;
                 key: String(wn), id: null, name: wn, icon,
                 wallet_type: inferWalletType(wn, icon, null),
                 owner_user_id: null, owner_label: isSharedWs() ? 'Bersama' : '',
-                initial_balance: 0, is_hidden: false, is_base: isBase, isLocked: isBase
+                initial_balance: 0, is_hidden: false, is_base: isBase, isLocked: false
               });
             }
           });
@@ -7554,15 +7555,23 @@ end $$;`;
         return wName === walletObj.name;
       }
 
+      function rowMatchesWallet(row, walletObj, oldName) {
+        if (!row) return false;
+        if (walletObj && walletObj.id && row.wallet_id) {
+          return String(row.wallet_id) === String(walletObj.id);
+        }
+        return String(row.wallet || '') === String(oldName || '');
+      }
+
       function countWalletReferences(walletObj) {
         const oldName = typeof walletObj === 'string' ? walletObj : walletObj.name;
         const wObj = typeof walletObj === 'string' ? getWalletByKey(walletObj) : walletObj;
         const txWallet = state.transactions.filter(t => wObj ? txMatchesWallet(t, wObj, false) : t.wallet === oldName).length;
         const txToWallet = state.transactions.filter(t => wObj ? txMatchesWallet(t, wObj, true) : t.to_wallet === oldName).length;
-        const bills = state.recurringBills.filter(b => b.wallet === oldName).length;
-        const installments = state.installments.filter(i => i.wallet === oldName).length;
-        const paylaterPayments = state.paylaterPayments.filter(p => p.wallet === oldName).length;
-        const templates = state.quickTemplates.filter(q => q.wallet === oldName).length;
+        const bills = state.recurringBills.filter(b => rowMatchesWallet(b, wObj, oldName)).length;
+        const installments = state.installments.filter(i => rowMatchesWallet(i, wObj, oldName)).length;
+        const paylaterPayments = state.paylaterPayments.filter(p => rowMatchesWallet(p, wObj, oldName)).length;
+        const templates = state.quickTemplates.filter(q => rowMatchesWallet(q, wObj, oldName)).length;
         const total = txWallet + txToWallet + bills + installments + paylaterPayments + templates;
         return { txWallet, txToWallet, bills, installments, paylaterPayments, templates, total };
       }
@@ -7705,14 +7714,13 @@ end $$;`;
           const dupMsg = validateWalletDuplicateName(cleanName, existing, normOwner);
           if (dupMsg) throw new Error(dupMsg);
 
-          const isBase = isBaseWalletObj(existing);
           const payload = {
             name: cleanName,
             icon: safeIcon,
             wallet_type: safeType,
             initial_balance: Number(initial_balance) || 0,
             is_hidden: Boolean(is_hidden),
-            is_base: isBase,
+            is_base: false,
             owner_user_id: normOwner
           };
 
@@ -7728,10 +7736,6 @@ end $$;`;
             if (idx >= 0) state.wallets[idx] = { ...state.wallets[idx], ...payload };
             else state.wallets.push({ id: existing.id || 'w-' + Date.now(), ...payload });
             lsSet(LS_WALLETS_V3, state.wallets);
-          }
-          if (isBase && !normOwner) {
-            rememberBaseWalletKey(existing.id || cleanName);
-            rememberBaseWalletKey(cleanName);
           }
           if (existing.name !== cleanName) {
             await cascadeUpdateWalletReferences(existing, existing.name, cleanName);
@@ -7874,7 +7878,7 @@ end $$;`;
                   ${shared && w.owner_label ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${w.owner_user_id ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">${escapeHtml(w.owner_label)}</span>` : ''}
                   ${w.is_hidden ? `<span class="text-[10px] font-medium text-slate-400">(disembunyikan)</span>` : ''}
                 </p>
-                <p class="text-[10px] text-slate-500 tabular-nums">Saldo awal: ${fmtMoney(w.initial_balance)}${w.isLocked ? ' • bawaan' : ''}</p>
+                <p class="text-[10px] text-slate-500 tabular-nums">Saldo awal: ${fmtMoney(w.initial_balance)}</p>
               </div>
             </div>
             <div class="flex items-center gap-0.5 shrink-0">
@@ -7883,9 +7887,8 @@ end $$;`;
                 <i data-lucide="${w.is_hidden ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
               </button>
               <button type="button" data-edit-wallet="${escapeHtml(w.key)}" title="Ubah nama / jenis / pemilik / saldo awal" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              ${w.isLocked
-                ? `<span title="Dompet bawaan tidak dapat dihapus (bisa diubah nama & disembunyikan)" class="p-1.5 text-slate-300 dark:text-slate-600"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>`
-                : `<button type="button" data-rm-wallet="${escapeHtml(w.key)}" title="Hapus dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
+              <button type="button" data-rm-wallet="${escapeHtml(w.key)}" title="${wList.length <= 1 ? 'Minimal harus ada 1 dompet tersisa' : 'Hapus dompet'}"
+                class="p-1.5 rounded-lg ${wList.length <= 1 ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700'}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>`;
         }).join('');
@@ -7972,18 +7975,13 @@ end $$;`;
 
       function openSafeDeleteWalletModal(wallet) {
         if (!wallet) return;
-        if (wallet.isLocked) {
-          showToast(`Dompet bawaan "${wallet.name}" tidak dapat dihapus. Anda dapat mengubah namanya atau menyembunyikannya.`, 'info');
-          return;
-        }
         const allWallets = getWalletObjects();
         if (allWallets.length <= 1) {
-          showToast('Minimal harus ada 1 dompet tersisa.', 'error');
+          showToast('Minimal harus ada 1 dompet tersisa di ruang kerja aktif.', 'error');
           return;
         }
         state.pendingDeleteWallet = wallet;
-        const usedTx = state.transactions.filter(t => txMatchesWallet(t, wallet, false) || txMatchesWallet(t, wallet, true));
-        const count = usedTx.length;
+        const refs = countWalletReferences(wallet);
         const others = allWallets.filter(w => w.key !== wallet.key);
 
         document.getElementById('del-wallet-subtitle').textContent = formatWalletDisplayLabel(wallet);
@@ -7991,22 +7989,36 @@ end $$;`;
         const targetWrap = document.getElementById('del-wallet-target-wrap');
         const targetSel = document.getElementById('del-wallet-target');
         const moveBtn = document.getElementById('del-wallet-move-btn');
+        const hideBtn = document.getElementById('del-wallet-hide-btn');
         const confirmBtn = document.getElementById('del-wallet-confirm-btn');
 
-        if (count > 0) {
+        if (refs.total > 0) {
+          const lines = [];
+          if (refs.txWallet > 0) lines.push(`• <strong>${refs.txWallet}</strong> transaksi utama`);
+          if (refs.txToWallet > 0) lines.push(`• <strong>${refs.txToWallet}</strong> transfer masuk`);
+          if (refs.bills > 0) lines.push(`• <strong>${refs.bills}</strong> tagihan rutin`);
+          if (refs.installments > 0) lines.push(`• <strong>${refs.installments}</strong> cicilan`);
+          if (refs.paylaterPayments > 0) lines.push(`• <strong>${refs.paylaterPayments}</strong> pembayaran PayLater`);
+          if (refs.templates > 0) lines.push(`• <strong>${refs.templates}</strong> template cepat`);
+
           warnEl.className = 'rounded-2xl px-3.5 py-3 text-xs leading-relaxed mb-3 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60';
-          warnEl.innerHTML = `Dompet <strong>${escapeHtml(formatWalletDisplayLabel(wallet))}</strong> dipakai oleh <strong>${count} transaksi</strong>. Disarankan memindahkan transaksi ke dompet lain agar saldo tetap akurat.`;
+          warnEl.innerHTML = `<p>Dompet <strong>${escapeHtml(formatWalletDisplayLabel(wallet))}</strong> masih terhubung ke <strong>${refs.total} data terkait</strong> (tetap dilindungi walau saldo Rp 0):</p><div class="pt-1.5 space-y-0.5">${lines.join('<br/>')}</div><p class="pt-1.5">Pilih dompet pengganti untuk memindahkan seluruh riwayat sebelum menghapus, atau sembunyikan saja.</p>`;
           targetSel.innerHTML = others.map(o => `<option value="${escapeHtml(o.key)}">${escapeHtml(formatWalletDisplayLabel(o))}</option>`).join('');
           targetWrap.classList.remove('hidden');
           moveBtn.classList.remove('hidden');
-          moveBtn.textContent = `Pindahkan ${count} transaksi & Hapus`;
-          confirmBtn.className = 'w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 text-xs font-bold transition';
-          confirmBtn.textContent = 'Hapus Tanpa Memindahkan';
+          moveBtn.textContent = 'Pindahkan Riwayat & Hapus';
+          if (hideBtn) {
+            hideBtn.classList.toggle('hidden', Boolean(wallet.is_hidden));
+            hideBtn.textContent = 'Sembunyikan Saja';
+          }
+          confirmBtn.classList.add('hidden');
         } else {
           warnEl.className = 'rounded-2xl px-3.5 py-3 text-xs leading-relaxed mb-3 bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700';
-          warnEl.innerHTML = `Tidak ada transaksi di dompet <strong>${escapeHtml(formatWalletDisplayLabel(wallet))}</strong>. Yakin ingin menghapusnya?`;
+          warnEl.innerHTML = `Belum ada transaksi, tagihan, cicilan, pembayaran PayLater, maupun template pada dompet <strong>${escapeHtml(formatWalletDisplayLabel(wallet))}</strong>. Yakin ingin menghapusnya?`;
           targetWrap.classList.add('hidden');
           moveBtn.classList.add('hidden');
+          if (hideBtn) hideBtn.classList.add('hidden');
+          confirmBtn.classList.remove('hidden');
           confirmBtn.className = 'w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
           confirmBtn.textContent = 'Hapus Dompet';
         }
@@ -8017,46 +8029,128 @@ end $$;`;
       async function executeDeleteWallet(moveTx) {
         const w = state.pendingDeleteWallet;
         if (!w) return;
+        const allWallets = getWalletObjects();
+        if (allWallets.length <= 1) {
+          showToast('Minimal harus ada 1 dompet tersisa di ruang kerja aktif.', 'error');
+          return;
+        }
+        const refs = countWalletReferences(w);
         const targetKey = document.getElementById('del-wallet-target').value;
         const targetObj = getWalletByKey(targetKey);
+        if ((moveTx || refs.total > 0) && !targetObj) {
+          showToast('Pilih dompet pengganti terlebih dahulu.', 'error');
+          return;
+        }
+        const shouldMove = Boolean(moveTx && targetObj);
         const wsId = state.multiWsSynced ? state.activeWorkspaceId : null;
+        const wUuid = (w.id && isUuid(w.id)) ? String(w.id) : null;
+        const targetUuid = (targetObj && targetObj.id && isUuid(targetObj.id)) ? String(targetObj.id) : null;
+        const moveBtn = document.getElementById('del-wallet-move-btn');
+        const confirmBtn = document.getElementById('del-wallet-confirm-btn');
+        const hideBtn = document.getElementById('del-wallet-hide-btn');
+        if (moveBtn) moveBtn.disabled = true;
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (hideBtn) hideBtn.disabled = true;
         try {
-          if (moveTx && targetObj) {
-            const srcPatch = state.walletIdColSupported
-              ? { wallet: targetObj.name, wallet_id: targetObj.id && isUuid(targetObj.id) ? String(targetObj.id) : null }
-              : { wallet: targetObj.name };
-            const dstPatch = state.walletIdColSupported
-              ? { to_wallet: targetObj.name, to_wallet_id: targetObj.id && isUuid(targetObj.id) ? String(targetObj.id) : null }
-              : { to_wallet: targetObj.name };
-            let q1 = sb.from('transactions').update(srcPatch);
-            let q2 = sb.from('transactions').update(dstPatch);
-            if (wsId) { q1 = q1.eq('workspace_id', wsId); q2 = q2.eq('workspace_id', wsId); }
-            if (state.walletIdColSupported && w.id && isUuid(w.id)) {
-              q1 = q1.eq('wallet_id', w.id);
-              q2 = q2.eq('to_wallet_id', w.id);
-            } else {
-              q1 = q1.eq('wallet', w.name);
-              q2 = q2.eq('to_wallet', w.name);
+          if (shouldMove) {
+            const safeTableMove = async (table, col = 'wallet', idCol = 'wallet_id') => {
+              const patch = (state.walletIdColSupported && table === 'transactions')
+                ? { [col]: targetObj.name, [idCol]: targetUuid }
+                : { [col]: targetObj.name };
+              let q = sb.from(table).update(patch);
+              if (wsId) q = q.eq('workspace_id', wsId);
+              if (state.walletIdColSupported && table === 'transactions' && wUuid) {
+                q = q.eq(idCol, wUuid);
+              } else {
+                q = q.eq(col, w.name);
+              }
+              const { error } = await q;
+              if (error && table !== 'transactions') {
+                // Retry without workspace filter/optional col if schema differs
+                const { error: e2 } = await sb.from(table).update({ [col]: targetObj.name }).eq(col, w.name);
+                if (e2) console.warn(`Cascade move ${table}:`, e2.message);
+              } else if (error) {
+                throw error;
+              }
+            };
+
+            if (state.transactions.length) {
+              await safeTableMove('transactions', 'wallet', 'wallet_id');
+              await safeTableMove('transactions', 'to_wallet', 'to_wallet_id');
             }
-            await q1;
-            await q2;
+            if (state.extrasSynced) {
+              if (refs.bills > 0) await safeTableMove('recurring_bills', 'wallet', 'wallet_id');
+              if (refs.installments > 0) await safeTableMove('installments', 'wallet', 'wallet_id');
+            }
+            if (state.paylaterSynced && refs.paylaterPayments > 0) {
+              await safeTableMove('paylater_payments', 'wallet', 'wallet_id');
+            }
+            if (state.templatesSynced && refs.templates > 0) {
+              await safeTableMove('quick_templates', 'wallet', 'wallet_id');
+            }
+
+            // Update local memory & localStorage fallbacks immediately
+            state.transactions.forEach(t => {
+              if (txMatchesWallet(t, w, false)) {
+                t.wallet = targetObj.name;
+                if (state.walletIdColSupported) t.wallet_id = targetUuid;
+              }
+              if (txMatchesWallet(t, w, true)) {
+                t.to_wallet = targetObj.name;
+                if (state.walletIdColSupported) t.to_wallet_id = targetUuid;
+              }
+            });
+            state.recurringBills.forEach(b => {
+              if (rowMatchesWallet(b, w, w.name)) { b.wallet = targetObj.name; if (targetUuid) b.wallet_id = targetUuid; }
+            });
+            state.installments.forEach(i => {
+              if (rowMatchesWallet(i, w, w.name)) { i.wallet = targetObj.name; if (targetUuid) i.wallet_id = targetUuid; }
+            });
+            state.paylaterPayments.forEach(p => {
+              if (rowMatchesWallet(p, w, w.name)) { p.wallet = targetObj.name; if (targetUuid) p.wallet_id = targetUuid; }
+            });
+            state.quickTemplates.forEach(q => {
+              if (rowMatchesWallet(q, w, w.name)) { q.wallet = targetObj.name; if (targetUuid) q.wallet_id = targetUuid; }
+            });
+            if (!state.extrasSynced) {
+              lsSet(LS_BILLS, state.recurringBills);
+              lsSet(LS_INST, state.installments);
+            }
+            if (!state.paylaterSynced) lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+            if (!state.templatesSynced) lsSet(LS_TEMPLATES, state.quickTemplates);
           }
+
           if (state.walletsSynced && w.id && !String(w.id).startsWith('w-')) {
             let dq = sb.from('wallets').delete().eq('id', w.id);
             if (wsId) dq = dq.eq('workspace_id', wsId);
-            await dq;
+            const { error: delErr } = await dq;
+            if (delErr) throw delErr;
           } else {
             state.wallets = state.wallets.filter(x => (w.id && x.id) ? String(x.id) !== String(w.id) : x.name !== w.name);
             lsSet(LS_WALLETS_V3, state.wallets);
           }
-          if (state.filters.wallet === w.key || state.filters.wallet === w.name) state.filters.wallet = '';
+
+          const matchesFilter = fVal => fVal && (String(fVal) === String(w.key) || String(fVal) === String(w.name) || (w.id && String(fVal) === String(w.id)));
+          const nextFilterVal = shouldMove && targetObj ? targetObj.key : '';
+          if (matchesFilter(state.filters.wallet)) state.filters.wallet = nextFilterVal;
+          if (state.draftTxFilters && matchesFilter(state.draftTxFilters.wallet)) state.draftTxFilters.wallet = nextFilterVal;
+
           state.pendingDeleteWallet = null;
           document.getElementById('del-wallet-modal').classList.add('hidden');
           await fetchAllData();
           renderCustomModalLists();
-          showToast(moveTx && targetObj ? `Dompet "${formatWalletDisplayLabel(w)}" dihapus & transaksi dipindahkan ke ${formatWalletDisplayLabel(targetObj)}.` : `Dompet "${formatWalletDisplayLabel(w)}" dihapus.`, 'info');
+          showToast(
+            shouldMove
+              ? `Dompet "${formatWalletDisplayLabel(w)}" dihapus & ${refs.total} data dipindahkan ke ${formatWalletDisplayLabel(targetObj)}.`
+              : `Dompet "${formatWalletDisplayLabel(w)}" berhasil dihapus.`,
+            'info'
+          );
         } catch (err) {
           showToast('Gagal menghapus dompet: ' + (err.message || err), 'error');
+        } finally {
+          if (moveBtn) moveBtn.disabled = false;
+          if (confirmBtn) confirmBtn.disabled = false;
+          if (hideBtn) hideBtn.disabled = false;
         }
       }
 
@@ -8135,22 +8229,28 @@ end $$;`;
         document.getElementById('backup-import-preview').classList.add('hidden');
         document.getElementById('backup-import-btn').disabled = true;
         document.getElementById('backup-current-stats').textContent =
-          `${state.transactions.length} transaksi • ${state.wallets.length} dompet • ${state.categories.length} kategori • ${state.installments.length} cicilan • ${state.recurringBills.length} tagihan • ${state.budgets.length} anggaran • ${state.goals.length} target • ${state.quickTemplates.length} template`;
+          `${state.transactions.length} transaksi • ${state.wallets.length} dompet • ${state.categories.length} kategori • ${state.installments.length} cicilan • ${state.recurringBills.length} tagihan • ${state.budgets.length} anggaran • ${state.goals.length} target • ${state.paylaterBills.length} tagihan PayLater • ${state.paylaterItems.length} item • ${state.paylaterPayments.length} pembayaran • ${state.quickTemplates.length} template`;
         document.getElementById('backup-modal').classList.remove('hidden');
       }
 
-      function exportBackupJSON() {
-        const wsNameSlug = String(state.activeWorkspace?.name || 'Pribadi').replace(/[^a-zA-Z0-9_-]+/g, '-');
-        const payload = {
+      function buildBackupPayload() {
+        return {
           app: 'MoMa',
-          version: 3,
+          version: 4,
           workspace_name: state.activeWorkspace?.name || 'Pribadi',
           workspace_type: state.activeWorkspace?.type || 'personal',
           exported_at: new Date().toISOString(),
           data: {
-            wallets: state.wallets.map(w => ({ name: w.name, icon: w.icon, wallet_type: w.wallet_type || null, initial_balance: Number(w.initial_balance) || 0, is_hidden: Boolean(w.is_hidden) })),
+            wallets: state.wallets.map(w => ({
+              name: w.name,
+              icon: w.icon,
+              wallet_type: w.wallet_type || null,
+              initial_balance: Number(w.initial_balance) || 0,
+              is_hidden: Boolean(w.is_hidden)
+            })),
             categories: state.categories.map(c => ({ name: c.name, icon: c.icon, type: c.type })),
             transactions: state.transactions.map(t => ({
+              id: t.id ? String(t.id) : null,
               date: t.date, tx_time: t.tx_time || null, type: t.type, amount: Number(t.amount) || 0, category: t.category,
               wallet: t.wallet, to_wallet: t.to_wallet || null, note: t.note || null,
               author_name: t.author_name || '', author_role: t.author_role || '',
@@ -8160,9 +8260,71 @@ end $$;`;
             goals: state.goals.map(g => ({ title: g.title, target_amount: Number(g.target_amount) || 0, saved_amount: Number(g.saved_amount) || 0, target_date: g.target_date || null })),
             recurring_bills: state.recurringBills.map(b => ({ title: b.title, amount: Number(b.amount) || 0, due_day: Number(b.due_day) || 20, category: b.category || 'Tagihan', wallet: b.wallet || 'Bank', last_paid_period: b.last_paid_period || null })),
             installments: state.installments.map(i => ({ title: i.title, total_amount: Number(i.total_amount) || 0, tenor: Number(i.tenor) || 1, paid_count: Number(i.paid_count) || 0, due_day: Number(i.due_day) || 15, wallet: i.wallet || 'Bank' })),
+            paylater_bills: state.paylaterBills.map(pb => ({
+              id: pb.id ? String(pb.id) : null,
+              title: pb.title,
+              provider: pb.provider,
+              billing_month: pb.billing_month,
+              due_date: pb.due_date || null,
+              is_separate: Boolean(pb.is_separate),
+              status: pb.status || 'unpaid',
+              notes: pb.notes || null
+            })),
+            paylater_items: state.paylaterItems.map(pi => ({
+              id: pi.id ? String(pi.id) : null,
+              bill_id: pi.bill_id ? String(pi.bill_id) : null,
+              item_name: pi.item_name,
+              provider: pi.provider,
+              purchase_date: pi.purchase_date,
+              category: pi.category || 'Belanja',
+              base_amount: Number(pi.base_amount) || 0,
+              fee_amount: Number(pi.fee_amount) || 0,
+              total_amount: Number(pi.total_amount) || 0,
+              tenor: Number(pi.tenor) || 1,
+              installment_no: Number(pi.installment_no) || 1,
+              purchase_group_id: pi.purchase_group_id || null
+            })),
+            paylater_payments: state.paylaterPayments.map(pp => ({
+              id: pp.id ? String(pp.id) : null,
+              bill_id: pp.bill_id ? String(pp.bill_id) : null,
+              paid_date: pp.paid_date,
+              amount: Number(pp.amount) || 0,
+              admin_fee: Number(pp.admin_fee) || 0,
+              wallet: pp.wallet || 'Bank',
+              transaction_id: pp.transaction_id ? String(pp.transaction_id) : null,
+              admin_transaction_id: pp.admin_transaction_id ? String(pp.admin_transaction_id) : null,
+              note: pp.note || null
+            })),
             quick_templates: state.quickTemplates.map(tp => ({ label: tp.label, type: tp.type, amount: Number(tp.amount) || 0, category: tp.category || 'Makan', wallet: tp.wallet || 'Tunai', note: tp.note || null }))
           }
         };
+      }
+
+      function parseBackupPayload(parsed) {
+        const validApp = !parsed || !parsed.app || parsed.app === 'MoMa' || parsed.app === 'Financial My Family';
+        if (!parsed || typeof parsed !== 'object' || !validApp || !parsed.data || typeof parsed.data !== 'object') {
+          throw new Error('Format file JSON tidak dikenali sebagai backup MoMa (atau backup lama).');
+        }
+        const d = parsed.data;
+        const cleanArr = k => Array.isArray(d[k]) ? d[k] : [];
+        return {
+          wallets: cleanArr('wallets').filter(x => x && typeof x.name === 'string' && x.name.trim()),
+          categories: cleanArr('categories').filter(x => x && typeof x.name === 'string' && (x.type === 'expense' || x.type === 'income')),
+          transactions: cleanArr('transactions').filter(x => x && typeof x.date === 'string' && ['Pemasukan', 'Pengeluaran', 'Transfer'].includes(x.type) && Number(x.amount) > 0),
+          budgets: cleanArr('budgets').filter(x => x && typeof x.category === 'string'),
+          goals: cleanArr('goals').filter(x => x && typeof x.title === 'string' && Number(x.target_amount) > 0),
+          recurring_bills: cleanArr('recurring_bills').filter(x => x && typeof x.title === 'string' && Number(x.amount) > 0),
+          installments: cleanArr('installments').filter(x => x && typeof x.title === 'string' && Number(x.total_amount) > 0),
+          paylater_bills: cleanArr('paylater_bills').filter(x => x && typeof x.title === 'string' && x.title.trim()),
+          paylater_items: cleanArr('paylater_items').filter(x => x && typeof x.item_name === 'string' && x.item_name.trim()),
+          paylater_payments: cleanArr('paylater_payments').filter(x => x && typeof x.paid_date === 'string' && Number(x.amount) > 0),
+          quick_templates: cleanArr('quick_templates').filter(x => x && typeof x.label === 'string' && x.label.trim())
+        };
+      }
+
+      function exportBackupJSON() {
+        const wsNameSlug = String(state.activeWorkspace?.name || 'Pribadi').replace(/[^a-zA-Z0-9_-]+/g, '-');
+        const payload = buildBackupPayload();
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -8170,7 +8332,7 @@ end $$;`;
         a.download = `Backup-MoMa_${wsNameSlug}_${getTodayISO()}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('File backup JSON berhasil diunduh!');
+        showToast('File backup JSON lengkap (termasuk PayLater) berhasil diunduh!');
       }
 
       async function handleImportBackupFile(file) {
@@ -8182,29 +8344,18 @@ end $$;`;
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
-          const validApp = !parsed.app || parsed.app === 'MoMa' || parsed.app === 'Financial My Family';
-          if (!parsed || typeof parsed !== 'object' || !validApp || !parsed.data || typeof parsed.data !== 'object') {
-            throw new Error('Format file JSON tidak dikenali sebagai backup MoMa (atau backup lama).');
-          }
-          const d = parsed.data;
-          const cleanArr = k => Array.isArray(d[k]) ? d[k] : [];
-          const summary = {
-            wallets: cleanArr('wallets').filter(x => x && typeof x.name === 'string' && x.name.trim()),
-            categories: cleanArr('categories').filter(x => x && typeof x.name === 'string' && (x.type === 'expense' || x.type === 'income')),
-            transactions: cleanArr('transactions').filter(x => x && typeof x.date === 'string' && ['Pemasukan', 'Pengeluaran', 'Transfer'].includes(x.type) && Number(x.amount) > 0),
-            budgets: cleanArr('budgets').filter(x => x && typeof x.category === 'string'),
-            goals: cleanArr('goals').filter(x => x && typeof x.title === 'string' && Number(x.target_amount) > 0),
-            recurring_bills: cleanArr('recurring_bills').filter(x => x && typeof x.title === 'string' && Number(x.amount) > 0),
-            installments: cleanArr('installments').filter(x => x && typeof x.title === 'string' && Number(x.total_amount) > 0),
-            quick_templates: cleanArr('quick_templates').filter(x => x && typeof x.label === 'string')
-          };
+          const summary = parseBackupPayload(parsed);
           state.pendingBackupPayload = summary;
+          const hasPaylater = summary.paylater_bills.length || summary.paylater_items.length || summary.paylater_payments.length;
           preview.innerHTML = `
             <p class="font-bold text-slate-900 dark:text-white">Siap digabung ke ruang "${escapeHtml(state.activeWorkspace?.name || 'Pribadi')}":</p>
             <p>• ${summary.transactions.length} transaksi • ${summary.wallets.length} dompet • ${summary.categories.length} kategori</p>
             <p>• ${summary.installments.length} cicilan • ${summary.recurring_bills.length} tagihan • ${summary.budgets.length} anggaran</p>
             <p>• ${summary.goals.length} target tabungan • ${summary.quick_templates.length} template cepat</p>
-            <p class="text-emerald-700 dark:text-emerald-400 font-medium pt-1">Data duplikat otomatis dilewati.</p>
+            ${hasPaylater
+              ? `<p class="text-purple-700 dark:text-purple-300 font-semibold">• PayLater: ${summary.paylater_bills.length} tagihan • ${summary.paylater_items.length} item • ${summary.paylater_payments.length} pembayaran</p>`
+              : `<p class="text-slate-400">• PayLater: 0 data (kompatibel backup versi lama)</p>`}
+            <p class="text-emerald-700 dark:text-emerald-400 font-medium pt-1">Data duplikat otomatis dilewati & relasi PayLater dipetakan ulang.</p>
           `;
           preview.classList.remove('hidden');
           btn.disabled = false;
@@ -8219,28 +8370,49 @@ end $$;`;
         if (!s) return;
         const btn = document.getElementById('backup-import-btn');
         btn.disabled = true;
-        let addedTx = 0;
+        const counts = {
+          wallets: 0, categories: 0, transactions: 0, budgets: 0, goals: 0,
+          recurring_bills: 0, installments: 0, quick_templates: 0,
+          paylater_bills: 0, paylater_items: 0, paylater_payments: 0
+        };
         const wsId = state.multiWsSynced ? state.activeWorkspaceId : null;
+        const billIdMap = new Map();
+        const itemIdMap = new Map();
+        const txIdMap = new Map();
+        const pgIdMap = new Map();
+        const insertedPaylaterTxIds = [];
         try {
-          if (state.walletsSynced && s.wallets.length) {
-            const existingW = new Set(state.wallets.filter(w => !w.owner_user_id).map(w => String(w.name || '').trim().toLowerCase()));
+          // 1. Wallets & Categories (dedupe, never lock restored wallets as is_base)
+          if (s.wallets.length) {
+            const existingW = new Set(state.wallets.filter(w => !isSharedWs() || !w.owner_user_id).map(w => String(w.name || '').trim().toLowerCase()));
             for (const w of s.wallets) {
               const nm = String(w.name).trim();
               if (!nm || existingW.has(nm.toLowerCase())) continue;
-              try {
-                await insertWalletDbRow({
-                  name: nm,
-                  icon: VALID_WALLET_ICONS.includes(w.icon) ? w.icon : 'wallet',
-                  wallet_type: w.wallet_type || inferWalletType(nm, w.icon, null),
-                  initial_balance: Math.round(Number(w.initial_balance) || 0),
-                  is_hidden: Boolean(w.is_hidden),
-                  owner_user_id: null
-                });
+              const walletPayload = {
+                name: nm,
+                icon: VALID_WALLET_ICONS.includes(w.icon) ? w.icon : guessWalletIcon(nm),
+                wallet_type: w.wallet_type || inferWalletType(nm, w.icon, null),
+                initial_balance: Math.round(Number(w.initial_balance) || 0),
+                is_hidden: Boolean(w.is_hidden),
+                is_base: false,
+                owner_user_id: null
+              };
+              if (state.walletsSynced) {
+                try {
+                  await insertWalletDbRow(walletPayload);
+                  existingW.add(nm.toLowerCase());
+                  counts.wallets++;
+                } catch (e) { /* skip duplicate */ }
+              } else {
+                state.wallets.push({ id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...walletPayload });
                 existingW.add(nm.toLowerCase());
-              } catch (e) { /* skip duplicate */ }
+                counts.wallets++;
+              }
             }
+            if (!state.walletsSynced && counts.wallets > 0) lsSet(LS_WALLETS_V3, state.wallets);
           }
-          if (state.categoriesSynced && s.categories.length) {
+
+          if (s.categories.length) {
             const existingC = new Set(state.categories.map(c => `${c.type}|${String(c.name || '').trim().toLowerCase()}`));
             const rows = s.categories
               .map(c => ({ name: String(c.name).trim(), icon: String(c.icon || 'Tag').trim(), type: c.type === 'income' ? 'income' : 'expense' }))
@@ -8249,60 +8421,40 @@ end $$;`;
                 if (!c.name || existingC.has(k)) return false;
                 existingC.add(k);
                 return true;
-              })
-              .map(c => withWs(c));
-            if (rows.length) await sb.from('categories').insert(rows);
-          }
-          if (state.extrasSynced && s.budgets.length) {
-            for (const b of s.budgets) {
-              const cat = String(b.category).trim();
-              const lim = Math.max(0, Math.round(Number(b.monthly_limit) || 0));
-              if (!cat) continue;
-              const ex = state.budgets.find(x => String(x.category).toLowerCase() === cat.toLowerCase());
-              if (ex && ex.id) {
-                let uq = sb.from('budgets').update({ monthly_limit: lim }).eq('id', ex.id);
-                if (wsId) uq = uq.eq('workspace_id', wsId);
-                await uq;
+              });
+            if (rows.length) {
+              if (state.categoriesSynced) {
+                const { error } = await sb.from('categories').insert(rows.map(c => withWs(c)));
+                if (error) throw error;
               } else {
-                await sb.from('budgets').insert(withWs({ category: cat, monthly_limit: lim }));
+                rows.forEach(c => state.categories.push({ id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...c }));
               }
+              counts.categories = rows.length;
             }
           }
-          if (state.extrasSynced && s.goals.length) {
-            const existing = new Set(state.goals.map(g => `${g.title}|${g.target_amount}`));
-            const rows = s.goals.filter(g => !existing.has(`${g.title}|${g.target_amount}`)).map(g => withWs({ title: String(g.title).trim(), target_amount: Math.round(Number(g.target_amount)), saved_amount: Math.max(0, Math.round(Number(g.saved_amount) || 0)), target_date: g.target_date || null }));
-            if (rows.length) await sb.from('goals').insert(rows);
+
+          // Refresh wallets so newly inserted wallets get valid UUID wallet_ids
+          if (state.walletsSynced && s.wallets.length) {
+            let wq = sb.from('wallets').select('*');
+            if (wsId) wq = wq.eq('workspace_id', wsId);
+            const { data: freshW } = await wq;
+            if (Array.isArray(freshW)) state.wallets = freshW;
           }
-          if (state.extrasSynced && s.recurring_bills.length) {
-            const existing = new Set(state.recurringBills.map(b => `${b.title}|${b.due_day}`));
-            const rows = s.recurring_bills.filter(b => !existing.has(`${b.title}|${b.due_day}`)).map(b => withWs({ title: String(b.title).trim(), amount: Math.round(Number(b.amount)), due_day: Math.min(31, Math.max(1, parseInt(b.due_day, 10) || 20)), category: String(b.category || 'Tagihan'), wallet: String(b.wallet || 'Bank'), last_paid_period: b.last_paid_period || null }));
-            if (rows.length) await sb.from('recurring_bills').insert(rows);
-          }
-          if (state.extrasSynced && s.installments.length) {
-            const existing = new Set(state.installments.map(i => `${i.title}|${i.total_amount}`));
-            const rows = s.installments.filter(i => !existing.has(`${i.title}|${i.total_amount}`)).map(i => withWs({ title: String(i.title).trim(), total_amount: Math.round(Number(i.total_amount)), tenor: Math.max(1, parseInt(i.tenor, 10) || 1), paid_count: Math.max(0, parseInt(i.paid_count, 10) || 0), due_day: Math.min(31, Math.max(1, parseInt(i.due_day, 10) || 15)), wallet: String(i.wallet || 'Bank') }));
-            if (rows.length) await sb.from('installments').insert(rows);
-          }
-          if (state.templatesSynced && s.quick_templates.length) {
-            const existing = new Set(state.quickTemplates.map(tp => tp.label));
-            const rows = s.quick_templates.filter(tp => !existing.has(tp.label)).map(tp => withWs({ label: String(tp.label).trim(), type: tp.type === 'Pemasukan' ? 'Pemasukan' : 'Pengeluaran', amount: Math.max(0, Math.round(Number(tp.amount) || 0)), category: String(tp.category || 'Makan'), wallet: String(tp.wallet || 'Tunai'), note: tp.note || null }));
-            if (rows.length) await sb.from('quick_templates').insert(rows);
-          }
+
+          // 2. Transactions, Budgets, Goals, Recurring Bills, Installments, Quick Templates
           if (s.transactions.length) {
-            // Refresh wallets first so newly created wallets get valid UUID wallet_ids
-            if (state.walletsSynced) {
-              let wq = sb.from('wallets').select('*');
-              if (wsId) wq = wq.eq('workspace_id', wsId);
-              const { data: freshW } = await wq;
-              if (Array.isArray(freshW)) state.wallets = freshW;
-            }
-            const txKey = t => `${t.date}|${t.type}|${Math.round(Number(t.amount))}|${t.category}|${t.wallet}|${t.note || ''}`;
+            const txKey = t => `${String(t.date).slice(0, 10)}|${t.type}|${Math.round(Number(t.amount))}|${t.category}|${t.wallet}|${t.to_wallet || ''}|${t.note || ''}`;
             const existingTx = new Set(state.transactions.map(txKey));
             const roleDefault = isSharedWs() ? (state.currentUser.role || 'Anggota') : '';
-            const toInsert = s.transactions.filter(t => !existingTx.has(txKey(t))).map(t => {
+            const toInsertMeta = [];
+            for (const t of s.transactions) {
+              if (existingTx.has(txKey(t))) continue;
+              existingTx.add(txKey(t));
               const srcInfo = resolveWalletPayload(t.wallet || 'Tunai', false);
-              const dstInfo = t.type === 'Transfer' && t.to_wallet ? resolveWalletPayload(t.to_wallet, true) : (state.walletIdColSupported ? { to_wallet: null, to_wallet_id: null } : { to_wallet: null });
-              return withWs({
+              const dstInfo = t.type === 'Transfer' && t.to_wallet
+                ? resolveWalletPayload(t.to_wallet, true)
+                : (state.walletIdColSupported ? { to_wallet: null, to_wallet_id: null } : { to_wallet: null });
+              const row = withWs({
                 date: String(t.date).slice(0, 10),
                 ...(state.txTimeColSupported && t.tx_time ? { tx_time: normalizeTimeHHMM(t.tx_time) || null } : {}),
                 type: t.type,
@@ -8310,22 +8462,322 @@ end $$;`;
                 category: String(t.category || 'Lainnya'),
                 ...srcInfo,
                 ...dstInfo,
+                ...(state.sourceColsSupported && t.source_type ? { source_type: String(t.source_type), source_id: t.source_id ? String(t.source_id) : null } : {}),
                 note: t.note ? String(t.note).slice(0, 160) : null,
                 author_name: String(t.author_name || state.currentUser.full_name),
                 author_role: isSharedWs() ? String(t.author_role || roleDefault) : '',
                 user_id: state.currentUser.id
               });
-            });
-            for (let i = 0; i < toInsert.length; i += 50) {
-              const chunk = toInsert.slice(i, i + 50);
-              const { error } = await sb.from('transactions').insert(chunk);
+              toInsertMeta.push({ oldId: t.id ? String(t.id) : null, row });
+            }
+            for (let i = 0; i < toInsertMeta.length; i += 50) {
+              const chunkMeta = toInsertMeta.slice(i, i + 50);
+              const chunkRows = chunkMeta.map(x => x.row);
+              const selectCols = state.sourceColsSupported ? 'id, source_type, source_id' : 'id';
+              const { data: inserted, error } = await sb.from('transactions').insert(chunkRows).select(selectCols);
               if (error) throw error;
-              addedTx += chunk.length;
+              if (Array.isArray(inserted)) {
+                inserted.forEach((ins, idx) => {
+                  const meta = chunkMeta[idx];
+                  if (meta && meta.oldId && ins && ins.id) txIdMap.set(meta.oldId, String(ins.id));
+                  if (ins && ins.id && ins.source_type === 'paylater_payment' && ins.source_id) {
+                    insertedPaylaterTxIds.push({ txId: String(ins.id), oldSourceId: String(ins.source_id) });
+                  }
+                });
+              }
+              counts.transactions += chunkRows.length;
             }
           }
+
+          if (s.budgets.length) {
+            for (const b of s.budgets) {
+              const cat = String(b.category).trim();
+              const lim = Math.max(0, Math.round(Number(b.monthly_limit) || 0));
+              if (!cat) continue;
+              const ex = state.budgets.find(x => String(x.category).toLowerCase() === cat.toLowerCase());
+              if (state.extrasSynced) {
+                if (ex && ex.id) {
+                  let uq = sb.from('budgets').update({ monthly_limit: lim }).eq('id', ex.id);
+                  if (wsId) uq = uq.eq('workspace_id', wsId);
+                  await uq;
+                } else {
+                  await sb.from('budgets').insert(withWs({ category: cat, monthly_limit: lim }));
+                }
+              } else {
+                if (ex) ex.monthly_limit = lim;
+                else state.budgets.push({ id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), category: cat, monthly_limit: lim });
+              }
+              counts.budgets++;
+            }
+            if (!state.extrasSynced && counts.budgets > 0) lsSet(LS_BUDGETS, state.budgets);
+          }
+
+          if (s.goals.length) {
+            const existing = new Set(state.goals.map(g => `${String(g.title).trim().toLowerCase()}|${Math.round(Number(g.target_amount) || 0)}`));
+            const rows = s.goals
+              .filter(g => {
+                const k = `${String(g.title).trim().toLowerCase()}|${Math.round(Number(g.target_amount) || 0)}`;
+                if (existing.has(k)) return false;
+                existing.add(k);
+                return true;
+              })
+              .map(g => ({ title: String(g.title).trim(), target_amount: Math.round(Number(g.target_amount)), saved_amount: Math.max(0, Math.round(Number(g.saved_amount) || 0)), target_date: g.target_date || null }));
+            if (rows.length) {
+              if (state.extrasSynced) await sb.from('goals').insert(rows.map(r => withWs(r)));
+              else {
+                rows.forEach(r => state.goals.push({ id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...r }));
+                lsSet(LS_GOALS, state.goals);
+              }
+              counts.goals = rows.length;
+            }
+          }
+
+          if (s.recurring_bills.length) {
+            const existing = new Set(state.recurringBills.map(b => `${String(b.title).trim().toLowerCase()}|${Number(b.due_day)}`));
+            const rows = s.recurring_bills
+              .filter(b => {
+                const due = Math.min(31, Math.max(1, parseInt(b.due_day, 10) || 20));
+                const k = `${String(b.title).trim().toLowerCase()}|${due}`;
+                if (existing.has(k)) return false;
+                existing.add(k);
+                return true;
+              })
+              .map(b => ({ title: String(b.title).trim(), amount: Math.round(Number(b.amount)), due_day: Math.min(31, Math.max(1, parseInt(b.due_day, 10) || 20)), category: String(b.category || 'Tagihan'), wallet: String(b.wallet || 'Bank'), last_paid_period: b.last_paid_period || null }));
+            if (rows.length) {
+              if (state.extrasSynced) await sb.from('recurring_bills').insert(rows.map(r => withWs(r)));
+              else {
+                rows.forEach(r => state.recurringBills.push({ id: 'rb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...r }));
+                lsSet(LS_BILLS, state.recurringBills);
+              }
+              counts.recurring_bills = rows.length;
+            }
+          }
+
+          if (s.installments.length) {
+            const existing = new Set(state.installments.map(i => `${String(i.title).trim().toLowerCase()}|${Math.round(Number(i.total_amount) || 0)}`));
+            const rows = s.installments
+              .filter(i => {
+                const k = `${String(i.title).trim().toLowerCase()}|${Math.round(Number(i.total_amount) || 0)}`;
+                if (existing.has(k)) return false;
+                existing.add(k);
+                return true;
+              })
+              .map(i => ({ title: String(i.title).trim(), total_amount: Math.round(Number(i.total_amount)), tenor: Math.max(1, parseInt(i.tenor, 10) || 1), paid_count: Math.max(0, parseInt(i.paid_count, 10) || 0), due_day: Math.min(31, Math.max(1, parseInt(i.due_day, 10) || 15)), wallet: String(i.wallet || 'Bank') }));
+            if (rows.length) {
+              if (state.extrasSynced) await sb.from('installments').insert(rows.map(r => withWs(r)));
+              else {
+                rows.forEach(r => state.installments.push({ id: 'in-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...r }));
+                lsSet(LS_INST, state.installments);
+              }
+              counts.installments = rows.length;
+            }
+          }
+
+          if (s.quick_templates.length) {
+            const existing = new Set(state.quickTemplates.map(tp => String(tp.label).trim().toLowerCase()));
+            const rows = s.quick_templates
+              .filter(tp => {
+                const k = String(tp.label).trim().toLowerCase();
+                if (!k || existing.has(k)) return false;
+                existing.add(k);
+                return true;
+              })
+              .map(tp => ({ label: String(tp.label).trim(), type: tp.type === 'Pemasukan' ? 'Pemasukan' : 'Pengeluaran', amount: Math.max(0, Math.round(Number(tp.amount) || 0)), category: String(tp.category || 'Makan'), wallet: String(tp.wallet || 'Tunai'), note: tp.note || null }));
+            if (rows.length) {
+              if (state.templatesSynced) await sb.from('quick_templates').insert(rows.map(r => withWs(r)));
+              else {
+                rows.forEach(r => state.quickTemplates.push({ id: 'tp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...r }));
+                lsSet(LS_TEMPLATES, state.quickTemplates);
+              }
+              counts.quick_templates = rows.length;
+            }
+          }
+
+          // 3. PayLater Bills -> build billIdMap (oldBillId -> newBillId)
+          const touchedBillIds = new Set();
+          if (s.paylater_bills.length) {
+            const billKey = b => `${String(b.title || '').trim().toLowerCase()}|${String(b.provider || 'SPayLater').trim().toLowerCase()}|${String(b.billing_month || '')}|${Boolean(b.is_separate)}`;
+            const existingBillMap = new Map();
+            state.paylaterBills.forEach(b => existingBillMap.set(billKey(b), String(b.id)));
+
+            for (const pb of s.paylater_bills) {
+              const oldId = pb.id ? String(pb.id) : null;
+              const k = billKey(pb);
+              if (existingBillMap.has(k)) {
+                const existingId = existingBillMap.get(k);
+                if (oldId) billIdMap.set(oldId, existingId);
+                continue;
+              }
+              const row = withWs({
+                title: String(pb.title).trim(),
+                provider: String(pb.provider || 'SPayLater').trim(),
+                billing_month: String(pb.billing_month || `${CUR_Y}-${String(CUR_M).padStart(2, '0')}`),
+                due_date: pb.due_date ? String(pb.due_date).slice(0, 10) : null,
+                is_separate: Boolean(pb.is_separate),
+                status: ['unpaid', 'partial', 'paid'].includes(pb.status) ? pb.status : 'unpaid',
+                notes: pb.notes ? String(pb.notes) : null
+              });
+              if (state.paylaterSynced) {
+                const { data, error } = await sb.from('paylater_bills').insert(row).select().single();
+                if (error) throw error;
+                if (oldId && data?.id) billIdMap.set(oldId, String(data.id));
+                if (data?.id) {
+                  existingBillMap.set(k, String(data.id));
+                  state.paylaterBills.push(data);
+                  touchedBillIds.add(String(data.id));
+                }
+              } else {
+                const newId = 'plb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+                if (oldId) billIdMap.set(oldId, newId);
+                existingBillMap.set(k, newId);
+                state.paylaterBills.push({ id: newId, ...row, created_at: new Date().toISOString() });
+                touchedBillIds.add(newId);
+              }
+              counts.paylater_bills++;
+            }
+            if (!state.paylaterSynced && counts.paylater_bills > 0) lsSet(LS_PL_BILLS, state.paylaterBills);
+          }
+
+          // Patch newly inserted paylater_payment transactions so source_id points to remapped bill UUID
+          if (state.sourceColsSupported && insertedPaylaterTxIds.length && billIdMap.size) {
+            for (const link of insertedPaylaterTxIds) {
+              const newBillId = billIdMap.get(link.oldSourceId);
+              if (newBillId && newBillId !== link.oldSourceId) {
+                await sb.from('transactions').update({ source_id: newBillId }).eq('id', link.txId);
+              }
+            }
+          }
+
+          // 4. PayLater Items (remap bill_id & purchase_group_id, track itemIdMap)
+          if (s.paylater_items.length) {
+            const itemKey = it => `${String(it.bill_id || '')}|${String(it.item_name || '').trim().toLowerCase()}|${String(it.purchase_date || '').slice(0, 10)}|${Math.round(Number(it.total_amount) || 0)}|${Math.max(1, parseInt(it.tenor, 10) || 1)}|${Math.max(1, parseInt(it.installment_no, 10) || 1)}`;
+            const existingItems = new Set(state.paylaterItems.map(itemKey));
+
+            for (const pi of s.paylater_items) {
+              const oldBillId = pi.bill_id ? String(pi.bill_id) : null;
+              const mappedBillId = oldBillId && billIdMap.has(oldBillId)
+                ? billIdMap.get(oldBillId)
+                : (oldBillId && state.paylaterBills.some(b => String(b.id) === oldBillId) ? oldBillId : null);
+              if (!mappedBillId) continue;
+
+              const oldGroupId = pi.purchase_group_id ? String(pi.purchase_group_id) : null;
+              let mappedGroupId = null;
+              if (oldGroupId) {
+                if (!pgIdMap.has(oldGroupId)) {
+                  pgIdMap.set(oldGroupId, `pg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+                }
+                mappedGroupId = pgIdMap.get(oldGroupId);
+              }
+
+              const purchaseDate = String(pi.purchase_date || getTodayISO()).slice(0, 10);
+              const baseAmt = Math.max(0, Math.round(Number(pi.base_amount) || 0));
+              const feeAmt = Math.max(0, Math.round(Number(pi.fee_amount) || 0));
+              const totalAmt = Math.max(0, Math.round(Number(pi.total_amount) || (baseAmt + feeAmt)));
+              const tenor = Math.max(1, parseInt(pi.tenor, 10) || 1);
+              const instNo = Math.max(1, parseInt(pi.installment_no, 10) || 1);
+
+              const dupKey = itemKey({ bill_id: mappedBillId, item_name: pi.item_name, purchase_date: purchaseDate, total_amount: totalAmt, tenor, installment_no: instNo });
+              if (existingItems.has(dupKey)) continue;
+              existingItems.add(dupKey);
+
+              const row = withWs({
+                bill_id: mappedBillId,
+                item_name: String(pi.item_name).trim(),
+                provider: String(pi.provider || 'SPayLater').trim(),
+                purchase_date: purchaseDate,
+                category: String(pi.category || 'Belanja'),
+                base_amount: baseAmt,
+                fee_amount: feeAmt,
+                total_amount: totalAmt,
+                tenor,
+                installment_no: instNo,
+                purchase_group_id: mappedGroupId
+              });
+              const oldItemId = pi.id ? String(pi.id) : null;
+              if (state.paylaterSynced) {
+                const { data, error } = await sb.from('paylater_items').insert(row).select().single();
+                if (error) throw error;
+                if (oldItemId && data?.id) itemIdMap.set(oldItemId, String(data.id));
+                if (data) state.paylaterItems.unshift(data);
+              } else {
+                const newItemId = 'pli-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+                if (oldItemId) itemIdMap.set(oldItemId, newItemId);
+                state.paylaterItems.unshift({ id: newItemId, ...row, created_at: new Date().toISOString() });
+              }
+              touchedBillIds.add(mappedBillId);
+              counts.paylater_items++;
+            }
+            if (!state.paylaterSynced && counts.paylater_items > 0) lsSet(LS_PL_ITEMS, state.paylaterItems);
+          }
+
+          // 5. PayLater Payments (remap bill_id, optional item_id, transaction_id & admin_transaction_id)
+          if (s.paylater_payments.length) {
+            const payKey = pp => `${String(pp.bill_id || '')}|${String(pp.paid_date || '').slice(0, 10)}|${Math.round(Number(pp.amount) || 0)}|${Math.round(Number(pp.admin_fee) || 0)}|${String(pp.wallet || '').trim().toLowerCase()}|${String(pp.note || '').trim().toLowerCase()}`;
+            const existingPays = new Set(state.paylaterPayments.map(payKey));
+
+            for (const pp of s.paylater_payments) {
+              const oldBillId = pp.bill_id ? String(pp.bill_id) : null;
+              const mappedBillId = oldBillId && billIdMap.has(oldBillId)
+                ? billIdMap.get(oldBillId)
+                : (oldBillId && state.paylaterBills.some(b => String(b.id) === oldBillId) ? oldBillId : null);
+              if (!mappedBillId) continue;
+
+              const paidDate = String(pp.paid_date || getTodayISO()).slice(0, 10);
+              const amt = Math.round(Number(pp.amount) || 0);
+              const adminFee = Math.max(0, Math.round(Number(pp.admin_fee) || 0));
+              const wInfo = resolveWalletPayload(pp.wallet || 'Bank', false);
+              const noteVal = pp.note ? String(pp.note) : null;
+
+              const dupKey = payKey({ bill_id: mappedBillId, paid_date: paidDate, amount: amt, admin_fee: adminFee, wallet: wInfo.wallet, note: noteVal });
+              if (existingPays.has(dupKey)) continue;
+              existingPays.add(dupKey);
+
+              const mappedTxId = pp.transaction_id ? (txIdMap.get(String(pp.transaction_id)) || null) : null;
+              const mappedAdminTxId = pp.admin_transaction_id ? (txIdMap.get(String(pp.admin_transaction_id)) || null) : null;
+              const row = withWs({
+                bill_id: mappedBillId,
+                paid_date: paidDate,
+                amount: amt,
+                admin_fee: adminFee,
+                wallet: wInfo.wallet,
+                transaction_id: mappedTxId,
+                admin_transaction_id: mappedAdminTxId,
+                note: noteVal
+              });
+              if (state.paylaterSynced) {
+                const { data, error } = await sb.from('paylater_payments').insert(row).select().single();
+                if (error) throw error;
+                if (data) state.paylaterPayments.unshift(data);
+              } else {
+                state.paylaterPayments.unshift({ id: 'plp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...row, created_at: new Date().toISOString() });
+              }
+              touchedBillIds.add(mappedBillId);
+              counts.paylater_payments++;
+            }
+            if (!state.paylaterSynced && counts.paylater_payments > 0) lsSet(LS_PL_PAYMENTS, state.paylaterPayments);
+          }
+
+          // Re-sync PayLater bill statuses after importing items & payments
+          for (const bid of touchedBillIds) {
+            try { await syncPaylaterBillStatus(bid); } catch (e) { /* non-fatal */ }
+          }
+
           document.getElementById('backup-modal').classList.add('hidden');
           await fetchAllData();
-          showToast(`Restore selesai! ${addedTx} transaksi baru ditambahkan.`);
+
+          const summaryParts = [];
+          if (counts.transactions) summaryParts.push(`${counts.transactions} transaksi`);
+          if (counts.wallets) summaryParts.push(`${counts.wallets} dompet`);
+          if (counts.categories) summaryParts.push(`${counts.categories} kategori`);
+          if (counts.installments) summaryParts.push(`${counts.installments} cicilan`);
+          if (counts.recurring_bills) summaryParts.push(`${counts.recurring_bills} tagihan`);
+          if (counts.budgets) summaryParts.push(`${counts.budgets} anggaran`);
+          if (counts.goals) summaryParts.push(`${counts.goals} target`);
+          if (counts.quick_templates) summaryParts.push(`${counts.quick_templates} template`);
+          summaryParts.push(`${counts.paylater_bills} tagihan PayLater`);
+          summaryParts.push(`${counts.paylater_items} item PayLater`);
+          summaryParts.push(`${counts.paylater_payments} pembayaran PayLater`);
+          showToast(`Restore selesai! Ditambahkan: ${summaryParts.join(', ')}.`);
         } catch (err) {
           showToast('Gagal restore backup: ' + (err.message || err), 'error');
         } finally { btn.disabled = false; }
@@ -8842,6 +9294,13 @@ end $$;`;
         document.getElementById('del-wallet-close-btn').addEventListener('click', () => { state.pendingDeleteWallet = null; document.getElementById('del-wallet-modal').classList.add('hidden'); });
         document.getElementById('del-wallet-cancel-btn').addEventListener('click', () => { state.pendingDeleteWallet = null; document.getElementById('del-wallet-modal').classList.add('hidden'); });
         document.getElementById('del-wallet-move-btn').addEventListener('click', () => executeDeleteWallet(true));
+        document.getElementById('del-wallet-hide-btn')?.addEventListener('click', async () => {
+          const w = state.pendingDeleteWallet;
+          if (!w) return;
+          document.getElementById('del-wallet-modal').classList.add('hidden');
+          state.pendingDeleteWallet = null;
+          if (!w.is_hidden) await toggleWalletHiddenQuick(w);
+        });
         document.getElementById('del-wallet-confirm-btn').addEventListener('click', () => executeDeleteWallet(false));
 
         document.getElementById('del-cat-close-btn').addEventListener('click', () => { state.pendingDeleteCat = null; document.getElementById('del-cat-modal').classList.add('hidden'); });
