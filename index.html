@@ -25,6 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
@@ -735,13 +736,18 @@
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Filter Rentang Tanggal & Export</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Unduh laporan ke Excel/CSV atau cetak menjadi PDF</p>
             </div>
-            <div class="flex flex-wrap gap-2 no-print">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto no-print">
+              <button id="export-xlsx-btn" type="button"
+                class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="export-xlsx-icon-wrap" class="inline-flex items-center justify-center"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></span>
+                <span id="export-xlsx-label">Export Excel (.xlsx)</span>
+              </button>
               <button id="export-csv-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition whitespace-nowrap">
-                <i data-lucide="download" class="w-4 h-4"></i> Export CSV / Excel
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
               </button>
               <button id="print-pdf-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition whitespace-nowrap">
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition whitespace-nowrap">
                 <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
               </button>
             </div>
@@ -6829,6 +6835,626 @@ end $$;`;
         showToast('File CSV berhasil diunduh!');
       }
 
+      function hexToPastelArgb(hex, strength = 0.2) {
+        const clean = String(hex || '#64748b').replace('#', '').trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 'FFE2E8F0';
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const mix = ch => Math.max(0, Math.min(255, Math.round(255 * (1 - strength) + ch * strength)));
+        const toHex = n => n.toString(16).toUpperCase().padStart(2, '0');
+        return `FF${toHex(mix(r))}${toHex(mix(g))}${toHex(mix(b))}`;
+      }
+
+      function formatIndonesianFullDate(iso) {
+        const parts = String(iso || '').split('-');
+        if (parts.length !== 3) return String(iso || '');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        if (!y || !m || !d) return String(iso || '');
+        return `${d} ${MONTHS_ID[m - 1] || ''} ${y}`.trim();
+      }
+
+      function formatExcelSheetMonthName(ymKey) {
+        const [yStr, mStr] = String(ymKey || '').split('-');
+        const m = parseInt(mStr, 10);
+        const y = parseInt(yStr, 10);
+        if (!m || !y) return String(ymKey || 'Bulan').slice(0, 31);
+        return `${MONTHS_SHORT[m - 1] || mStr} ${y}`.slice(0, 31);
+      }
+
+      function buildExcelExportFilename(monthKeys) {
+        if (!monthKeys || !monthKeys.length) return 'MoMa_Laporan.xlsx';
+        const sorted = [...monthKeys].sort();
+        const fmtPart = (ym, withUnderscore) => {
+          const [yStr, mStr] = ym.split('-');
+          const mName = MONTHS_SHORT[parseInt(mStr, 10) - 1] || mStr;
+          return withUnderscore ? `${mName}_${yStr}` : `${mName}${yStr}`;
+        };
+        if (sorted.length === 1) {
+          return `MoMa_Laporan_${fmtPart(sorted[0], true)}.xlsx`;
+        }
+        return `MoMa_Laporan_${fmtPart(sorted[0], false)}-${fmtPart(sorted[sorted.length - 1], false)}.xlsx`;
+      }
+
+      function quoteExcelSheetRef(name) {
+        return `'${String(name).replace(/'/g, "''")}'`;
+      }
+
+      function setExcelExportBusy(busy) {
+        const btn = document.getElementById('export-xlsx-btn');
+        const iconWrap = document.getElementById('export-xlsx-icon-wrap');
+        const label = document.getElementById('export-xlsx-label');
+        if (btn) btn.disabled = busy;
+        if (label) label.textContent = busy ? 'Membuat Excel...' : 'Export Excel (.xlsx)';
+        if (iconWrap) {
+          iconWrap.innerHTML = busy
+            ? '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>'
+            : '<i data-lucide="file-spreadsheet" class="w-4 h-4"></i>';
+          safeCreateIcons({ nodes: [iconWrap] });
+        }
+      }
+
+      async function exportExcelXLSX() {
+        if (typeof ExcelJS === 'undefined' || !ExcelJS.Workbook) {
+          showToast('Library Export Excel belum termuat. Periksa koneksi internet Anda lalu muat ulang halaman.', 'error');
+          return;
+        }
+        const s = state.reportRange.start || '0000-01-01';
+        const e = state.reportRange.end || '9999-12-31';
+        const inRangeAll = state.transactions.filter(t => String(t.date || '') >= s && String(t.date || '') <= e);
+        const sortChrono = (a, b) => {
+          const da = String(a.date || '').localeCompare(String(b.date || ''));
+          if (da !== 0) return da;
+          const ta = normalizeTimeHHMM(a.tx_time) || '00:00';
+          const tb = normalizeTimeHHMM(b.tx_time) || '00:00';
+          if (ta !== tb) return ta.localeCompare(tb);
+          return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+        };
+        const cashRows = inRangeAll.filter(t => t.type !== 'Transfer').sort(sortChrono);
+        const transferRows = inRangeAll.filter(t => t.type === 'Transfer').sort(sortChrono);
+
+        if (!cashRows.length && !transferRows.length) {
+          showToast('Tidak ada data transaksi pada rentang tanggal ini.', 'info');
+          return;
+        }
+
+        setExcelExportBusy(true);
+        try {
+          const shared = isSharedWs();
+          const wsTitle = state.activeWorkspace?.name || 'Pribadi';
+          const workbook = new ExcelJS.Workbook();
+          workbook.creator = 'MoMa — Money Management';
+          workbook.created = new Date();
+
+          const FONT_FAMILY = 'Calibri';
+          const RP_FMT = '"Rp"#,##0';
+          const PCT_FMT = '0.0%';
+          const THIN_BORDER = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+          };
+          const HEADER_BORDER = {
+            top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            bottom: { style: 'medium', color: { argb: 'FF64748B' } },
+            right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+          };
+          const TOTAL_BORDER = {
+            top: { style: 'medium', color: { argb: 'FF475569' } },
+            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            bottom: { style: 'double', color: { argb: 'FF475569' } },
+            right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+          };
+          const HEADER_FILL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCFE2F3' } };
+
+          const estimateRpWidth = val => {
+            const abs = Math.abs(Math.round(Number(val) || 0));
+            const formatted = `Rp ${abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+            return formatted.length + 4;
+          };
+
+          // Group cash transactions by YYYY-MM
+          const monthMap = new Map();
+          cashRows.forEach(t => {
+            const ym = String(t.date || '').slice(0, 7);
+            if (!monthMap.has(ym)) monthMap.set(ym, []);
+            monthMap.get(ym).push(t);
+          });
+          const monthKeys = Array.from(monthMap.keys()).sort();
+          const filenameMonthKeys = monthKeys.length
+            ? monthKeys
+            : Array.from(new Set(transferRows.map(t => String(t.date || '').slice(0, 7)).filter(Boolean))).sort();
+
+          // Create Ringkasan sheet FIRST
+          const summarySheet = workbook.addWorksheet('Ringkasan', {
+            views: [{ showGridLines: true }]
+          });
+
+          // Build monthly sheets & collect cross-sheet formula refs
+          const monthlyMeta = [];
+          const categoryTotals = new Map();
+          let totalIncNum = 0;
+          let totalExpNum = 0;
+
+          monthKeys.forEach(ym => {
+            const rows = monthMap.get(ym) || [];
+            const sheetName = formatExcelSheetMonthName(ym);
+            const headers = shared
+              ? ['No.', 'Tanggal', 'Jam', 'Kategori', 'Masuk', 'Keluar', 'Per Hari', 'Keterangan', 'Dompet', 'Anggota']
+              : ['No.', 'Tanggal', 'Jam', 'Kategori', 'Masuk', 'Keluar', 'Per Hari', 'Keterangan', 'Dompet'];
+            const colCount = headers.length;
+            const sheet = workbook.addWorksheet(sheetName, {
+              views: [{ state: 'frozen', ySplit: 1, showGridLines: true }]
+            });
+
+            // Header row 1
+            const headerRow = sheet.getRow(1);
+            headerRow.height = 26;
+            headers.forEach((h, idx) => {
+              const cell = headerRow.getCell(idx + 1);
+              cell.value = h;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+              cell.fill = HEADER_FILL;
+              cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+              cell.border = HEADER_BORDER;
+            });
+
+            // Track daily ranges for Per Hari =SUM(Fstart:Fend)
+            const dateRuns = [];
+            let runStart = 2;
+            for (let i = 0; i < rows.length; i++) {
+              const curDate = String(rows[i].date || '');
+              const prevDate = i > 0 ? String(rows[i - 1].date || '') : curDate;
+              if (i > 0 && curDate !== prevDate) {
+                dateRuns.push({ start: runStart, end: i + 1 });
+                runStart = i + 2;
+              }
+            }
+            if (rows.length > 0) dateRuns.push({ start: runStart, end: rows.length + 1 });
+            const dateEndMap = new Map(dateRuns.map(r => [r.end, r]));
+
+            // Track column widths
+            const colMax = headers.map(h => h.length + 3);
+            let sumIncMonth = 0;
+            let sumExpMonth = 0;
+
+            rows.forEach((t, idx) => {
+              const excelRowNum = idx + 2;
+              const isInc = t.type === 'Pemasukan';
+              const amt = Math.round(Number(t.amount) || 0);
+              const dateLabel = formatIndonesianFullDate(t.date);
+              const timeLabel = normalizeTimeHHMM(t.tx_time) || '';
+              const catName = t.category || 'Lainnya';
+              const catMeta = getCategoryMeta(catName, t.type);
+              const catFillArgb = hexToPastelArgb(catMeta.color, 0.2);
+              const srcW = resolveWalletForTx(t, false);
+              const walletLabel = srcW ? formatWalletDisplayLabel(srcW) : (t.wallet || '');
+              const noteLabel = String(t.note || '').trim();
+              const authorLabel = shared ? String(t.author_role || t.author_name || '') : '';
+
+              if (isInc) {
+                sumIncMonth += amt;
+                totalIncNum += amt;
+              } else {
+                sumExpMonth += amt;
+                totalExpNum += amt;
+                categoryTotals.set(catName, (categoryTotals.get(catName) || 0) + amt);
+              }
+
+              const row = sheet.getRow(excelRowNum);
+              const vals = shared
+                ? [idx + 1, dateLabel, timeLabel, catName, isInc ? amt : null, isInc ? null : amt, null, noteLabel, walletLabel, authorLabel]
+                : [idx + 1, dateLabel, timeLabel, catName, isInc ? amt : null, isInc ? null : amt, null, noteLabel, walletLabel];
+
+              vals.forEach((v, cIdx) => {
+                const cell = row.getCell(cIdx + 1);
+                cell.value = v;
+                cell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF1E293B' } };
+                cell.border = THIN_BORDER;
+                cell.alignment = { vertical: 'middle', horizontal: 'left' };
+              });
+
+              row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+              row.getCell(2).alignment = { vertical: 'middle', horizontal: 'left' };
+              row.getCell(3).alignment = { vertical: 'middle', horizontal: 'center' };
+
+              // Category pastel highlight with dark readable text
+              const catCell = row.getCell(4);
+              catCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: catFillArgb } };
+              catCell.font = { name: FONT_FAMILY, size: 10.5, bold: true, color: { argb: 'FF1E293B' } };
+              catCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+              // Masuk & Keluar native Rupiah numbers
+              const incCell = row.getCell(5);
+              incCell.numFmt = RP_FMT;
+              incCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              if (isInc) incCell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF047857' } };
+
+              const expCell = row.getCell(6);
+              expCell.numFmt = RP_FMT;
+              expCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              if (!isInc) expCell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FFBE123C' } };
+
+              // Per Hari formula ONLY on the last row of each date
+              const perHariCell = row.getCell(7);
+              perHariCell.numFmt = RP_FMT;
+              perHariCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              const run = dateEndMap.get(excelRowNum);
+              if (run) {
+                const daySum = rows.slice(run.start - 2, run.end - 1)
+                  .reduce((acc, item) => acc + (item.type === 'Pengeluaran' ? Math.round(Number(item.amount) || 0) : 0), 0);
+                perHariCell.value = { formula: `SUM(F${run.start}:F${run.end})`, result: daySum };
+                perHariCell.font = { name: FONT_FAMILY, size: 10.5, bold: true, color: { argb: 'FF0F172A' } };
+                perHariCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                colMax[6] = Math.max(colMax[6], estimateRpWidth(daySum));
+              }
+
+              row.getCell(8).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+              row.getCell(9).alignment = { vertical: 'middle', horizontal: 'left' };
+              if (shared) row.getCell(10).alignment = { vertical: 'middle', horizontal: 'center' };
+
+              // Update auto column widths
+              colMax[0] = Math.max(colMax[0], String(idx + 1).length + 3);
+              colMax[1] = Math.max(colMax[1], dateLabel.length + 3);
+              colMax[2] = Math.max(colMax[2], timeLabel.length + 4);
+              colMax[3] = Math.max(colMax[3], catName.length + 4);
+              if (isInc) colMax[4] = Math.max(colMax[4], estimateRpWidth(amt));
+              else colMax[5] = Math.max(colMax[5], estimateRpWidth(amt));
+              colMax[7] = Math.max(colMax[7], Math.min(38, noteLabel.length + 4));
+              colMax[8] = Math.max(colMax[8], walletLabel.length + 4);
+              if (shared) colMax[9] = Math.max(colMax[9], authorLabel.length + 4);
+            });
+
+            const lastDataRow = rows.length + 1;
+            const totalRowNum = lastDataRow + 1;
+            const diffRowNum = lastDataRow + 2;
+
+            // TOTAL row
+            sheet.mergeCells(totalRowNum, 1, totalRowNum, 4);
+            const totalRow = sheet.getRow(totalRowNum);
+            totalRow.height = 24;
+            for (let c = 1; c <= colCount; c++) {
+              const cell = totalRow.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+              cell.border = TOTAL_BORDER;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            }
+            const tLabel = totalRow.getCell(1);
+            tLabel.value = 'TOTAL';
+            tLabel.alignment = { vertical: 'middle', horizontal: 'right' };
+
+            const tIncCell = totalRow.getCell(5);
+            tIncCell.value = { formula: `SUM(E2:E${lastDataRow})`, result: sumIncMonth };
+            tIncCell.numFmt = RP_FMT;
+            tIncCell.alignment = { vertical: 'middle', horizontal: 'right' };
+            tIncCell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF047857' } };
+
+            const tExpCell = totalRow.getCell(6);
+            tExpCell.value = { formula: `SUM(F2:F${lastDataRow})`, result: sumExpMonth };
+            tExpCell.numFmt = RP_FMT;
+            tExpCell.alignment = { vertical: 'middle', horizontal: 'right' };
+            tExpCell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FFBE123C' } };
+
+            const tDayCell = totalRow.getCell(7);
+            tDayCell.value = { formula: `SUM(G2:G${lastDataRow})`, result: sumExpMonth };
+            tDayCell.numFmt = RP_FMT;
+            tDayCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+            // SELISIH / SISA row
+            const diffMonth = sumIncMonth - sumExpMonth;
+            const isSurplus = diffMonth >= 0;
+            const diffFillArgb = isSurplus ? 'FFDCFCE7' : 'FFFEE2E2';
+            const diffTextArgb = isSurplus ? 'FF166534' : 'FF991B1B';
+            sheet.mergeCells(diffRowNum, 1, diffRowNum, 4);
+            sheet.mergeCells(diffRowNum, 5, diffRowNum, 6);
+            const diffRow = sheet.getRow(diffRowNum);
+            diffRow.height = 24;
+            for (let c = 1; c <= colCount; c++) {
+              const cell = diffRow.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: diffFillArgb } };
+              cell.border = THIN_BORDER;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: diffTextArgb } };
+            }
+            diffRow.getCell(1).value = 'SELISIH / SISA';
+            diffRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+            const diffValCell = diffRow.getCell(5);
+            diffValCell.value = { formula: `E${totalRowNum}-F${totalRowNum}`, result: diffMonth };
+            diffValCell.numFmt = RP_FMT;
+            diffValCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            // Apply final widths (guarantee no ### truncation)
+            colMax[0] = Math.max(6, colMax[0]);
+            colMax[1] = Math.max(19, colMax[1]);
+            colMax[2] = Math.max(8, colMax[2]);
+            colMax[3] = Math.max(15, colMax[3]);
+            colMax[4] = Math.max(16, colMax[4], estimateRpWidth(sumIncMonth));
+            colMax[5] = Math.max(16, colMax[5], estimateRpWidth(sumExpMonth));
+            colMax[6] = Math.max(16, colMax[6], estimateRpWidth(sumExpMonth));
+            colMax[7] = Math.max(22, Math.min(40, colMax[7]));
+            colMax[8] = Math.max(14, colMax[8]);
+            if (shared) colMax[9] = Math.max(12, colMax[9]);
+
+            colMax.forEach((w, idx) => { sheet.getColumn(idx + 1).width = w; });
+
+            monthlyMeta.push({ ym, sheetName, totalRowNum, sumIncMonth, sumExpMonth });
+          });
+
+          // Optional Transfer sheet
+          let transferTotal = 0;
+          if (transferRows.length > 0) {
+            const trfSheet = workbook.addWorksheet('Transfer', {
+              views: [{ state: 'frozen', ySplit: 1, showGridLines: true }]
+            });
+            const trfHeaders = ['Tanggal', 'Jam', 'Dompet Asal', 'Dompet Tujuan', 'Nominal', 'Keterangan'];
+            const trfColMax = trfHeaders.map(h => h.length + 4);
+            const hRow = trfSheet.getRow(1);
+            hRow.height = 26;
+            trfHeaders.forEach((h, idx) => {
+              const cell = hRow.getCell(idx + 1);
+              cell.value = h;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+              cell.fill = HEADER_FILL;
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+              cell.border = HEADER_BORDER;
+            });
+
+            transferRows.forEach((t, idx) => {
+              const rNum = idx + 2;
+              const dateLabel = formatIndonesianFullDate(t.date);
+              const timeLabel = normalizeTimeHHMM(t.tx_time) || '';
+              const srcW = resolveWalletForTx(t, false);
+              const dstW = resolveWalletForTx(t, true);
+              const srcLbl = srcW ? formatWalletDisplayLabel(srcW) : (t.wallet || '');
+              const dstLbl = dstW ? formatWalletDisplayLabel(dstW) : (t.to_wallet || '');
+              const amt = Math.round(Number(t.amount) || 0);
+              const noteLbl = String(t.note || '').trim();
+              transferTotal += amt;
+
+              const row = trfSheet.getRow(rNum);
+              [dateLabel, timeLabel, srcLbl, dstLbl, amt, noteLbl].forEach((v, cIdx) => {
+                const cell = row.getCell(cIdx + 1);
+                cell.value = v;
+                cell.border = THIN_BORDER;
+                cell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF1E293B' } };
+                cell.alignment = { vertical: 'middle', horizontal: 'left' };
+              });
+              row.getCell(2).alignment = { vertical: 'middle', horizontal: 'center' };
+              const amtCell = row.getCell(5);
+              amtCell.numFmt = RP_FMT;
+              amtCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              amtCell.font = { name: FONT_FAMILY, size: 10.5, bold: true, color: { argb: 'FF0369A1' } };
+              row.getCell(6).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+
+              trfColMax[0] = Math.max(trfColMax[0], dateLabel.length + 3);
+              trfColMax[1] = Math.max(trfColMax[1], timeLabel.length + 4);
+              trfColMax[2] = Math.max(trfColMax[2], srcLbl.length + 4);
+              trfColMax[3] = Math.max(trfColMax[3], dstLbl.length + 4);
+              trfColMax[4] = Math.max(trfColMax[4], estimateRpWidth(amt));
+              trfColMax[5] = Math.max(trfColMax[5], Math.min(38, noteLbl.length + 4));
+            });
+
+            const trfTotalRowNum = transferRows.length + 2;
+            trfSheet.mergeCells(trfTotalRowNum, 1, trfTotalRowNum, 4);
+            const tRow = trfSheet.getRow(trfTotalRowNum);
+            tRow.height = 24;
+            for (let c = 1; c <= 6; c++) {
+              const cell = tRow.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+              cell.border = TOTAL_BORDER;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            }
+            tRow.getCell(1).value = 'TOTAL TRANSFER';
+            tRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+            const tAmt = tRow.getCell(5);
+            tAmt.value = { formula: `SUM(E2:E${transferRows.length + 1})`, result: transferTotal };
+            tAmt.numFmt = RP_FMT;
+            tAmt.alignment = { vertical: 'middle', horizontal: 'right' };
+
+            trfColMax[0] = Math.max(19, trfColMax[0]);
+            trfColMax[4] = Math.max(16, trfColMax[4], estimateRpWidth(transferTotal));
+            trfColMax[5] = Math.max(22, Math.min(40, trfColMax[5]));
+            trfColMax.forEach((w, idx) => { trfSheet.getColumn(idx + 1).width = w; });
+          }
+
+          // Populate Ringkasan sheet (placed FIRST)
+          summarySheet.mergeCells('A1:D1');
+          const titleCell = summarySheet.getCell('A1');
+          titleCell.value = 'MoMa — Ringkasan Laporan Keuangan';
+          titleCell.font = { name: FONT_FAMILY, size: 15, bold: true, color: { argb: 'FF0F172A' } };
+          titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+          summarySheet.getRow(1).height = 28;
+
+          summarySheet.mergeCells('A2:D2');
+          const subCell = summarySheet.getCell('A2');
+          const periodText = `${formatIndonesianFullDate(state.reportRange.start)} s/d ${formatIndonesianFullDate(state.reportRange.end)}`;
+          subCell.value = `Ruang: ${wsTitle} • Periode: ${periodText}`;
+          subCell.font = { name: FONT_FAMILY, size: 10.5, italic: true, color: { argb: 'FF475569' } };
+          summarySheet.getRow(2).height = 20;
+
+          // KPI Summary Box
+          const kpiHeader = summarySheet.getRow(4);
+          kpiHeader.height = 24;
+          summarySheet.mergeCells('A4:B4');
+          summarySheet.mergeCells('C4:D4');
+          ['A4', 'B4', 'C4', 'D4'].forEach(addr => {
+            const cell = summarySheet.getCell(addr);
+            cell.fill = HEADER_FILL;
+            cell.border = HEADER_BORDER;
+            cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          });
+          summarySheet.getCell('A4').value = 'Ringkasan Arus Kas';
+          summarySheet.getCell('C4').value = 'Jumlah';
+
+          const incFormula = monthlyMeta.length
+            ? monthlyMeta.map(m => `${quoteExcelSheetRef(m.sheetName)}!E${m.totalRowNum}`).join('+')
+            : null;
+          const expFormula = monthlyMeta.length
+            ? monthlyMeta.map(m => `${quoteExcelSheetRef(m.sheetName)}!F${m.totalRowNum}`).join('+')
+            : null;
+          const netTotal = totalIncNum - totalExpNum;
+
+          const kpiRows = [
+            {
+              row: 5, label: 'Total Pemasukan',
+              val: incFormula ? { formula: incFormula, result: totalIncNum } : 0,
+              fill: 'FFECFDF5', color: 'FF047857'
+            },
+            {
+              row: 6, label: 'Total Pengeluaran',
+              val: expFormula ? { formula: expFormula, result: totalExpNum } : 0,
+              fill: 'FFFFF1F2', color: 'FFBE123C'
+            },
+            {
+              row: 7, label: 'Selisih / Sisa',
+              val: { formula: 'C5-C6', result: netTotal },
+              fill: netTotal >= 0 ? 'FFDCFCE7' : 'FFFEE2E2',
+              color: netTotal >= 0 ? 'FF166534' : 'FF991B1B'
+            }
+          ];
+          kpiRows.forEach(k => {
+            summarySheet.mergeCells(`A${k.row}:B${k.row}`);
+            summarySheet.mergeCells(`C${k.row}:D${k.row}`);
+            summarySheet.getRow(k.row).height = 24;
+            [`A${k.row}`, `B${k.row}`, `C${k.row}`, `D${k.row}`].forEach(addr => {
+              const c = summarySheet.getCell(addr);
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: k.fill } };
+              c.border = THIN_BORDER;
+              c.font = { name: FONT_FAMILY, size: 11, bold: k.row === 7, color: { argb: k.color } };
+            });
+            summarySheet.getCell(`A${k.row}`).value = k.label;
+            summarySheet.getCell(`A${k.row}`).alignment = { vertical: 'middle', horizontal: 'left' };
+            const vCell = summarySheet.getCell(`C${k.row}`);
+            vCell.value = k.val;
+            vCell.numFmt = RP_FMT;
+            vCell.alignment = { vertical: 'middle', horizontal: 'right' };
+            vCell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: k.color } };
+          });
+
+          // Rekap Pengeluaran per Kategori
+          let nextRow = 9;
+          summarySheet.mergeCells(`A${nextRow}:D${nextRow}`);
+          const catTitle = summarySheet.getCell(`A${nextRow}`);
+          catTitle.value = 'Rekap Pengeluaran per Kategori';
+          catTitle.font = { name: FONT_FAMILY, size: 12, bold: true, color: { argb: 'FF0F172A' } };
+          summarySheet.getRow(nextRow).height = 24;
+          nextRow++;
+
+          const catHeaderRow = summarySheet.getRow(nextRow);
+          catHeaderRow.height = 24;
+          ['No.', 'Kategori', 'Nominal', 'Persentase'].forEach((h, idx) => {
+            const c = catHeaderRow.getCell(idx + 1);
+            c.value = h;
+            c.fill = HEADER_FILL;
+            c.border = HEADER_BORDER;
+            c.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            c.alignment = { vertical: 'middle', horizontal: 'center' };
+          });
+          nextRow++;
+
+          const sortedCats = Array.from(categoryTotals.entries()).sort((a, b) => b[1] - a[1]);
+          const catStartRow = nextRow;
+          let maxCatNameLen = 18;
+          if (!sortedCats.length) {
+            summarySheet.mergeCells(`A${nextRow}:D${nextRow}`);
+            const emptyCell = summarySheet.getCell(`A${nextRow}`);
+            emptyCell.value = 'Belum ada pengeluaran pada rentang tanggal ini.';
+            emptyCell.font = { name: FONT_FAMILY, size: 10.5, italic: true, color: { argb: 'FF64748B' } };
+            emptyCell.alignment = { vertical: 'middle', horizontal: 'center' };
+            emptyCell.border = THIN_BORDER;
+            nextRow++;
+          } else {
+            const catTotalRowPlaceholder = catStartRow + sortedCats.length;
+            sortedCats.forEach(([catName, amt], idx) => {
+              const r = summarySheet.getRow(nextRow);
+              const meta = getCategoryMeta(catName, 'Pengeluaran');
+              const tint = hexToPastelArgb(meta.color, 0.2);
+              const pctVal = totalExpNum > 0 ? amt / totalExpNum : 0;
+
+              r.getCell(1).value = idx + 1;
+              r.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+              r.getCell(1).border = THIN_BORDER;
+              r.getCell(1).font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF1E293B' } };
+
+              const cCell = r.getCell(2);
+              cCell.value = catName;
+              cCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: tint } };
+              cCell.font = { name: FONT_FAMILY, size: 10.5, bold: true, color: { argb: 'FF1E293B' } };
+              cCell.alignment = { vertical: 'middle', horizontal: 'left' };
+              cCell.border = THIN_BORDER;
+
+              const aCell = r.getCell(3);
+              aCell.value = amt;
+              aCell.numFmt = RP_FMT;
+              aCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              aCell.border = THIN_BORDER;
+              aCell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF1E293B' } };
+
+              const pCell = r.getCell(4);
+              pCell.value = { formula: `IF($C$${catTotalRowPlaceholder}=0,0,C${nextRow}/$C$${catTotalRowPlaceholder})`, result: pctVal };
+              pCell.numFmt = PCT_FMT;
+              pCell.alignment = { vertical: 'middle', horizontal: 'right' };
+              pCell.border = THIN_BORDER;
+              pCell.font = { name: FONT_FAMILY, size: 10.5, color: { argb: 'FF334155' } };
+
+              maxCatNameLen = Math.max(maxCatNameLen, catName.length + 5);
+              nextRow++;
+            });
+
+            const catTotalRow = summarySheet.getRow(nextRow);
+            catTotalRow.height = 24;
+            summarySheet.mergeCells(nextRow, 1, nextRow, 2);
+            for (let c = 1; c <= 4; c++) {
+              const cell = catTotalRow.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+              cell.border = TOTAL_BORDER;
+              cell.font = { name: FONT_FAMILY, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            }
+            catTotalRow.getCell(1).value = 'TOTAL';
+            catTotalRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+            catTotalRow.getCell(3).value = { formula: `SUM(C${catStartRow}:C${nextRow - 1})`, result: totalExpNum };
+            catTotalRow.getCell(3).numFmt = RP_FMT;
+            catTotalRow.getCell(3).alignment = { vertical: 'middle', horizontal: 'right' };
+            catTotalRow.getCell(4).value = { formula: `SUM(D${catStartRow}:D${nextRow - 1})`, result: totalExpNum > 0 ? 1 : 0 };
+            catTotalRow.getCell(4).numFmt = PCT_FMT;
+            catTotalRow.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
+            nextRow++;
+          }
+
+          if (transferRows.length > 0) {
+            nextRow++;
+            summarySheet.mergeCells(`A${nextRow}:D${nextRow}`);
+            const trfNote = summarySheet.getCell(`A${nextRow}`);
+            trfNote.value = `Catatan: ${transferRows.length} transaksi Transfer (non-kas) dipisahkan ke sheet "Transfer" — total ${formatRupiah(transferTotal)}.`;
+            trfNote.font = { name: FONT_FAMILY, size: 10, italic: true, color: { argb: 'FF0369A1' } };
+          }
+
+          summarySheet.getColumn(1).width = 7;
+          summarySheet.getColumn(2).width = Math.max(24, maxCatNameLen);
+          summarySheet.getColumn(3).width = Math.max(19, estimateRpWidth(Math.max(totalIncNum, totalExpNum, Math.abs(netTotal))));
+          summarySheet.getColumn(4).width = 14;
+
+          // Write & trigger browser download
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = buildExcelExportFilename(filenameMonthKeys);
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Laporan Excel "${a.download}" berhasil diunduh!`);
+        } catch (err) {
+          showToast('Gagal membuat file Excel: ' + ((err && err.message) || 'Coba lagi beberapa saat.'), 'error');
+        } finally {
+          setExcelExportBusy(false);
+        }
+      }
+
       function renderAll() {
         renderProfileUI();
         applyPrivacyUI();
@@ -10296,6 +10922,7 @@ end $$;`;
           state.reportRange.end = document.getElementById('report-end').value;
           renderReports();
         });
+        document.getElementById('export-xlsx-btn')?.addEventListener('click', exportExcelXLSX);
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
         document.getElementById('print-pdf-btn').addEventListener('click', () => window.print());
 
