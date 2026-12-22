@@ -37,6 +37,14 @@
     .dark .soft-shadow {
       box-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.45);
     }
+    @media (min-width: 640px) {
+      .sm-soft-shadow {
+        box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+      }
+      .dark .sm-soft-shadow {
+        box-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.45);
+      }
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeInUp {
@@ -56,7 +64,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f4f7f6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
+<body class="min-h-screen overflow-x-hidden bg-[#f4f7f6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
@@ -280,7 +288,7 @@
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-5 flex-1">
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-5 flex-1 overflow-x-hidden">
 
       <!-- MIGRATION NOTICE BANNER (shown only if new SQL tables/columns aren't detected yet) -->
       <div id="sql-notice-banner" class="hidden no-print rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
@@ -543,10 +551,10 @@
           </div>
         </section>
 
-        <!-- TRANSACTIONS LIST (COMPACT MOBILE-FIRST) -->
-        <section id="tx-history-section" class="scroll-mt-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3">
+        <!-- TRANSACTIONS LIST (M-BANKING STYLE ON MOBILE, CARD ON DESKTOP) -->
+        <section id="tx-history-section" class="scroll-mt-20 -mx-4 sm:mx-0 bg-white dark:bg-slate-900 border-y sm:border border-slate-200/80 dark:border-slate-800 rounded-none sm:rounded-3xl px-0 py-4 sm:p-5 sm-soft-shadow space-y-3">
           <!-- Row 1: Title + Independent Compact Month Nav + Desktop Catat Baru -->
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 px-4 sm:px-0">
             <div class="flex items-center gap-2 min-w-0">
               <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Riwayat Transaksi</h3>
               <button id="hist-sync-dash-btn" type="button" title="Sinkronkan kembali ke bulan Dashboard"
@@ -572,7 +580,7 @@
           </div>
 
           <!-- Row 2: Search + Compact Sort Icon + Filter Button with Badge -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 px-4 sm:px-0">
             <div class="relative flex-1 min-w-0">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               <input id="tx-search" type="text" placeholder="Cari catatan, kategori, dompet..."
@@ -591,10 +599,10 @@
           </div>
 
           <!-- Row 3 (Conditional): Active Filter Chips — hidden when all filters are default -->
-          <div id="tx-active-chips" class="hidden flex flex-wrap items-center gap-1.5"></div>
+          <div id="tx-active-chips" class="hidden flex flex-wrap items-center gap-1.5 px-4 sm:px-0"></div>
 
           <!-- Row 4 (Conditional): Active Date Range Summary Strip -->
-          <div id="tx-range-summary" class="hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div id="tx-range-summary" class="hidden mx-4 sm:mx-0 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs">
               <span id="tx-range-summary-label" class="font-bold text-slate-700 dark:text-slate-200">Ringkasan:</span>
               <span class="text-slate-600 dark:text-slate-300">Masuk: <strong id="tx-sum-inc" class="text-emerald-700 dark:text-emerald-400 tabular-nums">Rp 0</strong></span>
@@ -606,12 +614,12 @@
             </button>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-0.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-4 sm:px-0.5">
             <span id="tx-count-label">0 transaksi</span>
             <span id="tx-sort-caption" class="text-[10px] text-slate-400">Terbaru (30 → 1)</span>
           </div>
 
-          <div id="tx-list-container" class="space-y-3"></div>
+          <div id="tx-list-container" class="space-y-0 sm:space-y-3 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/80"></div>
         </section>
       </div>
 
@@ -1960,6 +1968,40 @@
     </div>
   </div>
 
+  <!-- BOTTOM SHEET: DETAIL TRANSAKSI (MOBILE & DESKTOP) -->
+  <div id="tx-detail-modal" role="dialog" aria-modal="true" aria-labelledby="tx-detail-title" class="hidden fixed inset-0 z-[64] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-modal overflow-hidden">
+      <div class="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
+        <div class="w-10 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+      </div>
+      <div class="flex items-center justify-between px-5 pt-2 sm:pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <h3 id="tx-detail-title" class="text-base font-bold text-slate-900 dark:text-white">Detail Transaksi</h3>
+        <button id="tx-detail-close-btn" type="button" aria-label="Tutup detail transaksi" class="w-10 h-10 -mr-2 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="tx-detail-body" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Populated dynamically by openTxDetailModal() -->
+      </div>
+
+      <div id="tx-detail-actions" class="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 grid grid-cols-3 gap-2 shrink-0">
+        <button id="tx-detail-dup-btn" type="button" class="min-h-[46px] px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Catat Lagi</span>
+        </button>
+        <button id="tx-detail-edit-btn" type="button" class="min-h-[46px] px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span>Edit</span>
+        </button>
+        <button id="tx-detail-delete-btn" type="button" class="min-h-[46px] px-3 rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-600 dark:text-rose-400 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Hapus</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: RINCIAN RUMUS BATAS AMAN/HARI -->
   <div id="safe-daily-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
@@ -3188,6 +3230,7 @@ end $$;`;
         pendingDeleteCat: null,
         pendingDeleteWallet: null,
         pendingBackupPayload: null,
+        detailTxId: null,
         authMode: 'login',
         monthlyChartInstance: null,
         annualChartInstance: null,
@@ -5687,7 +5730,7 @@ end $$;`;
         ];
 
         if (!combined.length) {
-          container.innerHTML = `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada transaksi yang cocok.</div>`;
+          container.innerHTML = `<div class="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada transaksi yang cocok.</div>`;
           safeCreateIcons({ nodes: [document.getElementById('tx-active-chips')].filter(Boolean) });
           return;
         }
@@ -5707,6 +5750,7 @@ end $$;`;
 
         const dir = state.historySort === 'asc' ? 1 : -1;
         const sortedGroups = Array.from(groupsMap.values()).sort((a, b) => a.date.localeCompare(b.date) * dir);
+        const fmtCompactAmt = (val, sign) => state.privacyMode ? 'Rp ••••••' : `${sign}${formatRupiah(val)}`;
 
         container.innerHTML = sortedGroups.map(grp => {
           grp.entries.sort((a, b) => {
@@ -5715,40 +5759,51 @@ end $$;`;
             if (ta !== tb) return ta.localeCompare(tb) * dir;
             return String(a.created_at || '').localeCompare(String(b.created_at || '')) * dir;
           });
-          const headerStats = [];
-          if (grp.dayInc > 0) headerStats.push(`<span class="text-emerald-700 dark:text-emerald-400">Masuk ${fmtMoney(grp.dayInc)}</span>`);
-          if (grp.dayExp > 0) headerStats.push(`<span class="text-rose-600 dark:text-rose-400">Keluar ${fmtMoney(grp.dayExp)}</span>`);
-          if (!headerStats.length) headerStats.push(`<span class="text-slate-400">Non-kas / Transfer</span>`);
+          const headerStatsMobile = [];
+          const headerStatsDesktop = [];
+          if (grp.dayInc > 0) {
+            headerStatsMobile.push(`<span class="text-emerald-700 dark:text-emerald-400">${fmtCompactAmt(grp.dayInc, '+')}</span>`);
+            headerStatsDesktop.push(`<span class="text-emerald-700 dark:text-emerald-400">Masuk ${fmtMoney(grp.dayInc)}</span>`);
+          }
+          if (grp.dayExp > 0) {
+            headerStatsMobile.push(`<span class="text-rose-600 dark:text-rose-400">${fmtCompactAmt(grp.dayExp, '-')}</span>`);
+            headerStatsDesktop.push(`<span class="text-rose-600 dark:text-rose-400">Keluar ${fmtMoney(grp.dayExp)}</span>`);
+          }
+          if (!headerStatsMobile.length) {
+            headerStatsMobile.push(`<span class="text-slate-400 font-medium">Non-kas</span>`);
+            headerStatsDesktop.push(`<span class="text-slate-400">Non-kas / Transfer</span>`);
+          }
 
           const rowsHtml = grp.entries.map(entry => {
             if (entry.kind === 'paylater') {
               const m = entry.data;
-              const cat = getCategoryMeta(m.category, 'Pengeluaran');
+              const plBill = m.bill_id ? state.paylaterBills.find(b => String(b.id) === String(m.bill_id)) : null;
+              const plProvider = String(m.provider || (plBill && plBill.provider) || '').trim();
+              const plMetaParts = [escapeHtml(m.category)];
+              if (plProvider) plMetaParts.push(escapeHtml(plProvider));
+              if (m.tenor > 1) plMetaParts.push(`${m.tenor}x cicilan`);
+              plMetaParts.push('Non-kas');
+              const plAria = `Tagihan PayLater ${m.item_name}, ${state.privacyMode ? 'nominal disembunyikan' : formatRupiah(m.total_amount)}`;
               return `
-                <div class="py-3 px-3 flex items-start sm:items-center justify-between gap-3 bg-amber-50/45 dark:bg-amber-950/15">
-                  <div class="flex items-start gap-3 min-w-0 flex-1">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-                      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <div role="button" tabindex="0" data-jump-pl="${escapeHtml(m.bill_id)}" aria-label="${escapeHtml(plAria)}"
+                  class="w-full py-3 px-4 flex items-center justify-between gap-3 bg-amber-50/45 dark:bg-amber-950/15 hover:bg-amber-50/80 dark:hover:bg-amber-950/25 active:bg-amber-100/70 dark:active:bg-amber-950/40 transition-colors cursor-pointer min-h-[58px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500/40">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <i data-lucide="shopping-bag" class="w-[18px] h-[18px] sm:w-5 sm:h-5"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(m.item_name)}</p>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">PayLater • ${escapeHtml(m.provider)}</span>
-                        ${m.tenor > 1 ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${m.tenor}x cicilan</span>` : ''}
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <p class="text-[13.5px] sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(m.item_name)}</p>
+                        <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>PayLater
+                        </span>
                       </div>
-                      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span>${escapeHtml(m.category)}</span>
-                        <span>•</span>
-                        <span class="text-amber-700 dark:text-amber-400 font-medium">Belum memotong saldo kas</span>
-                        <button type="button" data-jump-pl="${escapeHtml(m.bill_id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold hover:bg-amber-50 transition">
-                          Lihat Tagihan
-                        </button>
-                      </div>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${plMetaParts.join(' • ')}</p>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <span class="text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400">${fmtMoney(m.total_amount)}</span>
-                    <p class="text-[10px] text-slate-400">Non-kas</p>
+                    <span class="text-[13.5px] sm:text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400 whitespace-nowrap">${fmtMoney(m.total_amount)}</span>
+                    <p class="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-medium">Non-kas</p>
                   </div>
                 </div>`;
             }
@@ -5762,8 +5817,8 @@ end $$;`;
             const dstLabel = dstWObj ? formatWalletDisplayLabel(dstWObj) : (t.to_wallet || '?');
             const walletLabel = isTrf ? `${srcLabel} → ${dstLabel}` : srcLabel;
             const cat = isTrf ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' } : getCategoryMeta(t.category, t.type);
-            const roleCls = ROLE_BADGE_CLASS[t.author_role] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
-            const showRoleBadge = sharedMode && Boolean(t.author_role);
+            const txTimeStr = normalizeTimeHHMM(t.tx_time);
+            const hasReceipt = Boolean(t.receipt_url && isSafeImageUrl(t.receipt_url));
             const linkedLabel = t.source_type === 'installment' ? 'Cicilan'
               : t.source_type === 'bill' ? 'Tagihan'
               : t.source_type === 'goal' ? 'Target'
@@ -5771,77 +5826,100 @@ end $$;`;
               : t.source_type === 'paylater_payment' ? 'Bayar PayLater'
               : t.source_type === 'paylater_admin' ? 'Admin PayLater'
               : '';
-            const txTimeStr = normalizeTimeHHMM(t.tx_time);
-            const createdTimeStr = formatLocalTimeFromISO(t.created_at);
-            const timeChipParts = [];
-            if (txTimeStr) timeChipParts.push(`<span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">${escapeHtml(txTimeStr)}</span>`);
-            if (createdTimeStr) timeChipParts.push(`<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">dicatat ${escapeHtml(createdTimeStr)}</span>`);
-            const timeMetaHtml = timeChipParts.length
-              ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80">${timeChipParts.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</span>`
-              : '';
+            const rowTitle = t.note || (isTrf ? `Transfer ${srcLabel}` : t.category);
+            const metaParts = [];
+            if (isTrf) {
+              metaParts.push(escapeHtml(walletLabel));
+            } else {
+              metaParts.push(escapeHtml(t.category));
+              if (walletLabel) metaParts.push(escapeHtml(walletLabel));
+            }
+            if (txTimeStr) metaParts.push(`<span class="tabular-nums">${escapeHtml(txTimeStr)}</span>`);
+            if (sharedMode && t.author_role) {
+              metaParts.push(escapeHtml(t.author_role));
+            }
+            if (linkedLabel) {
+              metaParts.push(`<span class="${t.source_type === 'paylater_payment' ? 'text-amber-700 dark:text-amber-400 font-medium' : ''}">${escapeHtml(linkedLabel)}</span>`);
+            }
+            const amountText = state.privacyMode
+              ? 'Rp ••••••'
+              : `${isTrf ? '' : isInc ? '+' : '-'}${formatRupiah(t.amount)}`;
+            const rowAria = `Detail transaksi ${rowTitle}, ${amountText}`;
+
             return `
-              <div class="py-3 px-3 flex items-start sm:items-center justify-between gap-3">
-                <div class="flex items-start gap-3 min-w-0 flex-1">
-                  <div class="w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
-                    <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+              <div role="button" tabindex="0" data-open-tx="${escapeHtml(t.id)}" aria-label="${escapeHtml(rowAria)}"
+                class="w-full py-3 px-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/45 active:bg-slate-100/80 dark:active:bg-slate-800/70 transition-colors min-h-[58px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${cat.icon}" class="w-[18px] h-[18px] sm:w-5 sm:h-5"></i>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.note || (isTrf ? walletLabel : t.category))}</p>
-                      ${showRoleBadge ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${roleCls}">${escapeHtml(t.author_role)}${t.author_name ? ' • ' + escapeHtml(t.author_name.split(' ')[0]) : ''}</span>` : ''}
-                      ${linkedLabel ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${t.source_type === 'transfer_admin' || t.source_type === 'paylater_admin' ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60'}">${linkedLabel}</span>` : ''}
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <p class="text-[13.5px] sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(rowTitle)}</p>
+                      ${hasReceipt ? `<i data-lucide="paperclip" class="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" aria-label="Ada foto struk"></i>` : ''}
                     </div>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      ${timeMetaHtml}
-                      <span>${escapeHtml(isTrf ? 'Transfer' : t.category)}</span>
-                      <span>•</span>
-                      <span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md font-medium text-slate-600 dark:text-slate-300">${escapeHtml(walletLabel)}</span>
-                      ${t.source_type === 'paylater_payment' && t.source_id ? `<button type="button" data-jump-pl="${escapeHtml(t.source_id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-100">Lihat Tagihan</button>` : ''}
-                      ${t.receipt_url && isSafeImageUrl(t.receipt_url) ? `<button type="button" data-view-receipt="${t.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold"><i data-lucide="image" class="w-3 h-3"></i> Struk</button>` : ''}
-                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${metaParts.join(' • ')}</p>
                   </div>
                 </div>
-                <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2.5 shrink-0">
-                  <span class="text-sm font-extrabold tabular-nums ${isTrf ? 'text-sky-600 dark:text-sky-400' : isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                    ${state.privacyMode ? 'Rp ••••••' : `${isTrf ? '' : isInc ? '+' : '-'}${formatRupiah(t.amount)}`}
-                  </span>
-                  <div class="flex items-center gap-0.5">
-                    ${!isTrf ? `<button type="button" data-dup-tx="${t.id}" title="Catat lagi" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}
-                    <button type="button" data-edit-tx="${t.id}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" data-delete-tx="${t.id}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[13.5px] sm:text-sm font-bold tabular-nums whitespace-nowrap ${isTrf ? 'text-sky-600 dark:text-sky-400' : isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${amountText}</span>
+                  <div class="hidden sm:flex items-center justify-end gap-0.5 sm:w-[88px] shrink-0">
+                    ${!isTrf ? `<button type="button" data-dup-tx="${escapeHtml(t.id)}" title="Catat lagi" aria-label="Catat lagi ${escapeHtml(rowTitle)}" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}
+                    <button type="button" data-edit-tx="${escapeHtml(t.id)}" title="Edit" aria-label="Edit ${escapeHtml(rowTitle)}" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-800 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-delete-tx="${escapeHtml(t.id)}" title="Hapus" aria-label="Hapus ${escapeHtml(rowTitle)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                   </div>
                 </div>
               </div>`;
           }).join('');
 
           return `
-            <div class="rounded-2xl border border-slate-200/75 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
-              <div class="px-3.5 py-2 bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-                <span class="text-slate-700 dark:text-slate-200">${escapeHtml(formatShortDate(grp.date))}</span>
-                <div class="flex flex-wrap items-center gap-2.5 tabular-nums">${headerStats.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</div>
+            <div class="rounded-none sm:rounded-2xl border-b sm:border border-slate-100 sm:border-slate-200/75 dark:border-slate-800/80 dark:sm:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+              <div class="px-4 py-2 bg-slate-50/90 dark:bg-slate-900/70 sm:dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(formatShortDate(grp.date))}</span>
+                <div class="flex sm:hidden items-center gap-2 tabular-nums shrink-0">${headerStatsMobile.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</div>
+                <div class="hidden sm:flex items-center gap-2.5 tabular-nums shrink-0">${headerStatsDesktop.join('<span class="text-slate-300 dark:text-slate-600">•</span>')}</div>
               </div>
-              <div class="divide-y divide-slate-100 dark:divide-slate-800">${rowsHtml}</div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800/80">${rowsHtml}</div>
             </div>`;
         }).join('');
 
         safeCreateIcons({ nodes: [container, document.getElementById('tx-active-chips')].filter(Boolean) });
-        container.querySelectorAll('[data-jump-pl]').forEach(b => b.addEventListener('click', () => jumpToPaylaterBill(b.dataset.jumpPl)));
-        container.querySelectorAll('[data-view-receipt]').forEach(b => b.addEventListener('click', () => {
-          const tx = state.transactions.find(x => String(x.id) === b.dataset.viewReceipt);
-          if (tx) openReceiptModal(tx);
-        }));
-        container.querySelectorAll('[data-dup-tx]').forEach(b => b.addEventListener('click', () => {
-          const tx = state.transactions.find(x => String(x.id) === b.dataset.dupTx);
+        container.querySelectorAll('[data-jump-pl]').forEach(el => {
+          const go = e => {
+            if (e) e.stopPropagation();
+            jumpToPaylaterBill(el.dataset.jumpPl);
+          };
+          el.addEventListener('click', go);
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); }
+          });
+        });
+        container.querySelectorAll('[data-open-tx]').forEach(row => {
+          const open = () => {
+            const tx = state.transactions.find(x => String(x.id) === String(row.dataset.openTx));
+            if (tx) openTxDetailModal(tx);
+          };
+          row.addEventListener('click', open);
+          row.addEventListener('keydown', e => {
+            if (e.target !== row) return;
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          });
+        });
+        container.querySelectorAll('[data-dup-tx]').forEach(b => b.addEventListener('click', e => {
+          e.stopPropagation();
+          const tx = state.transactions.find(x => String(x.id) === String(b.dataset.dupTx));
           if (tx) openTxModal({ ...tx, id: '', date: getTodayISO(), tx_time: getCurrentTimeHHMM(), receipt_url: '' }, true);
         }));
-        container.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => {
-          const tx = state.transactions.find(x => String(x.id) === b.dataset.editTx);
+        container.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', e => {
+          e.stopPropagation();
+          const tx = state.transactions.find(x => String(x.id) === String(b.dataset.editTx));
           if (!tx) return;
           if (tx.type === 'Transfer') openTransferModal(tx);
           else openTxModal(tx, false);
         }));
-        container.querySelectorAll('[data-delete-tx]').forEach(b => b.addEventListener('click', () => {
-          const tx = state.transactions.find(x => String(x.id) === b.dataset.deleteTx);
+        container.querySelectorAll('[data-delete-tx]').forEach(b => b.addEventListener('click', e => {
+          e.stopPropagation();
+          const tx = state.transactions.find(x => String(x.id) === String(b.dataset.deleteTx));
           if (tx) openDeleteModal('tx', tx.id, `"${tx.note || tx.category}" (${formatRupiah(tx.amount)})`, tx);
         }));
       }
@@ -8798,6 +8876,124 @@ end $$;`;
         } finally { btn.disabled = false; }
       }
 
+      function closeTxDetailModal() {
+        state.detailTxId = null;
+        document.getElementById('tx-detail-modal')?.classList.add('hidden');
+      }
+
+      function openTxDetailModal(tx) {
+        if (!tx) return;
+        const modal = document.getElementById('tx-detail-modal');
+        const body = document.getElementById('tx-detail-body');
+        const actionsWrap = document.getElementById('tx-detail-actions');
+        const dupBtn = document.getElementById('tx-detail-dup-btn');
+        if (!modal || !body || !actionsWrap) return;
+
+        state.detailTxId = String(tx.id);
+        const isTrf = tx.type === 'Transfer';
+        const isInc = tx.type === 'Pemasukan';
+        const sharedMode = isSharedWs();
+        const srcWObj = resolveWalletForTx(tx, false);
+        const dstWObj = isTrf ? resolveWalletForTx(tx, true) : null;
+        const srcLabel = srcWObj ? formatWalletDisplayLabel(srcWObj) : (tx.wallet || '—');
+        const dstLabel = dstWObj ? formatWalletDisplayLabel(dstWObj) : (tx.to_wallet || '?');
+        const walletLabel = isTrf ? `${srcLabel} → ${dstLabel}` : srcLabel;
+        const cat = isTrf
+          ? { icon: 'arrow-left-right', bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' }
+          : getCategoryMeta(tx.category, tx.type);
+        const linkedLabel = tx.source_type === 'installment' ? 'Cicilan'
+          : tx.source_type === 'bill' ? 'Tagihan Rutin'
+          : tx.source_type === 'goal' ? 'Target Tabungan'
+          : tx.source_type === 'transfer_admin' ? 'Biaya Admin Transfer'
+          : tx.source_type === 'paylater_payment' ? 'Pembayaran PayLater'
+          : tx.source_type === 'paylater_admin' ? 'Biaya Admin PayLater'
+          : '';
+        const amountDisplay = state.privacyMode
+          ? 'Rp ••••••'
+          : `${isTrf ? '' : isInc ? '+' : '-'}${formatRupiah(tx.amount)}`;
+        const amountCls = isTrf
+          ? 'text-sky-600 dark:text-sky-400'
+          : isInc
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : 'text-rose-600 dark:text-rose-400';
+        const txTimeStr = normalizeTimeHHMM(tx.tx_time);
+        const createdTimeStr = formatLocalTimeFromISO(tx.created_at);
+        const hasReceipt = Boolean(tx.receipt_url && isSafeImageUrl(tx.receipt_url));
+        const roleCls = ROLE_BADGE_CLASS[tx.author_role] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+
+        const detailRows = [
+          { label: 'Catatan', value: escapeHtml(tx.note || '—'), wrap: true },
+          { label: isTrf ? 'Rute Dompet' : 'Dompet', value: escapeHtml(walletLabel), wrap: true }
+        ];
+        if (!isTrf) {
+          detailRows.splice(1, 0, { label: 'Kategori', value: escapeHtml(tx.category || '—') });
+        }
+        if (linkedLabel) {
+          detailRows.push({ label: 'Sumber', value: escapeHtml(linkedLabel) });
+        }
+        detailRows.push({ label: 'Jam Transaksi', value: txTimeStr ? `<span class="tabular-nums font-semibold">${escapeHtml(txTimeStr)}</span>` : '—' });
+        detailRows.push({ label: 'Waktu Dicatat', value: createdTimeStr ? `<span class="tabular-nums">dicatat ${escapeHtml(createdTimeStr)}</span>` : '—' });
+        if (sharedMode && (tx.author_role || tx.author_name)) {
+          const authorText = [tx.author_role, tx.author_name].filter(Boolean).join(' • ');
+          detailRows.push({
+            label: 'Oleh',
+            value: `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${roleCls}">${escapeHtml(authorText)}</span>`
+          });
+        }
+
+        const rowsMarkup = detailRows.map(r => `
+          <div class="py-2.5 flex items-start justify-between gap-4 text-xs">
+            <span class="text-slate-500 dark:text-slate-400 shrink-0">${r.label}</span>
+            <span class="text-slate-900 dark:text-slate-100 font-semibold text-right ${r.wrap ? 'break-words min-w-0' : 'whitespace-nowrap'}">${r.value}</span>
+          </div>`).join('');
+
+        const paylaterLinkHtml = (tx.source_type === 'paylater_payment' && tx.source_id)
+          ? `<button type="button" id="tx-detail-jump-pl-btn" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition">
+               <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+               <span>Lihat Tagihan PayLater</span>
+             </button>`
+          : '';
+
+        const receiptHtml = hasReceipt
+          ? `<div class="space-y-1.5 pt-1">
+               <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Foto Struk</p>
+               <button type="button" id="tx-detail-receipt-btn" class="group relative w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 block focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+                 <img src="${escapeHtml(tx.receipt_url)}" alt="Pratinjau foto struk" referrerpolicy="no-referrer" class="w-full max-h-44 sm:max-h-56 object-cover transition group-hover:scale-[1.01]" />
+                 <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                   <i data-lucide="maximize-2" class="w-3 h-3"></i> Perbesar
+                 </span>
+               </button>
+             </div>`
+          : '';
+
+        body.innerHTML = `
+          <div class="flex flex-col items-center text-center pt-1 pb-2 gap-1.5">
+            <div class="w-12 h-12 rounded-2xl ${cat.bg} flex items-center justify-center">
+              <i data-lucide="${cat.icon}" class="w-6 h-6"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(tx.type || 'Transaksi')}${linkedLabel ? ` • ${escapeHtml(linkedLabel)}` : ''}</p>
+            <p class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums ${amountCls}">${amountDisplay}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(formatShortDate(tx.date))}</p>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800/80 border-t border-slate-100 dark:border-slate-800/80">${rowsMarkup}</div>
+          ${paylaterLinkHtml}
+          ${receiptHtml}
+        `;
+
+        if (dupBtn) dupBtn.classList.toggle('hidden', isTrf);
+        actionsWrap.classList.toggle('grid-cols-2', isTrf);
+        actionsWrap.classList.toggle('grid-cols-3', !isTrf);
+
+        safeCreateIcons({ nodes: [modal] });
+        document.getElementById('tx-detail-receipt-btn')?.addEventListener('click', () => openReceiptModal(tx));
+        document.getElementById('tx-detail-jump-pl-btn')?.addEventListener('click', () => {
+          closeTxDetailModal();
+          jumpToPaylaterBill(tx.source_id);
+        });
+
+        modal.classList.remove('hidden');
+      }
+
       function openReceiptModal(tx) {
         if (!isSafeImageUrl(tx.receipt_url)) {
           showToast('URL foto struk tidak valid.', 'error');
@@ -9434,6 +9630,42 @@ end $$;`;
         document.getElementById('tx-filter-open-btn').addEventListener('click', openTxFilterSheet);
         document.getElementById('tx-filter-close-btn').addEventListener('click', closeTxFilterSheet);
         document.getElementById('tx-filter-modal').addEventListener('click', e => { if (e.target.id === 'tx-filter-modal') closeTxFilterSheet(); });
+        document.getElementById('tx-detail-close-btn').addEventListener('click', closeTxDetailModal);
+        document.getElementById('tx-detail-modal').addEventListener('click', e => { if (e.target.id === 'tx-detail-modal') closeTxDetailModal(); });
+        document.getElementById('tx-detail-dup-btn').addEventListener('click', () => {
+          const tx = state.transactions.find(x => String(x.id) === String(state.detailTxId));
+          closeTxDetailModal();
+          if (tx && tx.type !== 'Transfer') openTxModal({ ...tx, id: '', date: getTodayISO(), tx_time: getCurrentTimeHHMM(), receipt_url: '' }, true);
+        });
+        document.getElementById('tx-detail-edit-btn').addEventListener('click', () => {
+          const tx = state.transactions.find(x => String(x.id) === String(state.detailTxId));
+          closeTxDetailModal();
+          if (!tx) return;
+          if (tx.type === 'Transfer') openTransferModal(tx);
+          else openTxModal(tx, false);
+        });
+        document.getElementById('tx-detail-delete-btn').addEventListener('click', () => {
+          const tx = state.transactions.find(x => String(x.id) === String(state.detailTxId));
+          closeTxDetailModal();
+          if (tx) openDeleteModal('tx', tx.id, `"${tx.note || tx.category}" (${formatRupiah(tx.amount)})`, tx);
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape') return;
+          const receiptModal = document.getElementById('receipt-modal');
+          if (receiptModal && !receiptModal.classList.contains('hidden')) {
+            receiptModal.classList.add('hidden');
+            return;
+          }
+          const detailModal = document.getElementById('tx-detail-modal');
+          if (detailModal && !detailModal.classList.contains('hidden')) {
+            closeTxDetailModal();
+            return;
+          }
+          const filterModal = document.getElementById('tx-filter-modal');
+          if (filterModal && !filterModal.classList.contains('hidden')) {
+            closeTxFilterSheet();
+          }
+        });
         document.getElementById('tx-filter-apply-btn').addEventListener('click', applyTxFilterSheet);
         document.getElementById('tx-filter-reset-btn').addEventListener('click', () => {
           state.draftTxFilters = {
