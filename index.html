@@ -813,6 +813,41 @@
       <form id="tx-form" class="p-5 space-y-4">
         <input type="hidden" id="tx-edit-id" value="" />
 
+        <!-- AI RECEIPT SCANNER (via Supabase Edge Function scan-receipt) -->
+        <div id="tx-scan-wrap" class="space-y-2">
+          <input id="tx-scan-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="tx-scan-gallery-input" type="file" accept="image/*" class="hidden" />
+
+          <button id="tx-scan-trigger-btn" type="button" aria-expanded="false" aria-controls="tx-scan-source-strip"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-gradient-to-r from-emerald-50 to-teal-50/70 dark:from-emerald-950/50 dark:to-teal-950/30 hover:from-emerald-100/80 hover:to-teal-100/70 dark:hover:from-emerald-900/50 dark:hover:to-teal-900/40 text-emerald-800 dark:text-emerald-200 transition flex items-center justify-between gap-3 disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span id="tx-scan-btn-icon-wrap" class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <i data-lucide="scan-line" class="w-4 h-4"></i>
+              </span>
+              <span class="text-left min-w-0">
+                <span id="tx-scan-btn-label" class="block text-xs sm:text-[13px] font-bold truncate">Scan Struk (AI)</span>
+                <span class="block text-[10.5px] text-emerald-700/80 dark:text-emerald-300/80 truncate">Foto struk atau screenshot QRIS / m-banking</span>
+              </span>
+            </span>
+            <i id="tx-scan-chevron" data-lucide="chevron-down" class="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0 transition-transform duration-150"></i>
+          </button>
+
+          <div id="tx-scan-source-strip" class="hidden grid grid-cols-2 gap-2">
+            <button id="tx-scan-camera-btn" type="button"
+              class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="camera" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+              <span>Kamera</span>
+            </button>
+            <button id="tx-scan-gallery-btn" type="button"
+              class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="image" class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0"></i>
+              <span>Galeri / SS</span>
+            </button>
+          </div>
+
+          <div id="tx-scan-status" role="status" aria-live="polite" class="hidden rounded-xl border px-3 py-2.5 text-xs flex items-start gap-2"></div>
+        </div>
+
         <!-- Quick Favorite Templates -->
         <div id="tx-templates-wrap" class="hidden space-y-1.5">
           <div class="flex items-center justify-between">
@@ -6997,11 +7032,243 @@ end $$;`;
         }
       }
 
+      function setTxScanBusy(busy) {
+        const trigger = document.getElementById('tx-scan-trigger-btn');
+        const camBtn = document.getElementById('tx-scan-camera-btn');
+        const galBtn = document.getElementById('tx-scan-gallery-btn');
+        const iconWrap = document.getElementById('tx-scan-btn-icon-wrap');
+        const label = document.getElementById('tx-scan-btn-label');
+        if (trigger) trigger.disabled = busy;
+        if (camBtn) camBtn.disabled = busy;
+        if (galBtn) galBtn.disabled = busy;
+        if (label) label.textContent = busy ? 'Membaca struk dengan AI...' : 'Scan Struk (AI)';
+        if (iconWrap) {
+          iconWrap.innerHTML = busy
+            ? '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>'
+            : '<i data-lucide="scan-line" class="w-4 h-4"></i>';
+          safeCreateIcons({ nodes: [iconWrap] });
+        }
+      }
+
+      function toggleTxScanSourceStrip(forceOpen = null) {
+        const strip = document.getElementById('tx-scan-source-strip');
+        const trigger = document.getElementById('tx-scan-trigger-btn');
+        const chev = document.getElementById('tx-scan-chevron');
+        if (!strip || !trigger) return;
+        const willOpen = forceOpen === null ? strip.classList.contains('hidden') : Boolean(forceOpen);
+        strip.classList.toggle('hidden', !willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (chev) chev.classList.toggle('rotate-180', willOpen);
+      }
+
+      function renderTxScanStatus(variant, message) {
+        const el = document.getElementById('tx-scan-status');
+        if (!el) return;
+        if (!variant || !message) {
+          el.className = 'hidden rounded-xl border px-3 py-2.5 text-xs flex items-start gap-2';
+          el.innerHTML = '';
+          return;
+        }
+        const palette = {
+          loading: {
+            cls: 'border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200',
+            icon: 'loader-2',
+            spin: true
+          },
+          success: {
+            cls: 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200',
+            icon: 'check-circle-2',
+            spin: false
+          },
+          warning: {
+            cls: 'border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200',
+            icon: 'alert-triangle',
+            spin: false
+          },
+          error: {
+            cls: 'border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300',
+            icon: 'alert-circle',
+            spin: false
+          }
+        }[variant] || {
+          cls: 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+          icon: 'info',
+          spin: false
+        };
+        el.className = `rounded-xl border px-3 py-2.5 text-xs font-medium flex items-start gap-2 ${palette.cls}`;
+        el.innerHTML = `<i data-lucide="${palette.icon}" class="w-4 h-4 shrink-0 mt-0.5 ${palette.spin ? 'animate-spin' : ''}"></i><span class="min-w-0 leading-relaxed">${escapeHtml(message)}</span>`;
+        safeCreateIcons({ nodes: [el] });
+      }
+
+      function resetTxScanUI() {
+        toggleTxScanSourceStrip(false);
+        renderTxScanStatus('', '');
+        setTxScanBusy(false);
+        const camIn = document.getElementById('tx-scan-camera-input');
+        const galIn = document.getElementById('tx-scan-gallery-input');
+        if (camIn) camIn.value = '';
+        if (galIn) galIn.value = '';
+      }
+
+      function matchScannedCategoryName(rawCategory, txType) {
+        const cats = getCategoriesByType(txType);
+        const target = String(rawCategory || '').trim().toLowerCase();
+        if (!target || !cats.length) return '';
+        const exact = cats.find(c => String(c.name || '').trim().toLowerCase() === target);
+        if (exact) return exact.name;
+        const partial = cats.find(c => {
+          const n = String(c.name || '').trim().toLowerCase();
+          return n && (n.includes(target) || target.includes(n));
+        });
+        return partial ? partial.name : '';
+      }
+
+      function formatScanReceiptError(status, rawMsg, rawCode) {
+        const combined = `${rawCode || ''} ${rawMsg || ''}`.toLowerCase();
+        if (status === 401 || /jwt|unauthorized|auth|sesi|session|token/.test(combined)) {
+          return 'Sesi login Anda sudah habis. Silakan masuk kembali lalu coba scan lagi.';
+        }
+        if (status === 429 || /quota|kuota|limit|rate|terlalu banyak/.test(combined)) {
+          return 'Kuota scan AI harian sudah penuh. Silakan isi transaksi manual atau coba lagi besok.';
+        }
+        if (status === 422 || /buram|blur|tidak terbaca|unreadable|not a receipt|bukan struk/.test(combined)) {
+          return 'Foto struk kurang jelas atau tidak terbaca. Coba foto ulang di tempat terang atau isi manual.';
+        }
+        if (/failed to fetch|network|offline|timeout|fetch/.test(combined)) {
+          return 'Tidak dapat menghubungi layanan scan AI. Periksa koneksi internet lalu coba lagi.';
+        }
+        const cleaned = String(rawMsg || '').trim();
+        if (cleaned && cleaned.length <= 160 && !/stack|error:|exception|internal server/i.test(cleaned)) {
+          return cleaned;
+        }
+        return 'Gagal membaca struk dengan AI. Data form Anda tetap aman — silakan coba lagi atau isi manual.';
+      }
+
+      async function handleScanReceiptFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          const msg = 'Pilih file gambar (JPG, PNG, atau WEBP).';
+          renderTxScanStatus('error', msg);
+          showToast(msg, 'error');
+          return;
+        }
+        toggleTxScanSourceStrip(false);
+        setTxScanBusy(true);
+        renderTxScanStatus('loading', 'Membaca struk dengan AI...');
+
+        try {
+          // Kompres foto (maks 1280px, JPEG 0.78) & lampirkan otomatis ke input foto struk
+          const comp = await compressReceiptImage(file, 1280, 0.78);
+          state.pendingReceiptFile = comp.file;
+          state.pendingReceiptDataUrl = comp.dataUrl;
+          const label = `Terkompres: ${formatBytes(comp.beforeSize)} → ${formatBytes(comp.afterSize)}`;
+          updateReceiptPreviewUI(comp.dataUrl, comp.file.name, label);
+
+          // Kirim base64 murni tanpa prefix data:image/jpeg;base64,
+          const imageBase64 = String(comp.dataUrl || '').replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+          if (!imageBase64) throw { status: 422, message: 'Gambar tidak valid atau gagal diproses.' };
+
+          const activeCategoryNames = Array.from(new Set([
+            ...getCategoriesByType('Pengeluaran').map(c => c.name),
+            ...getCategoriesByType('Pemasukan').map(c => c.name)
+          ].filter(Boolean)));
+
+          const { data: res, error } = await sb.functions.invoke('scan-receipt', {
+            body: {
+              imageBase64,
+              mimeType: 'image/jpeg',
+              categories: activeCategoryNames
+            }
+          });
+
+          if (error) {
+            let status = error.status || (error.context && error.context.status) || 0;
+            let errMsg = error.message || '';
+            let errCode = '';
+            try {
+              if (error.context && typeof error.context.json === 'function') {
+                const body = await error.context.json();
+                if (body) {
+                  errMsg = body.error || body.message || errMsg;
+                  errCode = body.code || '';
+                }
+              }
+            } catch (_) { /* ignore parse error */ }
+            throw { status, message: errMsg, code: errCode };
+          }
+
+          if (!res || res.ok !== true || !res.data || typeof res.data !== 'object') {
+            throw {
+              status: (res && res.status) || 0,
+              message: (res && (res.error || res.message)) || 'Respons scan struk tidak valid.',
+              code: (res && res.code) || ''
+            };
+          }
+
+          // Isi otomatis kolom form (TIDAK auto-simpan ke database)
+          const d = res.data;
+          const rawType = String(d.type || '').trim().toLowerCase();
+          const nextType = (rawType === 'pemasukan' || rawType === 'income')
+            ? 'Pemasukan'
+            : (rawType === 'pengeluaran' || rawType === 'expense')
+              ? 'Pengeluaran'
+              : (document.getElementById('tx-type-input').value || 'Pengeluaran');
+          setTxType(nextType);
+
+          const parsedAmt = Math.round(Number(d.amount));
+          if (Number.isFinite(parsedAmt) && parsedAmt > 0) {
+            document.getElementById('tx-amount').value = formatNumberDots(parsedAmt);
+            document.getElementById('tx-amount-calc-preview').classList.add('hidden');
+          }
+
+          const matchedCat = matchScannedCategoryName(d.category, nextType);
+          if (matchedCat) {
+            document.getElementById('tx-category-input').value = matchedCat;
+            renderTxCategoryGrid();
+          }
+
+          const dateStr = String(d.date || '').trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            document.getElementById('tx-date').value = dateStr;
+          }
+
+          const timeStr = normalizeTimeHHMM(d.tx_time);
+          if (timeStr) {
+            document.getElementById('tx-time').value = timeStr;
+          }
+
+          const noteStr = String(d.note || '').trim();
+          if (noteStr) {
+            document.getElementById('tx-note').value = noteStr.slice(0, 160);
+          }
+
+          const confidence = String(d.confidence || res.confidence || '').trim().toLowerCase();
+          const isLowConfidence = confidence === 'rendah' || confidence === 'low';
+          if (isLowConfidence) {
+            renderTxScanStatus('warning', 'Hasil scan terisi otomatis — akurasi rendah, mohon cek nominal, kategori, dan tanggal sebelum tekan Simpan.');
+          } else {
+            renderTxScanStatus('success', 'Hasil scan terisi otomatis — cek sebentar lalu tekan Simpan.');
+          }
+          showToast('Struk berhasil dibaca AI! Cek kembali lalu tekan Simpan.');
+        } catch (err) {
+          const msg = formatScanReceiptError(err && err.status, err && err.message, err && err.code);
+          renderTxScanStatus('error', msg);
+          showToast(msg, 'error');
+        } finally {
+          setTxScanBusy(false);
+          const camIn = document.getElementById('tx-scan-camera-input');
+          const galIn = document.getElementById('tx-scan-gallery-input');
+          if (camIn) camIn.value = '';
+          if (galIn) galIn.value = '';
+        }
+      }
+
       function openTxModal(existing = null, isDuplicate = false) {
         state.pendingReceiptFile = null;
         state.pendingReceiptMeta = '';
         document.getElementById('tx-receipt-file').value = '';
         document.getElementById('tx-amount-calc-preview').classList.add('hidden');
+        resetTxScanUI();
         populateSelectors();
         renderTxTemplatesStrip();
         if (existing) {
@@ -9809,6 +10076,19 @@ end $$;`;
         document.getElementById('tx-type-income').addEventListener('click', () => setTxType('Pemasukan'));
         document.getElementById('tx-save-template-btn').addEventListener('click', saveCurrentAsTemplate);
         document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
+
+        // AI Receipt Scan bindings (via Supabase Edge Function scan-receipt)
+        document.getElementById('tx-scan-trigger-btn')?.addEventListener('click', () => toggleTxScanSourceStrip());
+        document.getElementById('tx-scan-camera-btn')?.addEventListener('click', () => document.getElementById('tx-scan-camera-input')?.click());
+        document.getElementById('tx-scan-gallery-btn')?.addEventListener('click', () => document.getElementById('tx-scan-gallery-input')?.click());
+        document.getElementById('tx-scan-camera-input')?.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleScanReceiptFile(file);
+        });
+        document.getElementById('tx-scan-gallery-input')?.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleScanReceiptFile(file);
+        });
 
         // Safe mini-calculator bindings for amount inputs
         bindCalcField('tx-amount', 'tx-amount-calc-preview');
