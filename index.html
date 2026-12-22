@@ -58,6 +58,12 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-modal { animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-pin-shake { animation: pinShake 0.36s ease-in-out; }
     @media print {
       header, nav, .no-print, #toast-container { display: none !important; }
       body { background: #ffffff !important; color: #0f172a !important; }
@@ -265,6 +271,13 @@
               <button id="dd-open-sql-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
                 <i data-lucide="database" class="w-3.5 h-3.5 text-slate-500"></i> Upgrade Database (SQL)
               </button>
+              <button id="dd-pin-lock-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                  <span class="truncate">Kunci PIN Lokal</span>
+                </span>
+                <span id="dd-pin-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">Nonaktif</span>
+              </button>
               <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
               <button id="dd-logout-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
@@ -331,15 +344,25 @@
       <!-- ================= TAB 1: DASHBOARD ================= -->
       <div id="tab-dashboard" class="space-y-5">
         <!-- HERO SALDO TOTAL -->
-        <section class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 soft-shadow bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-semibold text-emerald-100">Saldo Total</p>
-            <p id="card-total-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-0.5 truncate">Rp 0</p>
-            <p id="card-total-balance-note" class="text-[11px] text-emerald-100/90 mt-1">Saldo bersih kas</p>
+        <section class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 soft-shadow bg-gradient-to-br from-emerald-600 to-teal-700 text-white space-y-3">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[11px] sm:text-xs font-semibold text-emerald-100">Saldo Total</p>
+              <p id="card-total-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-0.5 truncate">Rp 0</p>
+              <p id="card-total-balance-note" class="text-[11px] text-emerald-100/90 mt-1">Saldo bersih kas</p>
+            </div>
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="landmark" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+            </div>
           </div>
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-            <i data-lucide="landmark" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
-          </div>
+          <button id="btn-open-net-worth" type="button" title="Lihat rincian Uang Bersih & Kekayaan Bersih Total"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-left transition active:scale-[0.99]">
+            <span class="min-w-0 flex items-center gap-1.5 text-[11.5px] sm:text-xs font-semibold truncate">
+              <span id="hero-net-dot" class="w-2 h-2 rounded-full bg-emerald-200 shrink-0"></span>
+              <span id="hero-net-text" class="tabular-nums truncate text-emerald-50">Uang Bersih: Rp 0</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-white/80 shrink-0"></i>
+          </button>
         </section>
 
         <!-- SYMMETRICAL 3x2 KPI GRID (MOBILE) / 2x3 (DESKTOP) -->
@@ -601,6 +624,15 @@
 
           <!-- Row 3 (Conditional): Active Filter Chips — hidden when all filters are default -->
           <div id="tx-active-chips" class="hidden flex flex-wrap items-center gap-1.5 px-4 sm:px-0"></div>
+
+          <!-- Row 3b (Conditional): Smart Search Summary Strip — visible only while typing in search box -->
+          <div id="tx-search-summary" class="hidden mx-4 sm:mx-0 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-800/70 px-3 py-2 flex items-center justify-between gap-2 text-[11.5px]">
+            <p id="tx-search-summary-text" class="text-slate-700 dark:text-slate-200 font-medium tabular-nums flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug min-w-0"></p>
+            <button id="tx-search-clear-btn" type="button" aria-label="Hapus pencarian" title="Bersihkan pencarian"
+              class="shrink-0 w-5 h-5 rounded-full hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center justify-center transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
 
           <!-- Row 4 (Conditional): Active Date Range Summary Strip -->
           <div id="tx-range-summary" class="hidden mx-4 sm:mx-0 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2067,6 +2099,174 @@
     </div>
   </div>
 
+  <!-- MODAL: RINCIAN UANG BERSIH & NET WORTH -->
+  <div id="net-worth-modal" class="hidden fixed inset-0 z-[66] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="nwm-icon-wrap" class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Rincian Uang Bersih</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Estimasi kas aman & kekayaan bersih total</p>
+          </div>
+        </div>
+        <button id="nwm-close-btn" type="button" aria-label="Tutup" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="nwm-body" class="space-y-2.5 text-xs"></div>
+
+      <button id="nwm-ok-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGATURAN KUNCI PIN LOKAL -->
+  <div id="pin-settings-modal" class="hidden fixed inset-0 z-[72] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Kunci PIN Lokal</h3>
+            <p id="pin-settings-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Hanya tersimpan terenkripsi di perangkat ini</p>
+          </div>
+        </div>
+        <button id="pin-settings-close-btn" type="button" aria-label="Tutup" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Menu View -->
+      <div id="pin-settings-menu" class="space-y-4">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-900 dark:text-white">Status Kunci PIN</p>
+            <p id="pin-settings-status-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Nonaktif — aplikasi langsung terbuka</p>
+          </div>
+          <span id="pin-settings-status-pill" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">Nonaktif</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Kunci Otomatis Saat Aplikasi Ditinggalkan</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-pin-delay="0" class="pin-delay-btn py-2 px-2 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs font-semibold transition">Langsung</button>
+            <button type="button" data-pin-delay="60000" class="pin-delay-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">1 menit</button>
+            <button type="button" data-pin-delay="300000" class="pin-delay-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">5 menit</button>
+          </div>
+        </div>
+
+        <div id="pin-actions-off" class="space-y-2">
+          <button id="pin-enable-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="lock" class="w-4 h-4"></i> Aktifkan PIN (4–6 Digit)
+          </button>
+        </div>
+
+        <div id="pin-actions-on" class="hidden grid grid-cols-2 gap-2.5">
+          <button id="pin-change-btn" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Ubah PIN
+          </button>
+          <button id="pin-disable-btn" type="button" class="py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/80 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-600 dark:text-rose-400 text-xs font-bold transition">
+            Matikan PIN
+          </button>
+        </div>
+        <p class="text-[10.5px] text-slate-400 dark:text-slate-500 leading-relaxed">
+          PIN di-hash menggunakan <strong>SHA-256</strong> dan disimpan hanya di browser/perangkat ini (tidak dikirim ke server).
+        </p>
+      </div>
+
+      <!-- Keypad Flow View inside settings modal -->
+      <div id="pin-settings-flow" class="hidden space-y-4">
+        <div class="text-center space-y-1">
+          <p id="pin-flow-title" class="text-sm font-bold text-slate-900 dark:text-white">Buat PIN Baru</p>
+          <p id="pin-flow-desc" class="text-[11px] text-slate-500 dark:text-slate-400">Masukkan 4 sampai 6 digit angka</p>
+        </div>
+
+        <div id="pin-flow-dots-wrap" class="flex items-center justify-center gap-3 py-2"></div>
+        <p id="pin-flow-error" class="hidden text-center text-[11px] font-semibold text-rose-600 dark:text-rose-400 -mt-1"></p>
+
+        <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto select-none">
+          <button type="button" data-pin-cfg-key="1" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">1</button>
+          <button type="button" data-pin-cfg-key="2" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">2</button>
+          <button type="button" data-pin-cfg-key="3" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">3</button>
+          <button type="button" data-pin-cfg-key="4" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">4</button>
+          <button type="button" data-pin-cfg-key="5" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">5</button>
+          <button type="button" data-pin-cfg-key="6" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">6</button>
+          <button type="button" data-pin-cfg-key="7" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">7</button>
+          <button type="button" data-pin-cfg-key="8" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">8</button>
+          <button type="button" data-pin-cfg-key="9" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">9</button>
+          <button id="pin-flow-back-btn" type="button" class="h-12 rounded-2xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="button" data-pin-cfg-key="0" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold text-slate-900 dark:text-white active:scale-95 transition">0</button>
+          <button type="button" data-pin-cfg-key="del" aria-label="Hapus digit" class="h-12 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="delete" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <button id="pin-flow-next-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Lanjut
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN OPAQUE LOCK SCREEN (never flashes numbers behind it) -->
+  <div id="pin-lock-screen" class="hidden fixed inset-0 z-[100] bg-[#f4f7f6] dark:bg-slate-950 flex flex-col items-center justify-center px-6 py-8 select-none">
+    <div id="pin-lock-main" class="w-full max-w-xs flex flex-col items-center space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25">
+          <i data-lucide="wallet" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">MoMa</h1>
+        <p id="pin-lock-subtitle" class="text-xs font-medium text-slate-500 dark:text-slate-400">Masukkan PIN untuk membuka aplikasi</p>
+      </div>
+
+      <div id="pin-lock-dots-wrap" class="flex items-center justify-center gap-3.5 py-1"></div>
+      <p id="pin-lock-error" class="min-h-[18px] text-center text-xs font-semibold text-rose-600 dark:text-rose-400 -mt-3"></p>
+
+      <div class="grid grid-cols-3 gap-x-4 gap-y-3.5 w-full max-w-[260px] place-items-center">
+        <button type="button" data-pin-lock-key="1" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">1</button>
+        <button type="button" data-pin-lock-key="2" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">2</button>
+        <button type="button" data-pin-lock-key="3" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">3</button>
+        <button type="button" data-pin-lock-key="4" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">4</button>
+        <button type="button" data-pin-lock-key="5" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">5</button>
+        <button type="button" data-pin-lock-key="6" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">6</button>
+        <button type="button" data-pin-lock-key="7" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">7</button>
+        <button type="button" data-pin-lock-key="8" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">8</button>
+        <button type="button" data-pin-lock-key="9" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">9</button>
+        <button id="pin-forgot-btn" type="button" class="w-[72px] h-[72px] rounded-full text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-slate-900 transition">Lupa PIN?</button>
+        <button type="button" data-pin-lock-key="0" class="w-[72px] h-[72px] rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-2xl font-bold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-slate-800 active:scale-95 transition">0</button>
+        <button type="button" data-pin-lock-key="del" aria-label="Hapus digit" class="w-[72px] h-[72px] rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-900 flex items-center justify-center active:scale-95 transition">
+          <i data-lucide="delete" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Safe Forgot PIN Confirmation Panel -->
+    <div id="pin-forgot-panel" class="hidden w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+        <i data-lucide="key-round" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Lupa PIN Lokal?</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Demi keamanan data Anda, untuk mereset PIN lokal Anda perlu <strong>Logout dari akun</strong> lalu masuk kembali dengan Email &amp; Password Supabase. PIN lokal di perangkat ini akan dihapus otomatis.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="pin-forgot-logout-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+          Logout &amp; Reset PIN Lokal
+        </button>
+        <button id="pin-forgot-cancel-btn" type="button" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          Kembali ke Keypad
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE CONFIRMATION (with Linked Rollback Option) -->
   <div id="delete-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl animate-modal">
@@ -3207,6 +3407,8 @@ end $$;`;
       const LS_HIST_SHOW_PL = 'fmf_hist_show_paylater_v1';
       const LS_DASH_CARDS = 'fmf_dash_cards_v1';
       const LS_ACTIVE_WS_PREFIX = 'moma_active_ws_v1_';
+      const LS_PIN_LOCK = 'moma_pin_lock_v1';
+      const SS_PIN_HIDDEN_AT = 'moma_pin_hidden_at';
       const DEFAULT_DASH_CARDS = { showVs: false, showSavings: false, showAvg: true, showWallets: true };
 
       // ============================================================
@@ -3253,6 +3455,16 @@ end $$;`;
         privacyMode: false,
         dashCards: { ...DEFAULT_DASH_CARDS },
         lastSafeDailyMeta: null,
+        lastNetWorthMeta: null,
+        pinUnlockedThisSession: false,
+        pinLockEntry: '',
+        pinLockBusy: false,
+        pinFlowMode: '',
+        pinFlowStep: '',
+        pinFlowBuffer: '',
+        pinFlowNewPin: '',
+        pinFlowBusy: false,
+        pinPendingDelayMs: 0,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
         historyMonth: CUR_M,
@@ -4204,15 +4416,460 @@ end $$;`;
         renderAll();
       }
 
+      // ================= LOCAL SHA-256 PIN LOCK HELPERS =================
+      function getPinLockConfig() {
+        const raw = lsGet(LS_PIN_LOCK, null);
+        if (!raw || typeof raw !== 'object') return null;
+        if (!raw.enabled || !raw.hash || !raw.salt) return null;
+        const len = parseInt(raw.length, 10);
+        if (![4, 5, 6].includes(len)) return null;
+        const delayMs = [0, 60000, 300000].includes(Number(raw.autoLockMs)) ? Number(raw.autoLockMs) : 0;
+        return {
+          enabled: true,
+          hash: String(raw.hash),
+          salt: String(raw.salt),
+          length: len,
+          autoLockMs: delayMs,
+          userId: raw.userId ? String(raw.userId) : ''
+        };
+      }
+      function isPinLockEnabled() {
+        const cfg = getPinLockConfig();
+        if (!cfg) return false;
+        if (cfg.userId && state.currentUser && state.currentUser.id && cfg.userId !== String(state.currentUser.id)) {
+          return false;
+        }
+        return true;
+      }
+      function savePinLockConfig(cfg) {
+        if (!cfg) {
+          try { localStorage.removeItem(LS_PIN_LOCK); } catch (e) { /* ignore */ }
+        } else {
+          lsSet(LS_PIN_LOCK, cfg);
+        }
+        updatePinStatusBadge();
+      }
+      function generatePinSalt() {
+        const bytes = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      }
+      async function sha256PinHash(pin, salt) {
+        const text = `${salt}:${pin}`;
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const buf = new TextEncoder().encode(text);
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        }
+        throw new Error('Browser tidak mendukung enkripsi SHA-256 lokal.');
+      }
+      async function verifyPinAgainstConfig(pin, cfg) {
+        if (!cfg) return false;
+        const computed = await sha256PinHash(pin, cfg.salt);
+        return computed === cfg.hash;
+      }
+      function updatePinStatusBadge() {
+        const badge = document.getElementById('dd-pin-status-badge');
+        if (!badge) return;
+        const active = isPinLockEnabled();
+        badge.textContent = active ? 'Aktif' : 'Nonaktif';
+        badge.className = active
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0';
+      }
+      function renderPinDots(wrapEl, filledCount, totalCount, isError = false) {
+        if (!wrapEl) return;
+        const dots = [];
+        for (let i = 0; i < totalCount; i++) {
+          const filled = i < filledCount;
+          const cls = isError
+            ? 'w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-rose-500 transition-all duration-150 scale-110'
+            : filled
+              ? 'w-3.5 h-3.5 rounded-full bg-emerald-600 dark:bg-emerald-400 border-2 border-emerald-600 dark:border-emerald-400 transition-all duration-150 scale-110'
+              : 'w-3.5 h-3.5 rounded-full bg-transparent border-2 border-slate-300 dark:border-slate-600 transition-all duration-150';
+          dots.push(`<span class="${cls}"></span>`);
+        }
+        wrapEl.innerHTML = dots.join('');
+      }
+      function triggerPinShake(el) {
+        if (!el) return;
+        el.classList.remove('animate-pin-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-pin-shake');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(120); } catch (e) { /* ignore */ }
+        }
+      }
+      function showPinLockScreen() {
+        const cfg = getPinLockConfig();
+        if (!cfg) return;
+        state.pinLockEntry = '';
+        state.pinLockBusy = false;
+        document.getElementById('loading-view')?.classList.add('hidden');
+        document.getElementById('auth-view')?.classList.add('hidden');
+        // Keep app-view completely hidden so zero balances flash before PIN unlock
+        document.getElementById('app-view')?.classList.add('hidden');
+        document.getElementById('pin-forgot-panel')?.classList.add('hidden');
+        document.getElementById('pin-lock-main')?.classList.remove('hidden');
+        const sub = document.getElementById('pin-lock-subtitle');
+        if (sub) sub.textContent = `Masukkan ${cfg.length} digit PIN untuk membuka MoMa`;
+        const err = document.getElementById('pin-lock-error');
+        if (err) err.textContent = '';
+        renderPinDots(document.getElementById('pin-lock-dots-wrap'), 0, cfg.length, false);
+        const screen = document.getElementById('pin-lock-screen');
+        if (screen) {
+          screen.classList.remove('hidden');
+          safeCreateIcons({ nodes: [screen] });
+        }
+      }
+      function hidePinLockScreen() {
+        document.getElementById('pin-lock-screen')?.classList.add('hidden');
+        document.getElementById('pin-forgot-panel')?.classList.add('hidden');
+        document.getElementById('pin-lock-main')?.classList.remove('hidden');
+      }
+      function unlockAppFromPin() {
+        state.pinUnlockedThisSession = true;
+        state.pinLockEntry = '';
+        state.pinLockBusy = false;
+        try { sessionStorage.removeItem(SS_PIN_HIDDEN_AT); } catch (e) { /* ignore */ }
+        hidePinLockScreen();
+        document.getElementById('app-view')?.classList.remove('hidden');
+        renderWorkspaceSwitcherUI();
+        renderAll();
+      }
+      async function handlePinLockKey(key) {
+        const screen = document.getElementById('pin-lock-screen');
+        if (!screen || screen.classList.contains('hidden')) return;
+        if (document.getElementById('pin-forgot-panel') && !document.getElementById('pin-forgot-panel').classList.contains('hidden')) return;
+        if (state.pinLockBusy) return;
+        const cfg = getPinLockConfig();
+        if (!cfg) { unlockAppFromPin(); return; }
+        const errEl = document.getElementById('pin-lock-error');
+        const dotsWrap = document.getElementById('pin-lock-dots-wrap');
+
+        if (key === 'del') {
+          state.pinLockEntry = state.pinLockEntry.slice(0, -1);
+          if (errEl) errEl.textContent = '';
+          renderPinDots(dotsWrap, state.pinLockEntry.length, cfg.length, false);
+          return;
+        }
+        if (!/^[0-9]$/.test(String(key))) return;
+        if (state.pinLockEntry.length >= cfg.length) return;
+        state.pinLockEntry += String(key);
+        if (errEl) errEl.textContent = '';
+        renderPinDots(dotsWrap, state.pinLockEntry.length, cfg.length, false);
+
+        if (state.pinLockEntry.length === cfg.length) {
+          state.pinLockBusy = true;
+          try {
+            const ok = await verifyPinAgainstConfig(state.pinLockEntry, cfg);
+            if (ok) {
+              unlockAppFromPin();
+            } else {
+              renderPinDots(dotsWrap, cfg.length, cfg.length, true);
+              triggerPinShake(dotsWrap);
+              if (errEl) errEl.textContent = 'PIN salah, silakan coba lagi.';
+              setTimeout(() => {
+                state.pinLockEntry = '';
+                state.pinLockBusy = false;
+                renderPinDots(dotsWrap, 0, cfg.length, false);
+              }, 420);
+            }
+          } catch (e) {
+            state.pinLockEntry = '';
+            state.pinLockBusy = false;
+            if (errEl) errEl.textContent = 'Gagal memverifikasi PIN.';
+            renderPinDots(dotsWrap, 0, cfg.length, false);
+          }
+        }
+      }
+      function syncPinDelayButtonsUI(activeDelayMs) {
+        document.querySelectorAll('.pin-delay-btn').forEach(btn => {
+          const val = parseInt(btn.dataset.pinDelay, 10);
+          const isAct = val === Number(activeDelayMs);
+          btn.className = isAct
+            ? 'pin-delay-btn py-2 px-2 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs font-semibold transition'
+            : 'pin-delay-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition hover:bg-slate-50 dark:hover:bg-slate-700';
+        });
+      }
+      function syncPinSettingsMenuUI() {
+        const cfg = getPinLockConfig();
+        const active = isPinLockEnabled() && Boolean(cfg);
+        const pill = document.getElementById('pin-settings-status-pill');
+        const desc = document.getElementById('pin-settings-status-desc');
+        const actOff = document.getElementById('pin-actions-off');
+        const actOn = document.getElementById('pin-actions-on');
+        if (pill) {
+          pill.textContent = active ? `Aktif • ${cfg.length} digit` : 'Nonaktif';
+          pill.className = active
+            ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0'
+            : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0';
+        }
+        if (desc) {
+          desc.textContent = active
+            ? 'Aplikasi terkunci otomatis saat dibuka ulang'
+            : 'Nonaktif — aplikasi langsung terbuka';
+        }
+        actOff?.classList.toggle('hidden', active);
+        actOn?.classList.toggle('hidden', !active);
+        const delayMs = active ? cfg.autoLockMs : (Number(state.pinPendingDelayMs) || 0);
+        syncPinDelayButtonsUI(delayMs);
+        updatePinStatusBadge();
+      }
+      function openPinSettingsModal() {
+        const cfg = getPinLockConfig();
+        state.pinPendingDelayMs = cfg ? cfg.autoLockMs : 0;
+        state.pinFlowMode = '';
+        state.pinFlowStep = '';
+        state.pinFlowBuffer = '';
+        state.pinFlowNewPin = '';
+        state.pinFlowBusy = false;
+        document.getElementById('pin-settings-menu')?.classList.remove('hidden');
+        document.getElementById('pin-settings-flow')?.classList.add('hidden');
+        syncPinSettingsMenuUI();
+        const modal = document.getElementById('pin-settings-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          safeCreateIcons({ nodes: [modal] });
+        }
+      }
+      function closePinSettingsModal() {
+        document.getElementById('pin-settings-modal')?.classList.add('hidden');
+        state.pinFlowMode = '';
+        state.pinFlowStep = '';
+        state.pinFlowBuffer = '';
+        state.pinFlowNewPin = '';
+        state.pinFlowBusy = false;
+      }
+      function getPinFlowDotTarget() {
+        const cfg = getPinLockConfig();
+        if (state.pinFlowStep === 'verify-old' || state.pinFlowStep === 'disable-verify') return cfg ? cfg.length : 4;
+        if (state.pinFlowStep === 'confirm-new') return state.pinFlowNewPin.length || 4;
+        return 6;
+      }
+      function renderPinFlowUI(isError = false, errMsg = '') {
+        const titleEl = document.getElementById('pin-flow-title');
+        const descEl = document.getElementById('pin-flow-desc');
+        const errEl = document.getElementById('pin-flow-error');
+        const nextBtn = document.getElementById('pin-flow-next-btn');
+        const cfg = getPinLockConfig();
+        const target = getPinFlowDotTarget();
+
+        if (state.pinFlowStep === 'verify-old') {
+          if (titleEl) titleEl.textContent = 'Masukkan PIN Lama';
+          if (descEl) descEl.textContent = `Verifikasi ${cfg ? cfg.length : 4} digit PIN saat ini untuk mengubah`;
+          nextBtn?.classList.add('hidden');
+        } else if (state.pinFlowStep === 'disable-verify') {
+          if (titleEl) titleEl.textContent = 'Matikan Kunci PIN';
+          if (descEl) descEl.textContent = `Masukkan ${cfg ? cfg.length : 4} digit PIN saat ini untuk menonaktifkan`;
+          nextBtn?.classList.add('hidden');
+        } else if (state.pinFlowStep === 'enter-new') {
+          if (titleEl) titleEl.textContent = state.pinFlowMode === 'change' ? 'Buat PIN Baru' : 'Aktifkan PIN Lokal';
+          if (descEl) descEl.textContent = 'Masukkan 4–6 digit angka, lalu tekan Lanjut';
+          if (nextBtn) {
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = 'Lanjut';
+            nextBtn.disabled = state.pinFlowBuffer.length < 4;
+          }
+        } else if (state.pinFlowStep === 'confirm-new') {
+          if (titleEl) titleEl.textContent = 'Konfirmasi PIN';
+          if (descEl) descEl.textContent = `Masukkan ulang ${state.pinFlowNewPin.length} digit PIN yang sama`;
+          nextBtn?.classList.add('hidden');
+        }
+
+        renderPinDots(document.getElementById('pin-flow-dots-wrap'), state.pinFlowBuffer.length, target, isError);
+        if (errEl) {
+          if (errMsg) {
+            errEl.textContent = errMsg;
+            errEl.classList.remove('hidden');
+          } else {
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+          }
+        }
+      }
+      function startPinFlow(mode) {
+        state.pinFlowMode = mode;
+        state.pinFlowBuffer = '';
+        state.pinFlowNewPin = '';
+        state.pinFlowBusy = false;
+        if (mode === 'enable') state.pinFlowStep = 'enter-new';
+        else if (mode === 'change') state.pinFlowStep = 'verify-old';
+        else if (mode === 'disable') state.pinFlowStep = 'disable-verify';
+        document.getElementById('pin-settings-menu')?.classList.add('hidden');
+        document.getElementById('pin-settings-flow')?.classList.remove('hidden');
+        renderPinFlowUI(false, '');
+        safeCreateIcons({ nodes: [document.getElementById('pin-settings-flow')] });
+      }
+      function returnToPinMenu() {
+        state.pinFlowMode = '';
+        state.pinFlowStep = '';
+        state.pinFlowBuffer = '';
+        state.pinFlowNewPin = '';
+        state.pinFlowBusy = false;
+        document.getElementById('pin-settings-flow')?.classList.add('hidden');
+        document.getElementById('pin-settings-menu')?.classList.remove('hidden');
+        syncPinSettingsMenuUI();
+      }
+      async function handlePinCfgKey(key) {
+        if (state.pinFlowBusy) return;
+        const target = getPinFlowDotTarget();
+        const dotsWrap = document.getElementById('pin-flow-dots-wrap');
+        if (key === 'del') {
+          state.pinFlowBuffer = state.pinFlowBuffer.slice(0, -1);
+          renderPinFlowUI(false, '');
+          return;
+        }
+        if (!/^[0-9]$/.test(String(key))) return;
+        if (state.pinFlowBuffer.length >= target) return;
+        state.pinFlowBuffer += String(key);
+        renderPinFlowUI(false, '');
+
+        if (state.pinFlowStep === 'enter-new') {
+          return;
+        }
+        if (state.pinFlowBuffer.length !== target) return;
+
+        state.pinFlowBusy = true;
+        const cfg = getPinLockConfig();
+        try {
+          if (state.pinFlowStep === 'verify-old') {
+            const ok = await verifyPinAgainstConfig(state.pinFlowBuffer, cfg);
+            if (!ok) {
+              renderPinFlowUI(true, 'PIN lama tidak cocok.');
+              triggerPinShake(dotsWrap);
+              setTimeout(() => { state.pinFlowBuffer = ''; state.pinFlowBusy = false; renderPinFlowUI(false, ''); }, 420);
+              return;
+            }
+            state.pinFlowBuffer = '';
+            state.pinFlowStep = 'enter-new';
+            state.pinFlowBusy = false;
+            renderPinFlowUI(false, '');
+          } else if (state.pinFlowStep === 'disable-verify') {
+            const ok = await verifyPinAgainstConfig(state.pinFlowBuffer, cfg);
+            if (!ok) {
+              renderPinFlowUI(true, 'PIN salah, gagal mematikan kunci.');
+              triggerPinShake(dotsWrap);
+              setTimeout(() => { state.pinFlowBuffer = ''; state.pinFlowBusy = false; renderPinFlowUI(false, ''); }, 420);
+              return;
+            }
+            savePinLockConfig(null);
+            state.pinUnlockedThisSession = true;
+            state.pinFlowBusy = false;
+            showToast('Kunci PIN Lokal dinonaktifkan.', 'info');
+            returnToPinMenu();
+          } else if (state.pinFlowStep === 'confirm-new') {
+            if (state.pinFlowBuffer !== state.pinFlowNewPin) {
+              renderPinFlowUI(true, 'Konfirmasi PIN tidak sama, coba ulangi.');
+              triggerPinShake(dotsWrap);
+              setTimeout(() => { state.pinFlowBuffer = ''; state.pinFlowBusy = false; renderPinFlowUI(false, ''); }, 420);
+              return;
+            }
+            const salt = generatePinSalt();
+            const hash = await sha256PinHash(state.pinFlowNewPin, salt);
+            const delayMs = cfg ? cfg.autoLockMs : (Number(state.pinPendingDelayMs) || 0);
+            savePinLockConfig({
+              enabled: true,
+              hash,
+              salt,
+              length: state.pinFlowNewPin.length,
+              autoLockMs: delayMs,
+              userId: state.currentUser && state.currentUser.id ? String(state.currentUser.id) : ''
+            });
+            state.pinUnlockedThisSession = true;
+            state.pinFlowBusy = false;
+            showToast(state.pinFlowMode === 'change' ? 'PIN berhasil diperbarui!' : 'Kunci PIN Lokal aktif!');
+            returnToPinMenu();
+          }
+        } catch (err) {
+          state.pinFlowBuffer = '';
+          state.pinFlowBusy = false;
+          renderPinFlowUI(true, (err && err.message) || 'Terjadi kesalahan saat menyimpan PIN.');
+        }
+      }
+      function handlePinFlowNext() {
+        if (state.pinFlowStep !== 'enter-new') return;
+        if (state.pinFlowBuffer.length < 4 || state.pinFlowBuffer.length > 6) {
+          renderPinFlowUI(true, 'PIN harus 4 sampai 6 digit.');
+          return;
+        }
+        state.pinFlowNewPin = state.pinFlowBuffer;
+        state.pinFlowBuffer = '';
+        state.pinFlowStep = 'confirm-new';
+        renderPinFlowUI(false, '');
+      }
+      function bindPinAutoLockListeners() {
+        const markHidden = () => {
+          if (!state.currentUser || !isPinLockEnabled()) return;
+          try { sessionStorage.setItem(SS_PIN_HIDDEN_AT, String(Date.now())); } catch (e) { /* ignore */ }
+          const cfg = getPinLockConfig();
+          if (cfg && cfg.autoLockMs === 0) {
+            state.pinUnlockedThisSession = false;
+          }
+        };
+        const checkRelock = () => {
+          if (!state.currentUser || !isPinLockEnabled()) return;
+          const cfg = getPinLockConfig();
+          if (!cfg) return;
+          let hiddenAt = 0;
+          try { hiddenAt = parseInt(sessionStorage.getItem(SS_PIN_HIDDEN_AT) || '0', 10) || 0; } catch (e) { hiddenAt = 0; }
+          if (!state.pinUnlockedThisSession) {
+            showPinLockScreen();
+            return;
+          }
+          if (hiddenAt > 0 && Date.now() - hiddenAt >= cfg.autoLockMs) {
+            state.pinUnlockedThisSession = false;
+            showPinLockScreen();
+          }
+        };
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) markHidden();
+          else checkRelock();
+        });
+        window.addEventListener('pagehide', markHidden);
+        document.addEventListener('keydown', e => {
+          const lockScreen = document.getElementById('pin-lock-screen');
+          const lockOpen = lockScreen && !lockScreen.classList.contains('hidden');
+          const forgotOpen = document.getElementById('pin-forgot-panel') && !document.getElementById('pin-forgot-panel').classList.contains('hidden');
+          if (lockOpen && !forgotOpen) {
+            if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handlePinLockKey(e.key); }
+            else if (e.key === 'Backspace') { e.preventDefault(); handlePinLockKey('del'); }
+            return;
+          }
+          const cfgModal = document.getElementById('pin-settings-modal');
+          const cfgFlow = document.getElementById('pin-settings-flow');
+          if (cfgModal && !cfgModal.classList.contains('hidden') && cfgFlow && !cfgFlow.classList.contains('hidden')) {
+            if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handlePinCfgKey(e.key); }
+            else if (e.key === 'Backspace') { e.preventDefault(); handlePinCfgKey('del'); }
+            else if (e.key === 'Enter' && state.pinFlowStep === 'enter-new') { e.preventDefault(); handlePinFlowNext(); }
+          }
+        });
+      }
+
       function showAuthView() {
+        state.pinUnlockedThisSession = false;
+        hidePinLockScreen();
         document.getElementById('loading-view').classList.add('hidden');
         document.getElementById('auth-view').classList.remove('hidden');
         document.getElementById('app-view').classList.add('hidden');
         safeCreateIcons();
       }
       function showAppView() {
+        updatePinStatusBadge();
         document.getElementById('loading-view').classList.add('hidden');
         document.getElementById('auth-view').classList.add('hidden');
+        if (isPinLockEnabled() && !state.pinUnlockedThisSession) {
+          document.getElementById('app-view').classList.add('hidden');
+          renderWorkspaceSwitcherUI();
+          renderAll();
+          showPinLockScreen();
+          return;
+        }
+        hidePinLockScreen();
         document.getElementById('app-view').classList.remove('hidden');
         renderWorkspaceSwitcherUI();
         renderAll();
@@ -4509,6 +5166,9 @@ end $$;`;
         const netTotal = totalInitial + totalInc - totalExp;
         document.getElementById('card-total-balance').textContent = fmtMoney(netTotal);
         document.getElementById('card-total-balance-note').textContent = totalInitial !== 0 ? 'Termasuk saldo awal' : 'Saldo bersih kas';
+        const nwMeta = computeNetWorthBreakdown(netTotal, todayNow);
+        state.lastNetWorthMeta = nwMeta;
+        renderHeroNetWorthRow(nwMeta);
         document.getElementById('card-monthly-income').textContent = fmtMoney(mInc);
         document.getElementById('card-income-count').textContent = `${incCount} transaksi`;
         document.getElementById('card-monthly-expense').textContent = fmtMoney(mExp);
@@ -4603,6 +5263,161 @@ end $$;`;
         renderInsights(mInc, mExp);
         applyDashCardPrefs();
         renderDueReminders();
+      }
+
+      function computeNetWorthBreakdown(totalCash, todayISO) {
+        const baseISO = todayISO || getTodayISO();
+        const curYM = String(baseISO).slice(0, 7);
+        let dueNowPaylater = 0, dueNowPaylaterCount = 0;
+        let futurePaylater = 0, futurePaylaterCount = 0;
+
+        state.paylaterBills.forEach(b => {
+          const st = getPaylaterBillStats(b);
+          if (st.remaining <= 0) return;
+          const dueDate = b.due_date ? String(b.due_date).slice(0, 10) : '';
+          const dueYM = dueDate ? dueDate.slice(0, 7) : '';
+          const billYM = b.billing_month ? String(b.billing_month).slice(0, 7) : '';
+          const isFuture = dueYM ? (dueYM > curYM && dueDate > baseISO) : (billYM ? billYM > curYM : false);
+          if (isFuture) {
+            futurePaylater += st.remaining;
+            futurePaylaterCount++;
+          } else {
+            dueNowPaylater += st.remaining;
+            dueNowPaylaterCount++;
+          }
+        });
+
+        let dueNowInst = 0, dueNowInstCount = 0;
+        let futureInst = 0, futureInstCount = 0;
+        state.installments.forEach(it => {
+          const tenor = Math.max(1, Number(it.tenor) || 1);
+          const paid = Math.max(0, Number(it.paid_count) || 0);
+          const remCount = Math.max(0, tenor - paid);
+          if (remCount <= 0) return;
+          const perMonth = Math.round((Number(it.total_amount) || 0) / tenor);
+          dueNowInst += perMonth;
+          dueNowInstCount++;
+          if (remCount > 1) {
+            futureInst += perMonth * (remCount - 1);
+            futureInstCount++;
+          }
+        });
+
+        const cash = Math.round(Number(totalCash) || 0);
+        const dueNowTotal = dueNowPaylater + dueNowInst;
+        const futureTotal = futurePaylater + futureInst;
+        const netThisMonth = cash - dueNowTotal;
+        const netWorthTotal = cash - dueNowTotal - futureTotal;
+        return {
+          totalCash: cash,
+          dueNowPaylater,
+          dueNowPaylaterCount,
+          dueNowInst,
+          dueNowInstCount,
+          dueNowTotal,
+          netThisMonth,
+          futurePaylater,
+          futurePaylaterCount,
+          futureInst,
+          futureInstCount,
+          futureTotal,
+          netWorthTotal
+        };
+      }
+
+      function renderHeroNetWorthRow(meta) {
+        const btn = document.getElementById('btn-open-net-worth');
+        const dot = document.getElementById('hero-net-dot');
+        const txt = document.getElementById('hero-net-text');
+        if (!btn || !txt || !dot || !meta) return;
+        const isNeg = meta.netThisMonth < 0;
+        if (isNeg) {
+          btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-950/35 hover:bg-rose-950/45 border border-rose-200/40 text-left transition active:scale-[0.99]';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-300 shrink-0';
+          txt.className = 'tabular-nums truncate text-rose-100';
+          txt.textContent = `Uang Bersih: ${fmtMoney(meta.netThisMonth)}`;
+        } else if (meta.dueNowTotal === 0) {
+          btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-left transition active:scale-[0.99]';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-200 shrink-0';
+          txt.className = 'tabular-nums truncate text-emerald-50';
+          txt.textContent = `Uang Bersih: ${fmtMoney(meta.netThisMonth)} • bebas tagihan bulan ini`;
+        } else {
+          btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-left transition active:scale-[0.99]';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-200 shrink-0';
+          txt.className = 'tabular-nums truncate text-emerald-50';
+          txt.textContent = `Uang Bersih: ${fmtMoney(meta.netThisMonth)}`;
+        }
+      }
+
+      function openNetWorthModal() {
+        const meta = state.lastNetWorthMeta || computeNetWorthBreakdown(0, getTodayISO());
+        const body = document.getElementById('nwm-body');
+        const iconWrap = document.getElementById('nwm-icon-wrap');
+        const netPos = meta.netThisMonth >= 0;
+        const worthPos = meta.netWorthTotal >= 0;
+        if (iconWrap) {
+          iconWrap.className = netPos
+            ? 'w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0'
+            : 'w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0';
+        }
+        const dueSubParts = [];
+        if (meta.dueNowPaylater > 0) dueSubParts.push(`${meta.dueNowPaylaterCount} PayLater: ${fmtMoney(meta.dueNowPaylater)}`);
+        if (meta.dueNowInst > 0) dueSubParts.push(`${meta.dueNowInstCount} cicilan: ${fmtMoney(meta.dueNowInst)}`);
+        const futSubParts = [];
+        if (meta.futurePaylater > 0) futSubParts.push(`${meta.futurePaylaterCount} PayLater: ${fmtMoney(meta.futurePaylater)}`);
+        if (meta.futureInst > 0) futSubParts.push(`${meta.futureInstCount} cicilan: ${fmtMoney(meta.futureInst)}`);
+
+        if (body) {
+          body.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-slate-700 dark:text-slate-200">Total Saldo Kas Saat Ini</p>
+                  <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Seluruh dompet aktif &amp; tersembunyi</p>
+                </div>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums shrink-0">${fmtMoney(meta.totalCash)}</span>
+              </div>
+              <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-700 dark:text-slate-200">&minus; Tagihan PayLater &amp; Cicilan Bulan Ini</p>
+                  <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Termasuk yang lewat jatuh tempo</p>
+                  ${dueSubParts.length ? `<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">${dueSubParts.join(' • ')}</p>` : `<p class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5">Bebas tagihan bulan ini</p>`}
+                </div>
+                <span class="font-bold text-rose-600 dark:text-rose-400 tabular-nums shrink-0">${fmtMoney(meta.dueNowTotal)}</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3.5 border ${netPos ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-800/60' : 'bg-rose-50/80 dark:bg-rose-950/35 border-rose-200/80 dark:border-rose-800/60'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold ${netPos ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">= Uang Bersih Bulan Ini</p>
+                <p class="text-[10.5px] ${netPos ? 'text-emerald-700/80 dark:text-emerald-400/80' : 'text-rose-600/80 dark:text-rose-400/80'}">Aman dipakai sampai akhir bulan</p>
+              </div>
+              <span class="text-sm font-extrabold tabular-nums shrink-0 ${netPos ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}">${fmtMoney(meta.netThisMonth)}</span>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-700 dark:text-slate-200">&minus; Cicilan / PayLater Bulan Mendatang</p>
+                <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Tenor mendatang di luar bulan ini</p>
+                ${futSubParts.length ? `<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">${futSubParts.join(' • ')}</p>` : `<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Tidak ada tenor mendatang</p>`}
+              </div>
+              <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">${fmtMoney(meta.futureTotal)}</span>
+            </div>
+
+            <div class="rounded-2xl p-3.5 border ${worthPos ? 'bg-slate-900 dark:bg-emerald-950/60 border-slate-800 dark:border-emerald-700/60 text-white' : 'bg-rose-600/10 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold">= Kekayaan Bersih Total</p>
+                <p class="text-[10.5px] ${worthPos ? 'text-slate-300 dark:text-emerald-300/80' : 'text-rose-600/80 dark:text-rose-400/80'}">Net Worth setelah seluruh kewajiban</p>
+              </div>
+              <span class="text-sm font-extrabold tabular-nums shrink-0">${fmtMoney(meta.netWorthTotal)}</span>
+            </div>
+          `;
+        }
+        const modal = document.getElementById('net-worth-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          safeCreateIcons({ nodes: [modal] });
+        }
       }
 
       function getNearestDebtDueInfo(todayISO) {
@@ -5736,6 +6551,35 @@ end $$;`;
               return true;
             })
           : [];
+
+        // Smart Search Summary Strip (visible only while search has >= 1 non-space char; ignores PayLater & Transfer sums)
+        const searchSumWrap = document.getElementById('tx-search-summary');
+        const searchSumText = document.getElementById('tx-search-summary-text');
+        if (searchSumWrap && searchSumText) {
+          if (q.length > 0) {
+            let sInc = 0, sExp = 0, trfCount = 0;
+            cashFiltered.forEach(t => {
+              const a = Number(t.amount) || 0;
+              if (t.type === 'Pemasukan') sInc += a;
+              else if (t.type === 'Pengeluaran') sExp += a;
+              else if (t.type === 'Transfer') trfCount++;
+            });
+            const parts = [`<strong class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${cashFiltered.length} transaksi</strong>`];
+            if (sExp > 0) {
+              parts.push(`<span class="whitespace-nowrap">Keluar <strong class="font-bold text-rose-600 dark:text-rose-400">${escapeHtml(fmtMoney(sExp))}</strong></span>`);
+            }
+            if (sInc > 0) {
+              parts.push(`<span class="whitespace-nowrap">Masuk <strong class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(fmtMoney(sInc, 'signed'))}</strong></span>`);
+            }
+            if (sExp === 0 && sInc === 0 && trfCount > 0) {
+              parts.push(`<span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${trfCount} transfer (non-kas)</span>`);
+            }
+            searchSumText.innerHTML = parts.join(' <span class="text-slate-300 dark:text-slate-600 mx-1">•</span> ');
+            searchSumWrap.classList.remove('hidden');
+          } else {
+            searchSumWrap.classList.add('hidden');
+          }
+        }
 
         // Date Range Summary Strip (ONLY counts real cash transactions, NOT PayLater markers)
         const sumWrap = document.getElementById('tx-range-summary');
@@ -10466,12 +11310,84 @@ end $$;`;
           else fallbackCopy(UPGRADE_SQL);
         });
 
+        document.getElementById('btn-open-net-worth')?.addEventListener('click', openNetWorthModal);
+        ['nwm-close-btn', 'nwm-ok-btn'].forEach(id => {
+          document.getElementById(id)?.addEventListener('click', () => document.getElementById('net-worth-modal')?.classList.add('hidden'));
+        });
+        document.getElementById('net-worth-modal')?.addEventListener('click', e => {
+          if (e.target.id === 'net-worth-modal') e.target.classList.add('hidden');
+        });
+        document.getElementById('tx-search-clear-btn')?.addEventListener('click', () => {
+          state.filters.search = '';
+          const sEl = document.getElementById('tx-search');
+          if (sEl) { sEl.value = ''; sEl.focus(); }
+          renderTransactionsList();
+        });
+
+        // Local PIN Lock bindings
+        document.getElementById('dd-pin-lock-btn')?.addEventListener('click', () => {
+          profileDd.classList.add('hidden');
+          openPinSettingsModal();
+        });
+        document.getElementById('pin-settings-close-btn')?.addEventListener('click', closePinSettingsModal);
+        document.getElementById('pin-settings-modal')?.addEventListener('click', e => {
+          if (e.target.id === 'pin-settings-modal') closePinSettingsModal();
+        });
+        document.getElementById('pin-enable-btn')?.addEventListener('click', () => startPinFlow('enable'));
+        document.getElementById('pin-change-btn')?.addEventListener('click', () => startPinFlow('change'));
+        document.getElementById('pin-disable-btn')?.addEventListener('click', () => startPinFlow('disable'));
+        document.getElementById('pin-flow-back-btn')?.addEventListener('click', returnToPinMenu);
+        document.getElementById('pin-flow-next-btn')?.addEventListener('click', handlePinFlowNext);
+        document.querySelectorAll('.pin-delay-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ms = parseInt(btn.dataset.pinDelay, 10) || 0;
+            state.pinPendingDelayMs = ms;
+            const cfg = getPinLockConfig();
+            if (cfg) {
+              savePinLockConfig({ ...cfg, autoLockMs: ms });
+              showToast(`Jeda kunci otomatis diubah ke ${ms === 0 ? 'Langsung' : ms === 60000 ? '1 menit' : '5 menit'}.`, 'info');
+            }
+            syncPinDelayButtonsUI(ms);
+          });
+        });
+        document.querySelectorAll('[data-pin-cfg-key]').forEach(btn => {
+          btn.addEventListener('click', () => handlePinCfgKey(btn.dataset.pinCfgKey));
+        });
+        document.querySelectorAll('[data-pin-lock-key]').forEach(btn => {
+          btn.addEventListener('click', () => handlePinLockKey(btn.dataset.pinLockKey));
+        });
+        document.getElementById('pin-forgot-btn')?.addEventListener('click', () => {
+          document.getElementById('pin-lock-main')?.classList.add('hidden');
+          document.getElementById('pin-forgot-panel')?.classList.remove('hidden');
+          safeCreateIcons({ nodes: [document.getElementById('pin-forgot-panel')] });
+        });
+        document.getElementById('pin-forgot-cancel-btn')?.addEventListener('click', () => {
+          document.getElementById('pin-forgot-panel')?.classList.add('hidden');
+          document.getElementById('pin-lock-main')?.classList.remove('hidden');
+        });
+        document.getElementById('pin-forgot-logout-btn')?.addEventListener('click', async () => {
+          savePinLockConfig(null);
+          state.pinUnlockedThisSession = false;
+          try { sessionStorage.removeItem(SS_PIN_HIDDEN_AT); } catch (e) { /* ignore */ }
+          teardownRealtime();
+          clearWorkspaceDataMemory();
+          state.workspaces = [];
+          state.activeWorkspaceId = null;
+          state.activeWorkspace = null;
+          try { await sb.auth.signOut(); } catch (e) { /* ignore */ }
+          state.currentUser = null;
+          hidePinLockScreen();
+          showAuthView();
+          showToast('Anda telah keluar dan PIN lokal direset. Silakan masuk kembali.', 'info');
+        });
+
         document.getElementById('dd-logout-btn').addEventListener('click', async () => {
           teardownRealtime();
           clearWorkspaceDataMemory();
           state.workspaces = [];
           state.activeWorkspaceId = null;
           state.activeWorkspace = null;
+          state.pinUnlockedThisSession = false;
           await sb.auth.signOut();
           state.currentUser = null;
           profileDd.classList.add('hidden');
@@ -10954,6 +11870,8 @@ end $$;`;
         applyPrivacyUI();
         safeCreateIcons();
         bindEvents();
+        updatePinStatusBadge();
+        bindPinAutoLockListeners();
         try {
           // Timeout guard so nested iframes never stall on the loading screen
           const sessionRes = await Promise.race([
