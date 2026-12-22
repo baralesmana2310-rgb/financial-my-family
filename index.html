@@ -278,6 +278,13 @@
                 </span>
                 <span id="dd-pin-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">Nonaktif</span>
               </button>
+              <button id="dd-notif-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                  <span class="truncate">Notifikasi &amp; Pengingat</span>
+                </span>
+                <span id="dd-notif-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">Lokal</span>
+              </button>
               <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
               <button id="dd-logout-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
@@ -443,20 +450,31 @@
         <!-- OPTIONAL INSIGHT STRIP (VS Bulan Lalu | Rasio Tabungan — controlled via Atur Kartu Beranda) -->
         <section id="monthly-insight-strip" class="hidden grid grid-cols-2 gap-3"></section>
 
-        <!-- DUE REMINDERS PANEL -->
-        <section id="due-reminders-section" class="hidden bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/50 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+        <!-- SMART REMINDERS PANEL (UPGRADED PENGINGAT JATUH TEMPO) -->
+        <section id="due-reminders-section" class="hidden scroll-mt-20 bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/50 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="due-header-icon-wrap" class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">Pengingat Jatuh Tempo</h3>
-                <p id="due-reminders-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Tagihan & cicilan dalam 7 hari ke depan atau terlambat</p>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">Pengingat Cerdas</h3>
+                <p id="due-reminders-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Pengingat tagihan, PayLater &amp; catat harian</p>
               </div>
             </div>
-            <button id="due-view-all-btn" type="button" class="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline shrink-0 whitespace-nowrap">Lihat Semua</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="due-view-all-btn" type="button" class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline px-1.5 py-1 whitespace-nowrap">Lihat Semua</button>
+              <button id="due-open-settings-btn" type="button" aria-label="Atur pengingat" title="Atur Notifikasi & Pengingat"
+                class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center justify-center transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="due-dismiss-btn" type="button" aria-label="Tutup sementara hari ini" title="Tutup sampai besok"
+                class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center justify-center transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
+          <div id="due-daily-reminder-slot" class="hidden"></div>
           <div id="due-reminders-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
         </section>
 
@@ -2123,6 +2141,152 @@
     </div>
   </div>
 
+  <!-- MODAL: PENGATURAN NOTIFIKASI & PENGINGAT -->
+  <div id="notif-settings-modal" class="hidden fixed inset-0 z-[71] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-md max-h-[90dvh] sm:max-h-[92vh] flex flex-col overflow-hidden bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-modal">
+      <div class="flex items-start justify-between gap-3 px-5 sm:px-6 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Notifikasi &amp; Pengingat</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Atur pengingat harian &amp; jatuh tempo tagihan</p>
+          </div>
+        </div>
+        <button id="notif-close-btn" type="button" aria-label="Tutup" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-3.5">
+      <!-- Status Perangkat & Toggle Web Push -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 dark:text-white">Aktifkan Notifikasi HP</p>
+            <p id="notif-device-status-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">Belum diaktifkan di perangkat ini</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="notif-push-toggle" type="checkbox" class="sr-only peer" />
+            <span class="w-11 h-6 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="notif-device-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Belum diaktifkan</span>
+          <span id="notif-sync-pill" class="hidden text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"></span>
+        </div>
+
+        <!-- Friendly warning when VAPID_PUBLIC_KEY placeholder is still set -->
+        <div id="notif-vapid-banner" class="hidden rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/90 dark:bg-amber-950/35 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed flex items-start gap-2">
+          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+          <span><strong>Server notifikasi belum diaktifkan.</strong> Pengingat di Beranda dan tombol <strong>Tes Notifikasi</strong> lokal tetap bisa dipakai sekarang.</span>
+        </div>
+
+        <!-- iOS Safari Add to Home Screen guide -->
+        <div id="notif-ios-guide" class="hidden rounded-xl border border-sky-200/80 dark:border-sky-800/60 bg-sky-50/90 dark:bg-sky-950/35 px-3 py-2 text-[11px] text-sky-900 dark:text-sky-200 leading-relaxed flex items-start gap-2">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400"></i>
+          <span>Untuk iPhone/iPad: ketuk tombol <strong>Bagikan (Share)</strong> di Safari lalu pilih <strong>Pasang MoMa ke Layar Utama (Add to Home Screen)</strong> agar notifikasi push dapat aktif.</span>
+        </div>
+      </div>
+
+      <!-- Jadwal Pengingat Catat Harian -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-900 dark:text-white">Pengingat Catat Harian</p>
+            <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Agar transaksi rutin tidak terlewat</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="notif-daily-enabled" type="checkbox" class="sr-only peer" />
+            <span class="w-10 h-[22px] rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[18px] after:h-[18px] after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]"></span>
+          </label>
+        </div>
+
+        <div id="notif-daily-controls" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-3">
+            <label for="notif-daily-time" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Jam Pengingat</label>
+            <input id="notif-daily-time" type="time" value="20:00"
+              class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white tabular-nums" />
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Mode Pengingat</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <button type="button" data-daily-mode="if_empty" class="notif-daily-mode-btn py-2 px-2.5 rounded-xl border text-[11px] font-semibold text-left sm:text-center transition">
+                Hanya jika belum catat hari ini
+              </button>
+              <button type="button" data-daily-mode="always" class="notif-daily-mode-btn py-2 px-2.5 rounded-xl border text-[11px] font-semibold text-left sm:text-center transition">
+                Setiap hari
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jadwal Pengingat Tagihan Rutin & PayLater -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-900 dark:text-white">Tagihan Rutin &amp; PayLater</p>
+            <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Bebas denda &amp; telat bayar</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="notif-bill-enabled" type="checkbox" checked class="sr-only peer" />
+            <span class="w-10 h-[22px] rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-emerald-600 transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[18px] after:h-[18px] after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]"></span>
+          </label>
+        </div>
+
+        <div id="notif-bill-controls" class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-3">
+            <label for="notif-bill-time" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Jam Pengingat</label>
+            <input id="notif-bill-time" type="time" value="09:00"
+              class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white tabular-nums" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Jadwal Sebelum Jatuh Tempo</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-bill-day="7" class="notif-bill-day-chip px-3 py-1.5 rounded-xl border text-[11px] font-bold transition">H-7</button>
+              <button type="button" data-bill-day="5" class="notif-bill-day-chip px-3 py-1.5 rounded-xl border text-[11px] font-bold transition">H-5</button>
+              <button type="button" data-bill-day="3" class="notif-bill-day-chip px-3 py-1.5 rounded-xl border text-[11px] font-bold transition">H-3</button>
+              <button type="button" data-bill-day="1" class="notif-bill-day-chip px-3 py-1.5 rounded-xl border text-[11px] font-bold transition">H-1</button>
+              <button type="button" data-bill-day="0" class="notif-bill-day-chip px-3 py-1.5 rounded-xl border text-[11px] font-bold transition">Hari-H</button>
+            </div>
+            <button id="notif-bill-shortcut-btn" type="button"
+              class="w-full py-1.5 px-3 rounded-xl border border-dashed border-amber-300 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-semibold transition">
+              Setiap hari (H-5 s.d. H-0)
+            </button>
+            <p id="notif-bill-days-summary" class="text-[10px] text-slate-400 dark:text-slate-500">Aktif pada: H-3, H-1, Hari-H</p>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 cursor-pointer pt-1">
+            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-snug">Ingatkan tiap hari jika lewat jatuh tempo</span>
+            <input id="notif-bill-overdue-daily" type="checkbox" checked class="sr-only peer" />
+            <span class="relative w-9 h-5 rounded-full bg-slate-200 dark:bg-slate-700 peer-checked:bg-rose-500 transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></span>
+          </label>
+        </div>
+      </div>
+      </div>
+
+      <!-- Bottom Action Buttons (sticky on mobile) -->
+      <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="notif-test-btn" type="button"
+            class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="bell" class="w-4 h-4 shrink-0"></i> Tes Notifikasi
+          </button>
+          <button id="notif-save-btn" type="button"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="check" class="w-4 h-4 shrink-0"></i> Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: PENGATURAN KUNCI PIN LOKAL -->
   <div id="pin-settings-modal" class="hidden fixed inset-0 z-[72] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal space-y-4">
@@ -2316,6 +2480,8 @@
       // ============================================================
       const SUPABASE_URL = 'https://uwamizdszlyojywzorqz.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_z_TYxcvXiU2YOc-sePDFZA_Xac4kVug';
+      // Public VAPID Key untuk Web Push (HANYA public key, JANGAN menaruh private key di HTML!)
+      const VAPID_PUBLIC_KEY = 'REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY';
       // Safe storage adapter so auth still works inside restricted/nested iframes
       const safeMemStorage = {};
       const safeAuthStorage = {
@@ -3409,6 +3575,27 @@ end $$;`;
       const LS_ACTIVE_WS_PREFIX = 'moma_active_ws_v1_';
       const LS_PIN_LOCK = 'moma_pin_lock_v1';
       const SS_PIN_HIDDEN_AT = 'moma_pin_hidden_at';
+      const LS_NOTIF_PREFS_PREFIX = 'moma_notif_prefs_v1_';
+      const LS_NOTIF_DISMISS_PREFIX = 'moma_notif_dismiss_v1_';
+      const DEFAULT_NOTIF_PREFS = {
+        daily_enabled: false,
+        daily_time: '20:00',
+        daily_mode: 'if_empty',
+        bill_enabled: true,
+        bill_time: '09:00',
+        bill_days_before: [3, 1, 0],
+        bill_overdue_daily: true,
+        endpoint: '',
+        p256dh: '',
+        auth: ''
+      };
+      const MOMA_NOTIF_ICON_URI =
+        'data:image/svg+xml;base64,' +
+        'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj4' +
+        'PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIHJ4PSI0NCIgZmlsbD0iIzA1OTY2OSIvPg' +
+        'PHJlY3QgeD0iNDAiIHk9IjU4IiB3aWR0aD0iMTEyIiBoZWlnaHQ9Ijc4IiByeD0iMTYiIGZpbGw9IiNmZmZmZmYiLz4' +
+        'PHJlY3QgeD0iMTA4IiB5PSI4NCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI2IiByeD0iMTMiIGZpbGw9IiMwNTk2NjkiLz4' +
+        'PGNpcmNsZSBjeD0iMTIyIiBjeT0iOTciIHI9IjYiIGZpbGw9IiNmZmZmZmYiLz48L3N2Zz4=';
       const DEFAULT_DASH_CARDS = { showVs: false, showSavings: false, showAvg: true, showWallets: true };
 
       // ============================================================
@@ -3465,6 +3652,10 @@ end $$;`;
         pinFlowNewPin: '',
         pinFlowBusy: false,
         pinPendingDelayMs: 0,
+        notifPrefs: { ...DEFAULT_NOTIF_PREFS, bill_days_before: [...DEFAULT_NOTIF_PREFS.bill_days_before] },
+        draftNotifPrefs: null,
+        pushSubscriptionActive: false,
+        swRegistration: null,
         selectedMonth: CUR_M,
         selectedYear: CUR_Y,
         historyMonth: CUR_M,
@@ -5824,91 +6015,646 @@ end $$;`;
         el.innerHTML = blocks.join('');
       }
 
-      function renderDueReminders() {
-        const sec = document.getElementById('due-reminders-section');
-        const listEl = document.getElementById('due-reminders-list');
-        if (!sec || !listEl) return;
-
+      // ================= SMART REMINDERS & WEB PUSH HELPERS =================
+      function isVapidConfigured() {
+        const k = String(VAPID_PUBLIC_KEY || '').trim();
+        return Boolean(k && !k.includes('REPLACE_WITH') && k.length >= 40);
+      }
+      function isIosSafariNotStandalone() {
+        const ua = String(navigator.userAgent || '');
+        const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+        return isIOS && !isStandalone;
+      }
+      function getLocalTimezone() {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta';
+        } catch (e) {
+          return 'Asia/Jakarta';
+        }
+      }
+      function getCurrentHHMM() {
         const now = new Date();
-        const curY = now.getFullYear();
-        const curM = now.getMonth() + 1;
-        const curD = now.getDate();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        const arr = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+        return arr;
+      }
+      function arrayBufferToBase64(buffer) {
+        if (!buffer) return '';
+        const bytes = new Uint8Array(buffer);
+        let bin = '';
+        for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function normalizeBillDaysBefore(arr) {
+        if (!Array.isArray(arr)) return [...DEFAULT_NOTIF_PREFS.bill_days_before];
+        const cleaned = Array.from(new Set(
+          arr.map(x => parseInt(x, 10)).filter(n => Number.isFinite(n) && n >= 0 && n <= 31)
+        ));
+        return cleaned.sort((a, b) => b - a);
+      }
+      function getNotifPrefsStorageKey() {
+        const uid = state.currentUser && state.currentUser.id ? String(state.currentUser.id) : 'anon';
+        return LS_NOTIF_PREFS_PREFIX + uid;
+      }
+      function getNotifDismissStorageKey() {
+        const wsKey = state.activeWorkspaceId ? String(state.activeWorkspaceId) : 'default';
+        return LS_NOTIF_DISMISS_PREFIX + wsKey;
+      }
+      function getActiveNotifPrefs() {
+        const saved = state.notifPrefs && typeof state.notifPrefs === 'object' ? state.notifPrefs : DEFAULT_NOTIF_PREFS;
+        return {
+          daily_enabled: Boolean(saved.daily_enabled),
+          daily_time: /^\d{2}:\d{2}$/.test(String(saved.daily_time || '')) ? String(saved.daily_time) : '20:00',
+          daily_mode: saved.daily_mode === 'always' ? 'always' : 'if_empty',
+          bill_enabled: saved.bill_enabled !== false,
+          bill_time: /^\d{2}:\d{2}$/.test(String(saved.bill_time || '')) ? String(saved.bill_time) : '09:00',
+          bill_days_before: normalizeBillDaysBefore(saved.bill_days_before),
+          bill_overdue_daily: saved.bill_overdue_daily !== false,
+          endpoint: String(saved.endpoint || ''),
+          p256dh: String(saved.p256dh || ''),
+          auth: String(saved.auth || '')
+        };
+      }
+      function isReminderDismissedToday(todayISO) {
+        try {
+          return localStorage.getItem(getNotifDismissStorageKey()) === todayISO;
+        } catch (e) {
+          return false;
+        }
+      }
+      function dismissReminderForToday(todayISO) {
+        try { localStorage.setItem(getNotifDismissStorageKey(), todayISO); } catch (e) { /* ignore */ }
+      }
+      function clearReminderDismissToday() {
+        try { localStorage.removeItem(getNotifDismissStorageKey()); } catch (e) { /* ignore */ }
+      }
+      function formatBillDaysSummary(days) {
+        const sorted = normalizeBillDaysBefore(days);
+        if (!sorted.length) return 'Belum ada jadwal H-X dipilih';
+        return 'Aktif pada: ' + sorted.map(d => (d === 0 ? 'Hari-H' : `H-${d}`)).join(', ');
+      }
+      function buildPushSubscriptionPayload(prefs) {
+        return {
+          user_id: state.currentUser && state.currentUser.id ? state.currentUser.id : null,
+          workspace_id: state.activeWorkspaceId || null,
+          endpoint: prefs.endpoint,
+          p256dh: prefs.p256dh,
+          auth: prefs.auth,
+          daily_enabled: Boolean(prefs.daily_enabled),
+          daily_time: prefs.daily_time || '20:00',
+          daily_mode: prefs.daily_mode === 'always' ? 'always' : 'if_empty',
+          bill_enabled: Boolean(prefs.bill_enabled),
+          bill_time: prefs.bill_time || '09:00',
+          bill_days_before: normalizeBillDaysBefore(prefs.bill_days_before),
+          bill_overdue_daily: Boolean(prefs.bill_overdue_daily),
+          timezone: getLocalTimezone()
+        };
+      }
+      function updateNotifStatusBadge() {
+        const badge = document.getElementById('dd-notif-status-badge');
+        if (!badge) return;
+        const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+        if (state.pushSubscriptionActive && perm === 'granted') {
+          badge.textContent = 'Aktif';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0';
+        } else if (perm === 'denied') {
+          badge.textContent = 'Diblokir';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0';
+        } else {
+          badge.textContent = 'Lokal';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0';
+        }
+      }
+      async function saveNotifPrefsAndMaybeSync(nextPrefs, { clearDismiss = false } = {}) {
+        const normalized = {
+          ...getActiveNotifPrefs(),
+          ...nextPrefs,
+          bill_days_before: normalizeBillDaysBefore(nextPrefs.bill_days_before ?? state.notifPrefs.bill_days_before)
+        };
+        state.notifPrefs = normalized;
+        lsSet(getNotifPrefsStorageKey(), normalized);
+        if (clearDismiss) clearReminderDismissToday();
+        updateNotifStatusBadge();
+
+        // Hanya upsert ke public.push_subscriptions jika endpoint push sudah tersedia (tidak gagal saat VAPID placeholder / belum subscribe)
+        if (!normalized.endpoint || !state.currentUser || !state.currentUser.id) {
+          return { synced: false, reason: 'local-only' };
+        }
+        try {
+          const payload = buildPushSubscriptionPayload(normalized);
+          const { error } = await sb.from('push_subscriptions').upsert(payload, { onConflict: 'endpoint' });
+          if (error) return { synced: false, reason: error.message || 'db-error' };
+          return { synced: true };
+        } catch (err) {
+          return { synced: false, reason: (err && err.message) || 'network-error' };
+        }
+      }
+      async function registerMoMaServiceWorker() {
+        if (!('serviceWorker' in navigator)) return null;
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          state.swRegistration = reg;
+          return reg;
+        } catch (e) {
+          return null;
+        }
+      }
+      async function hydrateNotificationPrefs() {
+        // 1. Load local cache immediately
+        const stored = lsGet(getNotifPrefsStorageKey(), null);
+        state.notifPrefs = stored && typeof stored === 'object'
+          ? {
+              ...DEFAULT_NOTIF_PREFS,
+              ...stored,
+              bill_days_before: normalizeBillDaysBefore(stored.bill_days_before)
+            }
+          : { ...DEFAULT_NOTIF_PREFS, bill_days_before: [...DEFAULT_NOTIF_PREFS.bill_days_before] };
+        state.pushSubscriptionActive = false;
+
+        // 2. Read existing browser push subscription (READ-ONLY — never overwrites workspace_id silently)
+        if ('serviceWorker' in navigator) {
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('./');
+            if (reg) {
+              state.swRegistration = reg;
+              if (reg.pushManager && typeof reg.pushManager.getSubscription === 'function') {
+                const sub = await reg.pushManager.getSubscription();
+                if (sub && sub.endpoint) {
+                  state.pushSubscriptionActive = true;
+                  state.notifPrefs.endpoint = sub.endpoint;
+                  state.notifPrefs.p256dh = arrayBufferToBase64(sub.getKey && sub.getKey('p256dh'));
+                  state.notifPrefs.auth = arrayBufferToBase64(sub.getKey && sub.getKey('auth'));
+                  if (state.currentUser && state.currentUser.id) {
+                    const { data } = await sb
+                      .from('push_subscriptions')
+                      .select('daily_enabled,daily_time,daily_mode,bill_enabled,bill_time,bill_days_before,bill_overdue_daily')
+                      .eq('endpoint', sub.endpoint)
+                      .maybeSingle();
+                    if (data) {
+                      state.notifPrefs = {
+                        ...state.notifPrefs,
+                        daily_enabled: Boolean(data.daily_enabled),
+                        daily_time: data.daily_time ? String(data.daily_time).slice(0, 5) : state.notifPrefs.daily_time,
+                        daily_mode: data.daily_mode === 'always' ? 'always' : 'if_empty',
+                        bill_enabled: data.bill_enabled !== false,
+                        bill_time: data.bill_time ? String(data.bill_time).slice(0, 5) : state.notifPrefs.bill_time,
+                        bill_days_before: normalizeBillDaysBefore(data.bill_days_before),
+                        bill_overdue_daily: data.bill_overdue_daily !== false
+                      };
+                      lsSet(getNotifPrefsStorageKey(), state.notifPrefs);
+                    }
+                  }
+                }
+              }
+            }
+          } catch (e) { /* ignore offline / missing table */ }
+        }
+        updateNotifStatusBadge();
+        renderDueReminders();
+      }
+      function syncNotifModalUI() {
+        const d = state.draftNotifPrefs || getActiveNotifPrefs();
+        const pushToggle = document.getElementById('notif-push-toggle');
+        const statusDesc = document.getElementById('notif-device-status-desc');
+        const statusPill = document.getElementById('notif-device-status-pill');
+        const syncPill = document.getElementById('notif-sync-pill');
+        const vapidBanner = document.getElementById('notif-vapid-banner');
+        const iosGuide = document.getElementById('notif-ios-guide');
+        const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+        const vapidOk = isVapidConfigured();
+        const iosNeedsInstall = isIosSafariNotStandalone();
+
+        iosGuide?.classList.toggle('hidden', !iosNeedsInstall);
+        vapidBanner?.classList.toggle('hidden', vapidOk);
+
+        if (pushToggle) pushToggle.checked = Boolean(state.pushSubscriptionActive && perm === 'granted');
+        if (perm === 'denied') {
+          if (statusPill) {
+            statusPill.textContent = 'Diblokir di browser';
+            statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
+          }
+          if (statusDesc) statusDesc.textContent = 'Izin notifikasi diblokir. Aktifkan kembali dari pengaturan browser HP Anda.';
+        } else if (state.pushSubscriptionActive && perm === 'granted') {
+          if (statusPill) {
+            statusPill.textContent = 'Aktif di perangkat ini';
+            statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+          }
+          if (statusDesc) statusDesc.textContent = 'Siap menerima pengingat otomatis di HP.';
+        } else if (!vapidOk) {
+          if (statusPill) {
+            statusPill.textContent = 'Server notifikasi belum diaktifkan';
+            statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300';
+          }
+          if (statusDesc) statusDesc.textContent = 'Preferensi tersimpan lokal untuk Banner Beranda & Tes Notifikasi.';
+        } else if (typeof Notification === 'undefined' || !('serviceWorker' in navigator)) {
+          if (statusPill) {
+            statusPill.textContent = 'Browser tidak mendukung';
+            statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+          }
+          if (statusDesc) statusDesc.textContent = 'Gunakan browser modern atau PWA untuk notifikasi push.';
+        } else {
+          if (statusPill) {
+            statusPill.textContent = 'Belum diaktifkan';
+            statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+          }
+          if (statusDesc) statusDesc.textContent = 'Aktifkan untuk menerima pengingat otomatis meski aplikasi ditutup.';
+        }
+        if (syncPill) {
+          if (d.endpoint) {
+            syncPill.textContent = '• Terhubung ke cloud';
+            syncPill.classList.remove('hidden');
+          } else {
+            syncPill.classList.add('hidden');
+          }
+        }
+
+        const dailyChk = document.getElementById('notif-daily-enabled');
+        const dailyTime = document.getElementById('notif-daily-time');
+        const dailyWrap = document.getElementById('notif-daily-controls');
+        if (dailyChk) dailyChk.checked = Boolean(d.daily_enabled);
+        if (dailyTime) dailyTime.value = d.daily_time || '20:00';
+        dailyWrap?.classList.toggle('opacity-50', !d.daily_enabled);
+        dailyWrap?.classList.toggle('pointer-events-none', !d.daily_enabled);
+        document.querySelectorAll('.notif-daily-mode-btn').forEach(btn => {
+          const active = btn.dataset.dailyMode === (d.daily_mode === 'always' ? 'always' : 'if_empty');
+          btn.className = active
+            ? 'notif-daily-mode-btn py-2 px-2.5 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold text-left sm:text-center transition'
+            : 'notif-daily-mode-btn py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold text-left sm:text-center transition hover:bg-slate-50 dark:hover:bg-slate-700';
+        });
+
+        const billChk = document.getElementById('notif-bill-enabled');
+        const billTime = document.getElementById('notif-bill-time');
+        const billOverdue = document.getElementById('notif-bill-overdue-daily');
+        const billWrap = document.getElementById('notif-bill-controls');
+        const selectedDays = normalizeBillDaysBefore(d.bill_days_before);
+        const daySet = new Set(selectedDays);
+        if (billChk) billChk.checked = Boolean(d.bill_enabled);
+        if (billTime) billTime.value = d.bill_time || '09:00';
+        if (billOverdue) billOverdue.checked = d.bill_overdue_daily !== false;
+        billWrap?.classList.toggle('opacity-50', !d.bill_enabled);
+        billWrap?.classList.toggle('pointer-events-none', !d.bill_enabled);
+        document.querySelectorAll('.notif-bill-day-chip').forEach(chip => {
+          const day = parseInt(chip.dataset.billDay, 10);
+          const active = daySet.has(day);
+          chip.className = active
+            ? 'notif-bill-day-chip px-3 py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-[11px] font-bold transition shadow-xs'
+            : 'notif-bill-day-chip px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition hover:border-amber-300';
+        });
+        const shortcutBtn = document.getElementById('notif-bill-shortcut-btn');
+        const isEveryDay5to0 = [5, 4, 3, 2, 1, 0].every(x => daySet.has(x));
+        if (shortcutBtn) {
+          shortcutBtn.className = isEveryDay5to0
+            ? 'w-full py-1.5 px-3 rounded-xl border border-amber-500 bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 text-[11px] font-bold transition'
+            : 'w-full py-1.5 px-3 rounded-xl border border-dashed border-amber-300 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-semibold transition';
+        }
+        const sumEl = document.getElementById('notif-bill-days-summary');
+        if (sumEl) sumEl.textContent = formatBillDaysSummary(selectedDays);
+      }
+      function openNotifSettingsModal() {
+        const cur = getActiveNotifPrefs();
+        state.draftNotifPrefs = { ...cur, bill_days_before: [...cur.bill_days_before] };
+        syncNotifModalUI();
+        const modal = document.getElementById('notif-settings-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          safeCreateIcons({ nodes: [modal] });
+        }
+      }
+      function closeNotifSettingsModal() {
+        state.draftNotifPrefs = null;
+        document.getElementById('notif-settings-modal')?.classList.add('hidden');
+      }
+      async function handlePushToggleChange(checked) {
+        const toggleEl = document.getElementById('notif-push-toggle');
+        if (!checked) {
+          try {
+            if (state.swRegistration && state.swRegistration.pushManager) {
+              const sub = await state.swRegistration.pushManager.getSubscription();
+              if (sub) await sub.unsubscribe();
+            }
+          } catch (e) { /* ignore */ }
+          state.pushSubscriptionActive = false;
+          if (state.draftNotifPrefs) {
+            state.draftNotifPrefs.endpoint = '';
+            state.draftNotifPrefs.p256dh = '';
+            state.draftNotifPrefs.auth = '';
+          }
+          await saveNotifPrefsAndMaybeSync({ endpoint: '', p256dh: '', auth: '' }, { clearDismiss: false });
+          syncNotifModalUI();
+          showToast('Notifikasi push di perangkat ini dinonaktifkan.', 'info');
+          return;
+        }
+
+        if (isIosSafariNotStandalone()) {
+          if (toggleEl) toggleEl.checked = false;
+          showToast('Pasang MoMa ke Layar Utama (Add to Home Screen) terlebih dahulu di iOS Safari.', 'info');
+          syncNotifModalUI();
+          return;
+        }
+        if (typeof Notification === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+          if (toggleEl) toggleEl.checked = false;
+          showToast('Browser ini belum mendukung Notifikasi Push.', 'info');
+          syncNotifModalUI();
+          return;
+        }
+        if (!isVapidConfigured()) {
+          if (toggleEl) toggleEl.checked = false;
+          showToast('Server notifikasi belum diaktifkan. Gunakan Banner Beranda & Tes Notifikasi lokal dulu.', 'info');
+          syncNotifModalUI();
+          return;
+        }
+
+        try {
+          const reg = await registerMoMaServiceWorker();
+          if (!reg) {
+            if (toggleEl) toggleEl.checked = false;
+            showToast('Gagal mendaftarkan Service Worker (sw.js).', 'error');
+            syncNotifModalUI();
+            return;
+          }
+          const permission = await Notification.requestPermission();
+          if (permission !== 'granted') {
+            if (toggleEl) toggleEl.checked = false;
+            showToast(permission === 'denied' ? 'Notifikasi diblokir di pengaturan browser.' : 'Izin notifikasi belum diberikan.', 'info');
+            syncNotifModalUI();
+            return;
+          }
+          const readyReg = await navigator.serviceWorker.ready;
+          const existing = await readyReg.pushManager.getSubscription();
+          const sub = existing || await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+          const endpoint = sub.endpoint || '';
+          const p256dh = arrayBufferToBase64(sub.getKey && sub.getKey('p256dh'));
+          const auth = arrayBufferToBase64(sub.getKey && sub.getKey('auth'));
+          state.pushSubscriptionActive = Boolean(endpoint);
+          if (state.draftNotifPrefs) {
+            state.draftNotifPrefs.endpoint = endpoint;
+            state.draftNotifPrefs.p256dh = p256dh;
+            state.draftNotifPrefs.auth = auth;
+          }
+          const res = await saveNotifPrefsAndMaybeSync({ ...(state.draftNotifPrefs || getActiveNotifPrefs()), endpoint, p256dh, auth }, { clearDismiss: false });
+          syncNotifModalUI();
+          showToast(res.synced ? 'Notifikasi HP berhasil diaktifkan!' : 'Notifikasi HP aktif (tersimpan lokal di perangkat).');
+        } catch (err) {
+          if (toggleEl) toggleEl.checked = false;
+          showToast('Tidak dapat mengaktifkan notifikasi push saat ini.', 'info');
+          syncNotifModalUI();
+        }
+      }
+      async function handleTestNotification() {
+        if (isIosSafariNotStandalone()) {
+          showToast('Pasang MoMa ke Layar Utama (Add to Home Screen) dulu di iOS Safari untuk mencoba notifikasi.', 'info');
+          return;
+        }
+        if (typeof Notification === 'undefined') {
+          showToast('Browser ini belum mendukung notifikasi.', 'info');
+          return;
+        }
+        let perm = Notification.permission;
+        if (perm === 'default') {
+          try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+        }
+        if (perm !== 'granted') {
+          syncNotifModalUI();
+          showToast(perm === 'denied' ? 'Notifikasi diblokir di browser. Izinkan lewat pengaturan situs.' : 'Izin notifikasi diperlukan untuk tes.', 'info');
+          return;
+        }
+        const title = 'MoMa — Tes Notifikasi';
+        const body = 'Pengingat siap berjalan! Ketuk notifikasi ini untuk kembali ke MoMa.';
+        const options = {
+          body,
+          tag: 'moma-test-local',
+          renotify: true,
+          icon: MOMA_NOTIF_ICON_URI,
+          badge: MOMA_NOTIF_ICON_URI,
+          data: { url: './' }
+        };
+        try {
+          const reg = await registerMoMaServiceWorker();
+          if (reg) {
+            const readyReg = await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise(resolve => setTimeout(() => resolve(reg), 1500))
+            ]);
+            if (readyReg && typeof readyReg.showNotification === 'function') {
+              await readyReg.showNotification(title, options);
+              showToast('Notifikasi tes terkirim via Service Worker!');
+              syncNotifModalUI();
+              return;
+            }
+          }
+          new Notification(title, options);
+          showToast('Notifikasi tes terkirim!');
+          syncNotifModalUI();
+        } catch (e) {
+          showToast('Notifikasi tes gagal ditampilkan di browser ini.', 'info');
+        }
+      }
+      function collectSmartBillReminders(prefs, nowDate) {
+        if (!prefs.bill_enabled) return [];
+        const curY = nowDate.getFullYear();
+        const curM = nowDate.getMonth() + 1;
+        const curD = nowDate.getDate();
+        const todayMs = Date.UTC(curY, curM - 1, curD);
         const currentPeriod = getPeriodKey(curY, curM);
         const daysInCurMonth = new Date(curY, curM, 0).getDate();
+        const daySet = new Set(normalizeBillDaysBefore(prefs.bill_days_before));
+        const shouldInclude = diff => {
+          if (diff < 0) return Boolean(prefs.bill_overdue_daily);
+          return daySet.has(diff);
+        };
 
         const items = [];
         // Unpaid recurring bills for current month
         state.recurringBills.forEach(b => {
           if (b.last_paid_period === currentPeriod) return;
-          const dueDay = Math.min(Number(b.due_day) || 1, daysInCurMonth);
+          const dueDay = Math.min(Math.max(1, Number(b.due_day) || 1), daysInCurMonth);
           const diff = dueDay - curD;
-          if (diff <= 7) {
+          if (shouldInclude(diff)) {
             items.push({
               kind: 'bill',
               id: b.id,
               title: b.title,
               amount: Number(b.amount) || 0,
-              wallet: b.wallet || 'Bank',
-              dueDay,
+              subtitle: `Tgl ${dueDay} • Tagihan Rutin • ${b.wallet || 'Bank'}`,
               diff
             });
           }
         });
-        // Active installments due in <= 7 days or overdue
+        // Active installments
         state.installments.forEach(it => {
-          const tenor = Number(it.tenor) || 1;
-          const paid = Number(it.paid_count) || 0;
+          const tenor = Math.max(1, Number(it.tenor) || 1);
+          const paid = Math.max(0, Number(it.paid_count) || 0);
           if (paid >= tenor) return;
-          const dueDay = Math.min(Number(it.due_day) || 15, daysInCurMonth);
+          const dueDay = Math.min(Math.max(1, Number(it.due_day) || 15), daysInCurMonth);
           const diff = dueDay - curD;
-          if (diff <= 7) {
+          if (shouldInclude(diff)) {
             items.push({
               kind: 'inst',
               id: it.id,
               title: `${it.title} (${paid + 1}/${tenor})`,
               amount: Math.round((Number(it.total_amount) || 0) / tenor),
-              wallet: it.wallet || 'Bank',
-              dueDay,
+              subtitle: `Tgl ${dueDay} • Cicilan • ${it.wallet || 'Bank'}`,
               diff
             });
           }
         });
-
+        // Unpaid PayLater bills
+        state.paylaterBills.forEach(b => {
+          const st = getPaylaterBillStats(b);
+          if (st.remaining <= 0) return;
+          let diff = null;
+          let dueLabel = '';
+          if (b.due_date) {
+            const parts = String(b.due_date).slice(0, 10).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+              const dueMs = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+              diff = Math.round((dueMs - todayMs) / 86400000);
+              dueLabel = formatShortDate(String(b.due_date).slice(0, 10));
+            }
+          } else if (b.billing_month && String(b.billing_month).slice(0, 7) <= currentPeriod) {
+            diff = String(b.billing_month).slice(0, 7) < currentPeriod ? -1 : 0;
+            dueLabel = formatMonthYearShort(String(b.billing_month).slice(0, 7));
+          }
+          if (diff !== null && shouldInclude(diff)) {
+            items.push({
+              kind: 'paylater',
+              id: b.id,
+              title: b.title || b.provider || 'Tagihan PayLater',
+              amount: st.remaining,
+              subtitle: `${dueLabel ? `JT ${dueLabel} • ` : ''}PayLater • ${b.provider || ''}`.replace(/\s*•\s*$/, ''),
+              diff
+            });
+          }
+        });
         items.sort((a, b) => a.diff - b.diff);
-        if (!items.length) {
+        return items;
+      }
+
+      function renderDueReminders() {
+        const sec = document.getElementById('due-reminders-section');
+        const listEl = document.getElementById('due-reminders-list');
+        const dailySlot = document.getElementById('due-daily-reminder-slot');
+        const subtitleEl = document.getElementById('due-reminders-subtitle');
+        const viewAllBtn = document.getElementById('due-view-all-btn');
+        const headerIconWrap = document.getElementById('due-header-icon-wrap');
+        if (!sec || !listEl || !dailySlot) return;
+
+        const now = new Date();
+        const todayISO = getTodayISO();
+        if (isReminderDismissedToday(todayISO)) {
           sec.classList.add('hidden');
           return;
         }
-        sec.classList.remove('hidden');
-        document.getElementById('due-reminders-subtitle').textContent = `${items.length} kewajiban jatuh tempo bulan ${MONTHS_ID[curM - 1]} ${curY}`;
 
-        listEl.innerHTML = items.slice(0, 5).map(item => {
-          const badge = item.diff < 0
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Terlambat ${Math.abs(item.diff)} hari</span>`
-            : item.diff === 0
-              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Hari ini</span>`
-              : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">H-${item.diff} hari</span>`;
-          return `
-            <div class="py-2.5 flex items-center justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
-                  ${badge}
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Tgl ${item.dueDay} • ${item.kind === 'inst' ? 'Cicilan' : 'Tagihan'} • ${escapeHtml(item.wallet)}</p>
+        const prefs = getActiveNotifPrefs();
+        const nowHHMM = getCurrentHHMM();
+        const hasTxToday = state.transactions.some(t => String(t.date || '') === todayISO);
+        const showDailyReminder = prefs.daily_enabled
+          && nowHHMM >= prefs.daily_time
+          && (prefs.daily_mode === 'always' || !hasTxToday);
+
+        const billItems = collectSmartBillReminders(prefs, now);
+
+        if (!showDailyReminder && !billItems.length) {
+          sec.classList.add('hidden');
+          return;
+        }
+
+        const hasOverdue = billItems.some(it => it.diff < 0);
+        sec.className = hasOverdue
+          ? 'bg-white dark:bg-slate-900 border border-rose-200/90 dark:border-rose-900/60 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3'
+          : billItems.length
+            ? 'bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/50 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3'
+            : 'bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/50 rounded-3xl p-4 sm:p-5 soft-shadow space-y-3';
+        if (headerIconWrap) {
+          headerIconWrap.className = hasOverdue
+            ? 'w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0'
+            : billItems.length
+              ? 'w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0'
+              : 'w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0';
+        }
+        viewAllBtn?.classList.toggle('hidden', billItems.length === 0);
+
+        const subParts = [];
+        if (billItems.length) subParts.push(`${billItems.length} tagihan perlu perhatian`);
+        if (showDailyReminder) subParts.push('Pengingat catat harian aktif');
+        if (subtitleEl) subtitleEl.textContent = subParts.join(' • ');
+
+        // Daily Reminder Row
+        if (showDailyReminder) {
+          const msg = hasTxToday
+            ? 'Pengingat rutin harian: jangan lupa cek semua pengeluaran hari ini.'
+            : 'Belum ada transaksi tercatat hari ini. Yuk catat sebelum lupa!';
+          dailySlot.innerHTML = `
+            <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/70 dark:border-emerald-800/60 px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Catat Transaksi Hari Ini</p>
+                <p class="text-[11px] text-emerald-700/90 dark:text-emerald-300/80 leading-snug mt-0.5">${msg}</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs sm:text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">${fmtMoney(item.amount)}</span>
-                <button type="button" data-due-pay-kind="${item.kind}" data-due-pay-id="${item.id}"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Bayar</button>
-              </div>
+              <button id="due-quick-add-btn" type="button"
+                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition whitespace-nowrap">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Catat
+              </button>
             </div>
           `;
-        }).join('');
+          dailySlot.classList.remove('hidden');
+          dailySlot.querySelector('#due-quick-add-btn')?.addEventListener('click', () => openTxModal(null));
+        } else {
+          dailySlot.innerHTML = '';
+          dailySlot.classList.add('hidden');
+        }
 
-        listEl.querySelectorAll('[data-due-pay-kind]').forEach(btn => {
-          btn.addEventListener('click', () => openPayConfirmModal(btn.dataset.duePayKind, btn.dataset.duePayId));
-        });
+        // Bill / Installment / PayLater List
+        if (!billItems.length) {
+          listEl.innerHTML = '';
+          listEl.classList.add('hidden');
+        } else {
+          listEl.classList.remove('hidden');
+          listEl.innerHTML = billItems.slice(0, 5).map(item => {
+            const badge = item.diff < 0
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Lewat tempo ${Math.abs(item.diff)} hari</span>`
+              : item.diff === 0
+                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Hari ini</span>`
+                : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">H-${item.diff}</span>`;
+            const btnLabel = item.kind === 'paylater' ? 'Lihat' : 'Bayar';
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
+                    ${badge}
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.subtitle)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs sm:text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">${fmtMoney(item.amount)}</span>
+                  <button type="button" data-due-action-kind="${item.kind}" data-due-action-id="${escapeHtml(item.id)}"
+                    class="px-3 py-1.5 rounded-xl ${item.kind === 'paylater' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-xs font-semibold transition whitespace-nowrap">${btnLabel}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('[data-due-action-kind]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const kind = btn.dataset.dueActionKind;
+              if (kind === 'paylater') switchTab('bills');
+              else openPayConfirmModal(kind, btn.dataset.dueActionId);
+            });
+          });
+        }
+        sec.classList.remove('hidden');
+        safeCreateIcons({ nodes: [sec] });
       }
 
       // ============================================================
@@ -11329,6 +12075,86 @@ end $$;`;
           profileDd.classList.add('hidden');
           openPinSettingsModal();
         });
+        document.getElementById('dd-notif-btn')?.addEventListener('click', () => {
+          profileDd.classList.add('hidden');
+          openNotifSettingsModal();
+        });
+        document.getElementById('due-open-settings-btn')?.addEventListener('click', openNotifSettingsModal);
+        document.getElementById('due-dismiss-btn')?.addEventListener('click', () => {
+          dismissReminderForToday(getTodayISO());
+          document.getElementById('due-reminders-section')?.classList.add('hidden');
+          showToast('Pengingat ditutup sementara sampai besok.', 'info');
+        });
+        document.getElementById('notif-close-btn')?.addEventListener('click', closeNotifSettingsModal);
+        document.getElementById('notif-settings-modal')?.addEventListener('click', e => {
+          if (e.target.id === 'notif-settings-modal') closeNotifSettingsModal();
+        });
+        document.getElementById('notif-push-toggle')?.addEventListener('change', e => {
+          handlePushToggleChange(Boolean(e.target.checked));
+        });
+        document.getElementById('notif-daily-enabled')?.addEventListener('change', e => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.daily_enabled = Boolean(e.target.checked);
+          syncNotifModalUI();
+        });
+        document.getElementById('notif-daily-time')?.addEventListener('change', e => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.daily_time = e.target.value || '20:00';
+        });
+        document.querySelectorAll('.notif-daily-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state.draftNotifPrefs) return;
+            state.draftNotifPrefs.daily_mode = btn.dataset.dailyMode === 'always' ? 'always' : 'if_empty';
+            syncNotifModalUI();
+          });
+        });
+        document.getElementById('notif-bill-enabled')?.addEventListener('change', e => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.bill_enabled = Boolean(e.target.checked);
+          syncNotifModalUI();
+        });
+        document.getElementById('notif-bill-time')?.addEventListener('change', e => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.bill_time = e.target.value || '09:00';
+        });
+        document.querySelectorAll('.notif-bill-day-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            if (!state.draftNotifPrefs) return;
+            const day = parseInt(chip.dataset.billDay, 10);
+            const cur = new Set(normalizeBillDaysBefore(state.draftNotifPrefs.bill_days_before));
+            if (cur.has(day)) cur.delete(day);
+            else cur.add(day);
+            state.draftNotifPrefs.bill_days_before = normalizeBillDaysBefore(Array.from(cur));
+            syncNotifModalUI();
+          });
+        });
+        document.getElementById('notif-bill-shortcut-btn')?.addEventListener('click', () => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.bill_days_before = [5, 4, 3, 2, 1, 0];
+          syncNotifModalUI();
+        });
+        document.getElementById('notif-bill-overdue-daily')?.addEventListener('change', e => {
+          if (!state.draftNotifPrefs) return;
+          state.draftNotifPrefs.bill_overdue_daily = Boolean(e.target.checked);
+        });
+        document.getElementById('notif-test-btn')?.addEventListener('click', handleTestNotification);
+        document.getElementById('notif-save-btn')?.addEventListener('click', async () => {
+          const btn = document.getElementById('notif-save-btn');
+          if (btn) btn.disabled = true;
+          try {
+            const payload = state.draftNotifPrefs ? { ...state.draftNotifPrefs } : getActiveNotifPrefs();
+            const res = await saveNotifPrefsAndMaybeSync(payload, { clearDismiss: true });
+            closeNotifSettingsModal();
+            renderDueReminders();
+            if (res.synced) {
+              showToast('Pengaturan pengingat disimpan & disinkronkan!');
+            } else {
+              showToast('Pengaturan pengingat disimpan di perangkat ini.');
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
         document.getElementById('pin-settings-close-btn')?.addEventListener('click', closePinSettingsModal);
         document.getElementById('pin-settings-modal')?.addEventListener('click', e => {
           if (e.target.id === 'pin-settings-modal') closePinSettingsModal();
@@ -11883,6 +12709,7 @@ end $$;`;
             await hydrateUser(data.session.user);
             showAppView();
             await fetchAllData();
+            await hydrateNotificationPrefs();
             setupRealtime();
           } else {
             showAuthView();
